@@ -13,3 +13,6 @@ def divide(a, b):
     else:
         return "Division by zero error"
 
+def subtract(a, b):
+   return a - b
+   
