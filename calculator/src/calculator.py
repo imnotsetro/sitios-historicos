@@ -1,4 +1,5 @@
-from src import operations
+from calculator.src import operations
+
 
 def calculate(operation, a, b):
     if operation == "add":
