@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Aplicación Grupo 04{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+    <header>
+        {% block header %}
+        <h1>Aplicación Grupo 04</h1>
+        {% endblock %}
+    </header>
+    <nav>
+        {% block nav %}
+        <!-- Menu de navegación -->
+        {% endblock %}
+    </nav>
+    <main>
+        {% block content %}
+        <!-- Contenido principal -->
+        {% endblock %}
+    </main>
+    <footer>
+        {% block footer %}
+        <p>&copy; {{ current_year }} Aplicación Grupo 04</p>
+        {% endblock %}
+    </footer>
+</body>
+</html>
