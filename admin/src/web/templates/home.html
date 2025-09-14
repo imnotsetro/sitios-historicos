@@ -6,4 +6,14 @@
 <h1 class="text-4xl font-bold my-4">Inicio</h1>
 <p>Esta aplicación está diseñada para ayudarte a gestionar y desarrollar soluciones web de manera sencilla, eficiente y
     escalable utilizando el framework Flask y Python.</p>
+
+{% import 'macros/input.html' as forms %}
+    <dl>
+        <dd>{{ forms.input_text("login_name", "name_user", "ingresa tu nombre...", "Nombre") }}</dd>
+        <dd>{{ forms.input_password("login_password", "password_user", "ingresa tu contrasenia...", 'Clave') }}</dd>
+        <dd>{{ forms.input_number("login_age", "age_user", "ingresa tu edad...", 'Numero') }}</dd>
+        <dd>{{ forms.input_select("login_country", "country_user", "Ingresa su pais", 'Pais', ["Argentina","US","Rusia"]) }}</dd>
+<dd>{{ forms.input_radio("login_sex", "sex_user", "Ingresa su sexo", 'Sexo', ["Hombre", "Mujer"]) }}</dd>
+        <dd>{{ forms.input_file("login_file", "file_user", 'Ingrese el file') }}</dd>
+    </dl>
 {% endblock %}
