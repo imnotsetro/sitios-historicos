@@ -1,0 +1,15 @@
+{
+  "name": "admin-tailwind",
+  "version": "1.0.0",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.0.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "scripts": {
+    "build-css": "tailwindcss -i ./src/css/admin.css -o ./static/css/admin.css --watch",
+    "dev": "npm run build-css"
+  },
+  "dependencies": {
+    "flowbite": "^3.1.2"
+  }
+}

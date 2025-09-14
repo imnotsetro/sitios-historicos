@@ -5,30 +5,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Aplicación Grupo 04{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
     {% block head %}{% endblock %}
 </head>
 
-<body>
-    <header>
+<body class="m-0 p-0 text-[#222] bg-linear-90 from-[#D3E7E9] to-[#e0e7ef] font-['Segoe_UI',Arial,sans-serif]">
+    <header class="bg-[#2d6cdf] text-white pt-6 pb-4 text-center shadow-[0_2px_8px_rgba(44,108,223,0.08)]">
         {% block header %}
-        <h1>Aplicación Grupo 04</h1>
+        <h1 class="text-4xl font-bold my-4">Aplicación Grupo 04</h1>
         {% endblock %}
     </header>
-    <nav>
+    <nav class="bg-[#f1f5fa] py-2 text-center mb-8">
         {% block nav %}
         <!-- Menu de navegación -->
         {% endblock %}
     </nav>
-    <main>
+    <main class="max-w-[700px] mx-auto my-8 bg-white rounded-[12px] px-8 py-10 shadow-[0_4px_24px_rgba(44,108,223,0.07)]">
         {% block content %}
         <!-- Contenido principal -->
         {% endblock %}
     </main>
-    <footer>
+    <footer class="max-w-[400px] mx-auto my-4 flex">
         {% block footer %}
         <p>&copy; {{ current_year }} Aplicación Grupo 04</p>
         {% endblock %}
     </footer>
+<script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
 </body>
 </html>
