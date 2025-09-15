@@ -1,11 +1,14 @@
 from flask import Flask, render_template, flash, redirect, url_for
 from datetime import datetime
 from app.config import config
+from app.template_filters import input_filters
 from src.web.handlers import error
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
+
+    input_filters.register_template_filters(app)
 
     @app.route('/')
     def home():
