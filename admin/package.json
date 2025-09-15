@@ -7,9 +7,11 @@
   },
   "scripts": {
     "build-css": "tailwindcss -i ./src/css/admin.css -o ./static/css/admin.css --watch",
+    "copy-fonts": "mkdir -p static/webfonts && cp node_modules/@fortawesome/fontawesome-free/webfonts/* static/webfonts/",
     "dev": "npm run build-css"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.0.1",
     "flowbite": "^3.1.2"
   }
 }
