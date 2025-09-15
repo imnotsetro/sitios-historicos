@@ -1,6 +1,7 @@
 from flask import Flask
 from flask import render_template
 from datetime import datetime
+from app.config import config
 from src.web.handlers import error
 
 def create_app(env="development", static_folder="../../static"):
