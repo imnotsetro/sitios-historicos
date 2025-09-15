@@ -1,10 +1,11 @@
-from flask import Flask
-from flask import render_template
+from flask import Flask, render_template, flash, redirect, url_for
 from datetime import datetime
+from app.config import config
 from src.web.handlers import error
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
+    app.config.from_object(config[env])
 
     @app.route('/')
     def home():
