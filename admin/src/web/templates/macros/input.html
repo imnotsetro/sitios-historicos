@@ -1,0 +1,51 @@
+{% macro input_text(id, name, placeholder, label, value='', minlenght=3 , maxlenght=32) -%}
+  <div class="mb-5">
+    <label for="{{ id }}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ label }}</label>
+    <input name="{{ name }}" type="text" id="{{ id }}" value="{{ value|e }}" placeholder="{{ placeholder }}" alt="{{ placeholder }}" maxlength="{{ maxlength }}" minlength="{{ minlength }}" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
+  </div>
+{%- endmacro %}
+
+{% macro input_password(id, name, placeholder, label, value='', minlenght=8 , maxlenght=32) -%}
+  <div class="mb-5">
+    <label for="{{ id }}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ label }}</label>
+    <input name="{{ name }}" type="password" id="{{ id }}" value="{{ value|e }}" placeholder="{{ placeholder }}" alt="{{ placeholder }}" maxlength="{{ maxlength }}" minlength="{{ minlength }}" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
+  </div>
+{%- endmacro %}
+
+{% macro input_number(id, name, placeholder, label, value='', minlenght=8 , maxlenght=32) -%}
+  <div class="mb-5">
+    <label for="{{ id }}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ label }}</label>
+    <input name="{{ name }}" type="number" id="{{ id }}" value="{{ value|e }}" placeholder="{{ placeholder }}" alt="{{ placeholder }}" maxlength="{{ maxlength }}" minlength="{{ minlength }}" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
+  </div>
+{%- endmacro %}
+
+{% macro input_select(id, name, placeholder, label, options=[], value='', minlength=3, maxlength=32) -%}
+  <div class="mb-5">
+    <label for="{{ id }}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ label }}</label>
+    <select id="{{ id }}" name="{{ name }}" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" minlength="{{ minlength }}" maxlength="{{ maxlength }}">
+      <option value="" disabled {% if not value %}selected{% endif %}>{{ placeholder }}</option>
+      {% for opt in options %}
+        <option value="{{ opt }}">{{ opt }}</option>
+      {% endfor %}
+    </select>
+  </div>
+{%- endmacro %}
+
+{% macro input_radio(id, name, placeholder, label, options=[], value='', minlength=3, maxlength=32) -%}
+    <div class="mb-5">
+    <label for="{{ id }}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ label }}</label>
+    {% for opt in options %}
+    <div class="flex items-center mb-4">
+        <input id="{{ id }}" type="radio" value="{{ value }}" name="{{ name }}" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
+        <label for="{{ id }}" class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">{{ opt }}</label>
+    </div>
+    {% endfor %}
+    </div>
+{%- endmacro %}
+
+{% macro input_file(id, name, label, value='') -%}
+  <div class="mb-5">
+    <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="file_input">{{ label }}</label>
+    <input name="{{ name }}" type="file" value="{{ value|e }}" id="file_input" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+  </div>
+{%- endmacro %}
