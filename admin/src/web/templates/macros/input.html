@@ -1,51 +1,88 @@
-{% macro input_text(id, name, placeholder, label, value='', minlenght=3 , maxlenght=32) -%}
-  <div class="mb-5">
-    <label for="{{ id }}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ label }}</label>
-    <input name="{{ name }}" type="text" id="{{ id }}" value="{{ value|e }}" placeholder="{{ placeholder }}" alt="{{ placeholder }}" maxlength="{{ maxlength }}" minlength="{{ minlength }}" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
-  </div>
-{%- endmacro %}
+{% macro render_field(field, placeholder='', minlength=None, maxlength=None, class_override='', accept=None, show_extensions=true) %}
+  {% set field_class = class_override or 'bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500' %}
 
-{% macro input_password(id, name, placeholder, label, value='', minlenght=8 , maxlenght=32) -%}
   <div class="mb-5">
-    <label for="{{ id }}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ label }}</label>
-    <input name="{{ name }}" type="password" id="{{ id }}" value="{{ value|e }}" placeholder="{{ placeholder }}" alt="{{ placeholder }}" maxlength="{{ maxlength }}" minlength="{{ minlength }}" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
-  </div>
-{%- endmacro %}
+    {{ field.label(class="block mb-2 text-sm font-medium text-gray-900 dark:text-white") }}
 
-{% macro input_number(id, name, placeholder, label, value='', minlenght=8 , maxlenght=32) -%}
-  <div class="mb-5">
-    <label for="{{ id }}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ label }}</label>
-    <input name="{{ name }}" type="number" id="{{ id }}" value="{{ value|e }}" placeholder="{{ placeholder }}" alt="{{ placeholder }}" maxlength="{{ maxlength }}" minlength="{{ minlength }}" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
-  </div>
-{%- endmacro %}
+    {% if field.type == 'StringField' or field.type == 'PasswordField' or field.type == 'TextAreaField' or field.type == 'EmailField' %}
+      {# Construir dict de atributos solo con valores válidos #}
+      {% set attrs = {'class': field_class, 'placeholder': placeholder or field.description, 'alt': placeholder or field.description} %}
+      {% if minlength %}{% set _ = attrs.update({'minlength': minlength}) %}{% endif %}
+      {% if maxlength %}{% set _ = attrs.update({'maxlength': maxlength}) %}{% endif %}
+      {{ field(**attrs) }}
 
-{% macro input_select(id, name, placeholder, label, options=[], value='', minlength=3, maxlength=32) -%}
-  <div class="mb-5">
-    <label for="{{ id }}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ label }}</label>
-    <select id="{{ id }}" name="{{ name }}" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" minlength="{{ minlength }}" maxlength="{{ maxlength }}">
-      <option value="" disabled {% if not value %}selected{% endif %}>{{ placeholder }}</option>
-      {% for opt in options %}
-        <option value="{{ opt }}">{{ opt }}</option>
+    {% elif field.type == 'IntegerField' or field.type == 'FloatField' %}
+      {# Construir dict de atributos solo con valores válidos para números #}
+      {% set attrs = {'class': field_class, 'placeholder': placeholder or field.description, 'alt': placeholder or field.description} %}
+      {% if minlength %}{% set _ = attrs.update({'min': minlength}) %}{% endif %}
+      {% if maxlength %}{% set _ = attrs.update({'max': maxlength}) %}{% endif %}
+      {{ field(**attrs) }}
+
+    {% elif field.type == 'SelectField' %}
+      {{ field(class=field_class) }}
+
+    {% elif field.type == 'RadioField' %}
+      {% for subfield in field %}
+        <div class="flex items-center mb-4">
+          {{ subfield(class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600") }}
+          {{ subfield.label(class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300") }}
+        </div>
       {% endfor %}
-    </select>
-  </div>
-{%- endmacro %}
 
-{% macro input_radio(id, name, placeholder, label, options=[], value='', minlength=3, maxlength=32) -%}
-    <div class="mb-5">
-    <label for="{{ id }}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{ label }}</label>
-    {% for opt in options %}
-    <div class="flex items-center mb-4">
-        <input id="{{ id }}" type="radio" value="{{ value }}" name="{{ name }}" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
-        <label for="{{ id }}" class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">{{ opt }}</label>
-    </div>
-    {% endfor %}
-    </div>
-{%- endmacro %}
+    {% elif field.type == 'FileField' %}
+      {# Construir atributos para FileField #}
+      {% set file_attrs = {'class': "block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"} %}
 
-{% macro input_file(id, name, label, value='') -%}
-  <div class="mb-5">
-    <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="file_input">{{ label }}</label>
-    <input name="{{ name }}" type="file" value="{{ value|e }}" id="file_input" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+      {# Si se especifica accept manualmente, usarlo; si no, usar el filtro automático #}
+      {% if accept %}
+        {% set _ = file_attrs.update({'accept': accept}) %}
+      {% else %}
+        {# Usar el filtro para extraer automáticamente las extensiones #}
+        {% set auto_accept = field|get_file_extensions %}
+        {% if auto_accept %}
+          {% set _ = file_attrs.update({'accept': auto_accept}) %}
+        {% endif %}
+      {% endif %}
+
+      {{ field(**file_attrs) }}
+
+    {% else %}
+      {{ field(class=field_class) }}
+    {% endif %}
+
+    {# Si es un FileField, mostrar información de extensiones automáticamente DESPUÉS del input #}
+    {% if field.type == 'FileField' and show_extensions %}
+      {% set extensions = accept or field|get_file_extensions %}
+      {% if extensions %}
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+          Formatos permitidos: {{ extensions|replace('.', '')|upper|replace(',', ', ') }}
+        </p>
+      {% endif %}
+    {% endif %}
+
+    {% if field.errors %}
+      <div class="mt-2">
+        {% for error in field.errors %}
+          <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
   </div>
-{%- endmacro %}
+{% endmacro %}
+
+{# Macro específico para archivos - ahora simplemente llama al render_field #}
+{% macro render_file_field(field, accept=None) %}
+  {{ render_field(field, accept=accept) }}
+{% endmacro %}
+
+{# Macro específico para imágenes con auto-detección #}
+{% macro render_image_field(field, accept=None) %}
+  {# Si no se especifica accept, usar el por defecto para imágenes #}
+  {% set image_accept = accept or ".jpg,.jpeg,.png,.gif,.webp" %}
+  {{ render_field(field, accept=image_accept) }}
+{% endmacro %}
+
+{# Macro avanzado - ahora es redundante, pero se mantiene por compatibilidad #}
+{% macro render_file_field_with_info(field, accept=None, show_extensions=true) %}
+  {{ render_field(field, accept=accept, show_extensions=show_extensions) }}
+{% endmacro %}
