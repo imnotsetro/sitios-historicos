@@ -1,11 +1,12 @@
 import os
-
+from dotenv import dotenv_values
 
 class Config:
 
     TESTING = False
-    SECRET_KEY = os.getenv('SECRET_KEY')
-    SESSION_TYPE = os.getenv('SESSION_TYPE') or 'filesystem'
+    values = dotenv_values('.env')
+    SECRET_KEY = values.get('SECRET_KEY')
+    SESSION_TYPE = values.get('SESSION_TYPE') or 'filesystem'
 
 class ProductionConfig(Config):
     ENV = 'production'
