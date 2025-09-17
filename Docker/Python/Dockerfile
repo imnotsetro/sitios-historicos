@@ -2,6 +2,7 @@ FROM python:3.12.3-slim
 
 RUN apt-get update && apt-get install -y \
     curl \
+    python3-dev \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
 
