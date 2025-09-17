@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+
+{% block title %}Inicio | Aplicación Grupo 04{% endblock %}
+
+{% block content %}
+    <section class="bg-white dark:bg-gray-900">
+      <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
+          <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
+              Registrarse
+          </h1>
+          <p class="text-sm font-light text-gray-500 dark:text-gray-400 mb-4">Crea tu cuenta para acceder a todas las funcionalidades.</p>
+          {% from 'macros/input.html' import render_field %}
+
+            <form method="POST" enctype="multipart/form-data">
+                {{ form.hidden_tag() }}
+
+                {{ render_field(form.email) }}
+                {{ render_field(form.first_name) }}
+                {{ render_field(form.last_name) }}
+                {{ render_field(form.password) }}
+                {{ render_field(form.confirm_password) }}
+
+                <button type="submit" class="w-full text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                    Registrarse
+                </button>
+            </form>
+        </div>
+    </section>
+{% endblock %}
