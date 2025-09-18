@@ -13,6 +13,13 @@ users = [
     {"email": "user@correo.com"}
 ]
 
+# BD simulada para mostrar tags
+tags_Example = [
+    {"name": "Museo Nacional", "slug":"museo-nacional"},
+    {"name": "Estadio De Futbol", "slug":"estadio-de-futbol"},
+    {"name": "Restaurante", "slug":"restaurante"},
+]
+
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
@@ -43,5 +50,9 @@ def create_app(env="development", static_folder="../../static"):
                 flash('Usuario creado correctamente.', 'success')
                 return redirect(url_for('home'))
         return render_template('register_form.html', form=form)
+
+    @app.route('/tags', methods=['GET', 'POST'])
+    def tags():
+        return render_template('index_tags.html', tags=tags_Example)
 
     return app
