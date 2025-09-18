@@ -1,6 +1,11 @@
-from flask import Flask, render_template, flash, redirect, url_for
+from flask import Flask, render_template, flash, redirect, url_for, jsonify, request, session
 from datetime import datetime
+
+from sqlalchemy import select
+
 from app.config import config
+from app.core.database import init_db, db
+from app.core.models import User
 from app.template_filters import input_filters, text_filters
 from src.web.handlers import error
 
@@ -11,12 +16,41 @@ def create_app(env="development", static_folder="../../static"):
     input_filters.register_template_filters(app)
     text_filters.register_template_filters(app)
 
+    @app.before_request
+    def require_login():
+        # Permitir acceso a rutas exentas
+        if request.endpoint in ['login']:
+            return None
+
+        # Verificar si el usuario está autenticado
+        if 'user_id' not in session:
+            return redirect(url_for('login'))
+        return None
+
     @app.route('/')
     def home():
         return render_template('home.html', current_year=datetime.now().year)
 
+    @app.route('/test_db')
+    def test_db():
+        try:
+            u = User.find_by_id(1)
+            u2 = User.search_users(email="tem")
+            u3 = User.find_by_email("usuario@publico.com")
+            a = "pass"
+        except Exception as e:
+            return jsonify({"error": str(e)}), 500
+
+
     app.register_error_handler(404, error.not_found)
     app.register_error_handler(401, error.unauthorized)
     app.register_error_handler(500, error.internal_server_error)
+
+    with app.app_context():
+        try:
+           init_db(app)
+           print("✅ Conexión a PostgreSQL exitosa")
+        except Exception as e:
+            print(f"❌ Error de conexión a PostgreSQL: {e}")
 
     return app
