@@ -36,12 +36,12 @@ def create_app(env="development", static_folder="../../static"):
             email = form.email.data.strip().lower()
             # VERIFICA SI EL EMAIL DEL USUARIO YA EXISTE EN LA BD
             if any(u["email"] == email for u in users):
-                flash('El usuario ya fue creado con ese email.', 'danger')
+                flash('Un usuario ya fue creado con ese email.', 'danger')
             else:
                 # EL USUARIO NO SE GUARDA EN LA BD!
                 # EN ESTA LINEA DEBE GUARDARSE EL USUARIO EN LA BD
                 flash('Usuario creado correctamente.', 'success')
-                return redirect(url_for('home'))
+                return redirect(url_for('register'))
         return render_template('register_form.html', form=form)
 
     return app
