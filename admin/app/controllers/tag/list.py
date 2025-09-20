@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template
 
 
-tag_blueprint = Blueprint("tag", __name__, url_prefix="/tag")
+tag_list_blueprint = Blueprint("tag", __name__, url_prefix="/tag")
 
 # BD simulada para mostrar tags
 tags_Example = [
@@ -10,6 +10,6 @@ tags_Example = [
     {"name": "Restaurante", "slug":"restaurante"},
 ]
 
-@tag_blueprint.route('/', methods=['GET'])
+@tag_list_blueprint.route('/', methods=['GET'])
 def tag():
     return render_template('index_tags.html', tags=tags_Example)

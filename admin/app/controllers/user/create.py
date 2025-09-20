@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, flash, redirect, url_for
 from app.forms.user.register import RegisterForm
 
-user_blueprint = Blueprint("user", __name__, url_prefix="/user")
+user_create_blueprint = Blueprint("user", __name__, url_prefix="/user")
 
 # Simulación de "BD en memoria"
 #DEBE BORRARSE AL IMPLEMENTAR BD
@@ -10,12 +10,12 @@ users = [
     {"email": "user@correo.com"}
 ]
 
-@user_blueprint.route('/create', methods=['GET'])
+@user_create_blueprint.route('/create', methods=['GET'])
 def create_get():
     form = RegisterForm()
     return render_template('create_user_form.html', form=form)
 
-@user_blueprint.route('/create', methods=['POST'])
+@user_create_blueprint.route('/create', methods=['POST'])
 def create_post():
     form = RegisterForm()
     if not form.validate():
