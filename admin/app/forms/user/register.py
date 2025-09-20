@@ -10,11 +10,11 @@ class RegisterForm(FlaskForm):
 
     first_name = StringField('Nombre',
                            validators=[DataRequired("Este campo es obligatorio"), Length(min=3, max=32, message="Debe tener entre %(min)d y %(max)d caracteres")],
-                           description='Ingresa tu nombre')
+                           description='Juan')
 
     last_name = StringField('Apellido',
                            validators=[DataRequired("Este campo es obligatorio"), Length(min=3, max=32, message="Debe tener entre %(min)d y %(max)d caracteres")],
-                           description='Ingresa tu apellido')
+                           description='Gomez')
 
     role = SelectField('Rol',
         choices=[(4, 'Usuario Publico'), (3, 'Editor'), (2, 'Admin')],
@@ -24,8 +24,8 @@ class RegisterForm(FlaskForm):
 
     password = PasswordField('Contraseña',
                              validators=[DataRequired("Este campo es obligatorio"), Length(min=8, max=32, message="Debe tener entre %(min)d y %(max)d caracteres")],
-                             description='Ingresa tu contraseña (mínimo 8 caracteres)')
+                             description='Ingresa la contraseña (mínimo 8 caracteres)')
 
     confirm_password = PasswordField('Confirmar Contraseña',
                              validators=[DataRequired(), EqualTo('password', message='Las contraseñas deben coincidir')],
-                                     description='Repite la contraseña')
+                                     description='Repita la contraseña')
