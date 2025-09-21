@@ -9,6 +9,7 @@ from app.database.models import User
 from app.template_filters import input_filters, text_filters
 from app.forms.user.register import RegisterForm
 from src.web.handlers import error
+from app.controllers.auth.login import login_bp
 
 # BD simulada para validacion de emails
 # ELIMINAR LUEGO DE IMPLEMENTAR LA VERIFICACION
@@ -89,5 +90,10 @@ def create_app(env="development", static_folder="../../static"):
     def tags():
         return render_template('index_tags.html', tags=tags_Example)
 
+    @app.route('/login')
+    def login():
+        return render_template('login.html')
+
+    app.register_blueprint(login_bp, url_prefix="/auth")
 
     return app
