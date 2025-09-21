@@ -18,6 +18,7 @@ def create_app(env="development", static_folder="../../static"):
     input_filters.register_template_filters(app)
     text_filters.register_template_filters(app)
 
+    """
     @app.before_request
     def require_login():
         # Permitir acceso a rutas exentas
@@ -28,6 +29,7 @@ def create_app(env="development", static_folder="../../static"):
         if 'user_id' not in session:
             return redirect(url_for('login'))
         return None
+    """
 
     @app.route('/')
     def home():
