@@ -2,3 +2,5 @@
 .env
 admin/node_modules/
 admin/src/web/__pycache__/
+__pycache__/
+*.pyc
