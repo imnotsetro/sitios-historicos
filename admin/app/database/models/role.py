@@ -40,6 +40,12 @@ class Role(Base):  # ✅ Usar Base en lugar de db.Model
         stmt = select(cls).where(cls.id == id)
         return db.session.execute(stmt).scalar_one_or_none()
 
+    @classmethod
+    def all(cls):
+        """Devuelve todos los roles como lista de instancias Role"""
+        stmt = select(cls).order_by(cls.id)
+        return db.session.execute(stmt).scalars().all()
+
     def __init__(self, name: str, description: str = None):
         self.name = name
         self.description = description
