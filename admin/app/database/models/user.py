@@ -118,6 +118,23 @@ class User(Base):  # ✅ Usar Base en lugar de db.Model
         return self.role.name if self.role else "Sin rol"
 
     @classmethod
+    def create(cls, email: str, first_name: str, last_name: str, password: str,
+               role_id: int, is_active: bool = True, is_system_admin: bool = False):
+        """Crea y guarda un nuevo usuario en la base de datos"""
+        user = cls(
+            email=email,
+            first_name=first_name,
+            last_name=last_name,
+            password=password,
+            role_id=role_id,
+            is_active=is_active,
+            is_system_admin=is_system_admin
+        )
+        db.session.add(user)
+        db.session.commit()
+        return user
+
+    @classmethod
     def search_users(cls, email: str = None, is_active: bool = None,
                      role_name: str = None, page: int = 1, per_page: int = 25,
                      order_by: str = 'created_at', order_direction: str = 'desc'):
