@@ -4,8 +4,8 @@ from datetime import datetime
 from sqlalchemy import select
 
 from app.config import config
-from app.core.database import init_db, db
-from app.core.models import User
+from app.database.database import init_db, db
+from app.database.models import User
 from app.template_filters import input_filters, text_filters
 from app.forms.user.register import RegisterForm
 from src.web.handlers import error
