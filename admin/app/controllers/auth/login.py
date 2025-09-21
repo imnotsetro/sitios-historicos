@@ -1,17 +1,17 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from  admin.app.database.models.user import User
 
-# Definimos el blueprint con nombre de controlador
-login = Blueprint("loginController", __name__, url_prefix="/auth")
+login_bp = Blueprint("loginController", __name__, url_prefix="/auth")
 
 # Ruta para login
-@login.route("/login", methods=["GET", "POST"])
+@login_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         email = request.form.get("email")
         password = request.form.get("password")
 
-        # 🔹 Aquí deberías reemplazar por validación real contra la base de datos
-        if email == "admin@test.com" and password == "1234":
+        usuario = User.find_by_email(email)
+        if usuario is not None and usuario.check_password(password):
             session["user"] = email
             flash("Inicio de sesión exitoso", "success")
             return redirect(url_for("home"))  # Ajusta al endpoint real de tu home
@@ -22,8 +22,8 @@ def login():
 
 
 # Ruta para logout
-@login.route("/logout")
+@login_bp.route("/logout")
 def logout():
     session.pop("user", None)
     flash("Sesión cerrada correctamente", "success")
-    return redirect(url_for("loginController.login"))
+    return redirect("login.html")

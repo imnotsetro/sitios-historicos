@@ -10,6 +10,7 @@ from app.template_filters import input_filters, text_filters
 from app.controllers.tag.list import tag_list_blueprint
 from app.controllers.user.create import user_create_blueprint
 from src.web.handlers import error
+from app.controllers.auth.login import login_bp
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -18,7 +19,6 @@ def create_app(env="development", static_folder="../../static"):
     input_filters.register_template_filters(app)
     text_filters.register_template_filters(app)
 
-    """
     @app.before_request
     def require_login():
         # Permitir acceso a rutas exentas
@@ -29,7 +29,6 @@ def create_app(env="development", static_folder="../../static"):
         if 'user_id' not in session:
             return redirect(url_for('login'))
         return None
-    """
 
     @app.route('/')
     def home():
@@ -58,5 +57,7 @@ def create_app(env="development", static_folder="../../static"):
            print("✅ Conexión a PostgreSQL exitosa")
         except Exception as e:
             print(f"❌ Error de conexión a PostgreSQL: {e}")
+
+    app.register_blueprint(login_bp, url_prefix="/auth")
 
     return app
