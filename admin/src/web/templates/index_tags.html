@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block title %}Inicio | Aplicación Grupo 04{% endblock %}
+
+{% block content %}
+    <body class="bg-gray-100 flex flex-col items-center min-h-screen">
+
+        <h1 class="text-4xl font-bold text-center mb-8 mt-2">
+            Listado de Tags
+        </h1>
+
+        <div class="overflow-x-auto w-full max-w-md">
+            <table class="table-auto w-full bg-white shadow-md rounded-lg">
+                <thead class="text-black">
+                    <tr>
+                        <th class="py-8">Nombre</th>
+                        <th class="py-8">Slug</th>
+                        <th class="px-8 py-8">Acciones</th>
+                    </tr>
+                </thead>
+            <tbody>
+                {% for tag in tags %}
+                    <tr class="bg-gray-100">
+                        <td class="px-8 py-2">{{ tag.name }}</td>
+                        <td class="px-2 py-2">{{ tag.slug }}</td>
+
+                        <td class="px-2 py-2">
+                        <script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>
+                        <el-dropdown class="inline-block">
+                          <button class="inline-flex w-full justify-center gap-x-1.5 rounded-md bg-white/10 px-8 py-2 text-sm font-semibold text-black inset-ring-1 inset-ring-white/5 hover:bg-white/20">
+                            Acciones
+                          </button>
+
+                            <el-menu anchor="bottom end" popover class="w-56 origin-top-right rounded-md bg-white shadow-lg outline-1 outline-black/5 transition transition-discrete [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in dark:bg-gray-800 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10">
+                                <div class="py-1">
+                                    <a href="#" class="block px-8 py-2 text-sm text-gray-700 focus:bg-white-100 focus:text-gray-900 focus:outline-hidden dark:text-gray-300 dark:focus:bg-white/5 dark:focus:text-white">Ver Detalle</a>
+                                    <a href="#" class="block px-8 py-2 text-sm text-red-700 focus:bg-gray-100 focus:text-gray-900 focus:outline-hidden dark:text-gray-300 dark:focus:bg-white/5 dark:focus:text-red">Eliminar</a>
+                                </div>
+                            </el-menu>
+                        </el-dropdown>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            </table>
+        </div>
+    </body>
+{% endblock %}
