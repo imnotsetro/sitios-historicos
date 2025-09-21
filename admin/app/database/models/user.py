@@ -4,92 +4,8 @@ from sqlalchemy import String, Integer, Boolean, DateTime, ForeignKey, select, a
 from werkzeug.security import generate_password_hash, check_password_hash
 from email_validator import validate_email, EmailNotValidError
 
+from .role import Role
 from ..database import db, Base  # Importar Base también
-from .associations import role_permissions
-
-
-class Permission(Base):  # ✅ Usar Base en lugar de db.Model
-    """
-    Modelo de Permisos del sistema
-    Implementa el patrón modulo_acción
-    """
-    __tablename__ = 'permissions'
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
-    description: Mapped[str] = mapped_column(String(255), nullable=True)
-
-    # Timestamps
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False
-    )
-
-    # Relación con roles
-    roles: Mapped[list["Role"]] = relationship(
-        "Role",
-        secondary=role_permissions,
-        back_populates="permissions"
-    )
-
-    def __init__(self, name: str, description: str = None):
-        self.name = name
-        self.description = description
-
-    def __repr__(self) -> str:
-        return f'<Permission {self.name}>'
-
-
-class Role(Base):  # ✅ Usar Base en lugar de db.Model
-    """
-    Modelo de Roles del sistema
-    """
-    __tablename__ = 'roles'
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
-    description: Mapped[str] = mapped_column(String(255), nullable=True)
-
-    # Timestamps
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False
-    )
-
-    # Relaciones
-    permissions: Mapped[list["Permission"]] = relationship(
-        "Permission",
-        secondary=role_permissions,
-        back_populates="roles"
-    )
-    users: Mapped[list["User"]] = relationship(
-        "User",
-        back_populates="role"
-    )
-
-    def __init__(self, name: str, description: str = None):
-        self.name = name
-        self.description = description
-
-    def has_permission(self, permission_name: str) -> bool:
-        """Verifica si el rol tiene un permiso específico"""
-        return any(p.name == permission_name for p in self.permissions)
-
-    def add_permission(self, permission):
-        """Añade un permiso al rol si no lo tiene ya"""
-        if permission not in self.permissions:
-            self.permissions.append(permission)
-
-    def remove_permission(self, permission):
-        """Remueve un permiso del rol"""
-        if permission in self.permissions:
-            self.permissions.remove(permission)
-
-    def __repr__(self) -> str:
-        return f'<Role {self.name}>'
-
 
 class User(Base):  # ✅ Usar Base en lugar de db.Model
     """
@@ -125,18 +41,8 @@ class User(Base):  # ✅ Usar Base en lugar de db.Model
     # Relaciones
     role: Mapped["Role"] = relationship("Role", back_populates="users")
 
-    # Relaciones con sitios históricos
-    created_sites: Mapped[list["HistoricSite"]] = relationship(
-        "HistoricSite",
-        foreign_keys="HistoricSite.created_by_id",
-        back_populates="created_by"
-    )
-
-    last_modified_sites: Mapped[list["HistoricSite"]] = relationship(
-        "HistoricSite",
-        foreign_keys="HistoricSite.last_modified_by_id",
-        back_populates="last_modified_by"
-    )
+    # ✅ REMOVIDO: last_modified_sites ya no es necesario
+    # El "last modified by" ahora se calcula dinámicamente desde site_history
 
     site_modifications: Mapped[list["SiteHistory"]] = relationship(
         "SiteHistory",
@@ -260,7 +166,7 @@ class User(Base):  # ✅ Usar Base en lugar de db.Model
         return db.session.execute(stmt).scalar_one_or_none()
 
     @classmethod
-    def find_by_id(cls, id: int):
+    def find(cls, id: int):
         """Busca un usuario por email"""
         stmt = select(cls).where(cls.id == id)
         return db.session.execute(stmt).scalar_one_or_none()

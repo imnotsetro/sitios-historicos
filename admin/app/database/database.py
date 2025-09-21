@@ -1,10 +1,25 @@
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import event
 from sqlalchemy.orm import DeclarativeBase
 
 
 class Base(DeclarativeBase):
     """Clase base para todos los modelos"""
     pass
+
+
+def configure_soft_delete():
+    """Configura el filtro automático de soft delete"""
+
+    @event.listens_for(db.session, 'do_orm_execute')
+    def add_deleted_filter(orm_execute_state):
+        if (orm_execute_state.is_select and
+                orm_execute_state.bind_mapper and
+                hasattr(orm_execute_state.bind_mapper.class_, 'deleted') and
+                not orm_execute_state.execution_options.get('include_deleted', False)):
+            orm_execute_state.statement = orm_execute_state.statement.where(
+                orm_execute_state.bind_mapper.class_.deleted == False
+            )
 
 
 # Instancia de SQLAlchemy
@@ -33,7 +48,7 @@ def init_db(app):
             print("✅ Conexión a PostgreSQL exitosa")
 
             # Importar modelos
-            from .models import user, tag, historic_site, feature_flag
+            from .models import user, tag, province, city, historic_site, feature_flag, conservation_status, site_category, action_type, site_history
 
             # Crear tablas
             db.create_all()
@@ -43,6 +58,10 @@ def init_db(app):
             from .seeds import create_initial_data
             create_initial_data()
             print("🌱 Datos iniciales procesados")
+
+            # Al final, después de create_initial_data():
+            configure_soft_delete()
+            print("🔒 Soft delete configurado")
 
         except Exception as e:
             print(f"❌ Error inicializando la base de datos: {e}")

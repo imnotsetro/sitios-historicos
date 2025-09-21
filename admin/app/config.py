@@ -3,6 +3,7 @@ from dotenv import dotenv_values
 class Config:
 
     TESTING = False
+    JSON_SORT_KEYS = False
     values = dotenv_values('.env')
     SECRET_KEY = values.get('SECRET_KEY')
     SESSION_TYPE = values.get('SESSION_TYPE') or 'filesystem'
