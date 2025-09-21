@@ -3,7 +3,7 @@ from wtforms import StringField, PasswordField, EmailField, SelectField
 from wtforms.validators import DataRequired, Length, Email, EqualTo, AnyOf
 
 
-class RegisterForm(FlaskForm):
+class CreateForm(FlaskForm):
     email = EmailField('Email',
                         validators=[DataRequired("Este campo es obligatorio"), Email("El campo debe ser un correo electrónico"), Length(max=100, message="No debe exceder %(max)d caracteres")],
                         description='ejemplo@correo.com')
@@ -16,11 +16,9 @@ class RegisterForm(FlaskForm):
                            validators=[DataRequired("Este campo es obligatorio"), Length(min=3, max=32, message="Debe tener entre %(min)d y %(max)d caracteres")],
                            description='Gomez')
 
-    role = SelectField('Rol',
-        choices=[(4, 'Usuario Publico'), (3, 'Editor'), (2, 'Admin')],
-        coerce=int,
-        validators=[DataRequired("Debe seleccionar un rol"), AnyOf([2,3,4], message="Rol inválido")]
-    )
+    role_id = SelectField('Rol',
+                           choices=[], coerce=int,
+                           validators=[DataRequired("Debe seleccionar un rol")])
 
     password = PasswordField('Contraseña',
                              validators=[DataRequired("Este campo es obligatorio"), Length(min=8, max=32, message="Debe tener entre %(min)d y %(max)d caracteres")],
