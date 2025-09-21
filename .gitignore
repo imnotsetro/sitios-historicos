@@ -1,3 +1,4 @@
 .idea/
 .env
 admin/node_modules/
+admin/src/web/__pycache__/
