@@ -19,6 +19,20 @@ def create_app(env="development", static_folder="../../static"):
     input_filters.register_template_filters(app)
     text_filters.register_template_filters(app)
 
+    @app.context_processor
+    def inject_user_data():
+        logged_in = 'user_id' in session
+        first_name_initial = session['first_name'][0] if logged_in else None
+        last_name_initial = session['last_name'][0] if logged_in else None
+
+        return {
+            'is_authenticated': logged_in,
+            'first_name' : session['first_name'] if logged_in else None,
+            'last_name' : session['last_name'] if logged_in else None,
+            'initials' : None if not logged_in else (first_name_initial + last_name_initial),
+            'email' : session['email'] if 'user_id' in session else None,
+        }
+
     @app.before_request
     def require_login():
         # Permitir acceso a rutas exentas

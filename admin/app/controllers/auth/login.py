@@ -1,29 +1,35 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
-from  admin.app.database.models.user import User
+from  app.database.models.user import User
+from forms.auth.login import LoginForm
 
 login_bp = Blueprint("loginController", __name__, url_prefix="/auth")
 
 # Ruta para login
 @login_bp.route("/login", methods=["GET", "POST"])
 def login():
-    if request.method == "POST":
-        email = request.form.get("email")
-        password = request.form.get("password")
+    form = LoginForm()
 
+    if form.validate_on_submit():
+        email = form.email.data.strip().lower()
         usuario = User.find_by_email(email)
-        if usuario is not None and usuario.check_password(password):
-            session["user"] = email
-            flash("Inicio de sesión exitoso", "success")
-            return redirect(url_for("home"))  # Ajusta al endpoint real de tu home
-        else:
-            flash("Usuario o contraseña incorrectos", "error")
+        correcto = usuario.check_password(form.password.data) if usuario else False
 
-    return render_template("login.html")
+        if not correcto:
+            form.email.errors.append("Credenciales incorrectas.")
+            return render_template("login.html", form=form)
+
+        session["user_id"] = usuario.id
+        session['first_name'] = usuario.first_name
+        session['last_name'] = usuario.last_name
+        session['email'] = usuario.email
+
+        return redirect("/")
+
+    return render_template("login.html", form=form)
 
 
 # Ruta para logout
 @login_bp.route("/logout")
 def logout():
-    session.pop("user", None)
-    flash("Sesión cerrada correctamente", "success")
-    return redirect("login.html")
+    session.clear()
+    return redirect(url_for("loginController.login"))

@@ -61,31 +61,30 @@
 
             <div class="flex items-center lg:order-2">
                 <!-- Dropdown de usuario -->
+                {% if is_authenticated %}
                 <button type="button" class="flex mx-3 text-sm bg-gray-800 rounded-full md:mr-0 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600" id="user-menu-button" aria-expanded="false" data-dropdown-toggle="user-dropdown">
                     <span class="sr-only">Open user menu</span>
-                    <img class="w-8 h-8 rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="user photo">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-medium text-sm bg-teal-500">
+                        {{ initials }}
+                    </div>
                 </button>
 
                 <!-- Dropdown menu -->
                 <div class="hidden z-50 my-4 w-56 text-base list-none border border-gray-300 dark:border-gray-600 bg-white rounded divide-y divide-gray-100 shadow dark:bg-gray-700 dark:divide-gray-600" id="user-dropdown">
                     <div class="py-3 px-4">
-                        <span class="block text-sm font-semibold text-gray-900 dark:text-white">{{ current_user.get_full_name() if current_user else 'Usuario' }}</span>
-                        <span class="block text-sm text-gray-500 truncate dark:text-gray-400">{{ current_user.email if current_user else 'email@example.com' }}</span>
+                        <span class="block text-sm font-semibold text-gray-900 dark:text-white">{{ first_name }} {{ last_name }}</span>
+                        <span class="block text-sm text-gray-500 truncate dark:text-gray-400">{{ email }}</span>
                     </div>
                     <ul class="py-1 text-gray-500 dark:text-gray-400">
                         <li>
-                            <a href="#" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-400 dark:hover:text-white">Mi perfil</a>
-                        </li>
-                        <li>
-                            <a href="#" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-400 dark:hover:text-white">Configuración</a>
-                        </li>
-                    </ul>
-                    <ul class="py-1 text-gray-500 dark:text-gray-400">
-                        <li>
-                            <a href="#" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Cerrar sesión</a>
+                            <a href="{{ url_for('loginController.logout') }}" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Cerrar sesión</a>
                         </li>
                     </ul>
                 </div>
+                {% else %}
+                    {% from "macros/buttons.html" import button_default %}
+                    {{ button_default("Iniciar sesión", link=url_for('loginController.login'), icon_left='fa-solid fa-arrow-right-to-bracket') }}
+                {% endif %}
             </div>
         </div>
     </nav>
