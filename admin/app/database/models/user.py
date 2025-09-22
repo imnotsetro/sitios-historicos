@@ -183,7 +183,7 @@ class User(Base):  # ✅ Usar Base en lugar de db.Model
         return db.session.execute(stmt).scalar_one_or_none()
 
     @classmethod
-    def find(cls, id: int):
+    def find_by_id(cls, id: int):
         """Busca un usuario por email"""
         stmt = select(cls).where(cls.id == id)
         return db.session.execute(stmt).scalar_one_or_none()
