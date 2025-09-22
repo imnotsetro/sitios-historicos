@@ -3,7 +3,7 @@ from wtforms import StringField, PasswordField, EmailField, SelectField
 from wtforms.validators import DataRequired, Length, Email, EqualTo, AnyOf
 
 
-class CreateForm(FlaskForm):
+class UserCreateForm(FlaskForm):
     email = EmailField('Email',
                         validators=[DataRequired("Este campo es obligatorio"), Email("El campo debe ser un correo electrónico"), Length(max=100, message="No debe exceder %(max)d caracteres")],
                         description='ejemplo@correo.com')
