@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
-from  app.database.models.user import User
-from forms.auth.login import LoginForm
+from admin.app.database.models.user import User
+from admin.app.forms.auth.login import LoginForm
 
 login_bp = Blueprint("loginController", __name__, url_prefix="/auth")
 

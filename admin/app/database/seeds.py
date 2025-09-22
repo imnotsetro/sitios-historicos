@@ -1,5 +1,4 @@
-from datetime import datetime, timezone
-from .database import db
+from admin.app.database.database import db
 from sqlalchemy import select
 
 
@@ -7,13 +6,13 @@ def create_initial_data():
     """Crea datos iniciales del sistema"""
 
     try:
-        from .models.user import User
-        from .models.permission import Permission
-        from .models.role import Role
-        from .models.feature_flag import FeatureFlag
-        from .models.conservation_status import ConservationStatus
-        from .models.site_category import SiteCategory
-        from .models.action_type import ActionType
+        from admin.app.database.models.user import User
+        from admin.app.database.models.permission import Permission
+        from admin.app.database.models.role import Role
+        from admin.app.database.models.feature_flag import FeatureFlag
+        from admin.app.database.models.conservation_status import ConservationStatus
+        from admin.app.database.models.site_category import SiteCategory
+        from admin.app.database.models.action_type import ActionType
 
         print("📄 Iniciando creación de datos iniciales...")
 
@@ -406,8 +405,8 @@ def create_argentina_provinces_and_cities():
     """Crea todas las provincias de Argentina y sus principales ciudades"""
 
     try:
-        from .models.province import Province
-        from .models.city import City
+        from admin.app.database.models.province import Province
+        from admin.app.database.models.city import City
 
         # Datos de provincias y ciudades de Argentina
         argentina_data = {
@@ -637,8 +636,8 @@ def verify_argentina_data():
     """Verifica que las provincias y ciudades estén correctamente creadas"""
 
     try:
-        from .models.province import Province
-        from .models.city import City
+        from admin.app.database.models.province import Province
+        from admin.app.database.models.city import City
 
         print("Verificando datos de Argentina...")
 
@@ -700,7 +699,7 @@ def reset_database():
         print("ATENCIÓN: Borrando toda la base de datos...")
 
         # Importar modelos para que SQLAlchemy los reconozca
-        from .models import user, tag, historic_site, feature_flag, province, city
+        from admin.app.database.models import user, tag, historic_site, feature_flag, province, city
 
         # Borrar todas las tablas
         db.drop_all()
@@ -758,10 +757,10 @@ def verify_initial_data():
     Verifica que los datos iniciales estén correctamente creados
     """
     try:
-        from .models.user import User, Role, Permission
-        from .models.feature_flag import FeatureFlag
-        from .models.province import Province
-        from .models.city import City
+        from admin.app.database.models.user import User, Role, Permission
+        from admin.app.database.models.feature_flag import FeatureFlag
+        from admin.app.database.models.province import Province
+        from admin.app.database.models.city import City
 
         print("Verificando datos iniciales...")
 

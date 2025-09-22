@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy import Integer, String, DateTime, select
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.database.database import Base, db
+from admin.app.database.database import Base, db
 
 
 class Role(Base):  # ✅ Usar Base en lugar de db.Model
