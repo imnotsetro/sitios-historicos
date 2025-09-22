@@ -4,12 +4,12 @@ from sqlalchemy import Integer, ForeignKey, Text, DateTime, select
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import Optional, TYPE_CHECKING
 
-from app.database.database import Base, db
+from admin.app.database.database import Base, db
 
 if TYPE_CHECKING:
-    from .historic_site import HistoricSite
-    from .user import User
-    from .action_type import ActionType
+    from admin.app.database.models.historic_site import HistoricSite
+    from admin.app.database.models.user import User
+    from admin.app.database.models.action_type import ActionType
 
 
 class SiteHistory(Base):

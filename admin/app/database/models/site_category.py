@@ -3,7 +3,7 @@ from sqlalchemy import String, Integer, Text, DateTime
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import List, Optional
 
-from ..database import Base
+from admin.app.database.database import Base
 
 class SiteCategory(Base):
     """Categorías de sitios históricos"""
@@ -31,7 +31,7 @@ class SiteCategory(Base):
     def get_or_create(cls, name: str) -> Optional["SiteCategory"]:
         """Busca una categoría por su nombre, si no existe la crea"""
         from sqlalchemy import select
-        from ..database import db
+        from admin.app.database.database import db
 
         stmt = select(cls).where(cls.name == name)
         category = db.session.execute(stmt).scalar_one_or_none()
@@ -45,7 +45,7 @@ class SiteCategory(Base):
     def find(cls, id: int) -> Optional["SiteCategory"]:
         """Busca una categoría por su ID"""
         from sqlalchemy import select
-        from ..database import db
+        from admin.app.database.database import db
 
         stmt = select(cls).where(cls.id == id)
         return db.session.execute(stmt).scalar_one_or_none()

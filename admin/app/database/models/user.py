@@ -4,8 +4,8 @@ from sqlalchemy import String, Integer, Boolean, DateTime, ForeignKey, select, a
 from werkzeug.security import generate_password_hash, check_password_hash
 from email_validator import validate_email, EmailNotValidError
 
-from .role import Role
-from ..database import db, Base  # Importar Base también
+from admin.app.database.models.role import Role
+from admin.app.database.database import db, Base  # Importar Base también
 
 class User(Base):  # ✅ Usar Base en lugar de db.Model
     """
@@ -183,7 +183,7 @@ class User(Base):  # ✅ Usar Base en lugar de db.Model
         return db.session.execute(stmt).scalar_one_or_none()
 
     @classmethod
-    def find(cls, id: int):
+    def find_by_id(cls, id: int):
         """Busca un usuario por email"""
         stmt = select(cls).where(cls.id == id)
         return db.session.execute(stmt).scalar_one_or_none()

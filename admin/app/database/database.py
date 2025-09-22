@@ -48,14 +48,14 @@ def init_db(app):
             print("✅ Conexión a PostgreSQL exitosa")
 
             # Importar modelos
-            from .models import user, tag, province, city, historic_site, feature_flag, conservation_status, site_category, action_type, site_history
+            from admin.app.database.models import user, tag, province, city, historic_site, feature_flag, conservation_status, site_category, action_type, site_history
 
             # Crear tablas
             db.create_all()
             print("🏗️ Tablas creadas/verificadas")
 
             # Datos iniciales
-            from .seeds import create_initial_data
+            from admin.app.database.models.seeds import create_initial_data
             create_initial_data()
             print("🌱 Datos iniciales procesados")
 

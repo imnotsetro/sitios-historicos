@@ -3,7 +3,7 @@ from sqlalchemy import String, Integer, Text, DateTime, select
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import List, Optional
 
-from ..database import Base, db
+from admin.app.database.database import Base, db
 
 class ActionType(Base):
     """Tipos de acciones del historial"""

@@ -4,8 +4,8 @@ from sqlalchemy import String, Integer, DateTime, select, and_
 import re
 import unicodedata
 
-from ..database import db, Base  # ✅ Cambiar de ..db a ..database y agregar Base
-from .associations import site_tags
+from admin.app.database.database import db, Base  # ✅ Cambiar de ..db a ..database y agregar Base
+from admin.app.database.models.associations import site_tags
 
 
 class Tag(Base):  # ✅ Cambiar de db.Model a Base

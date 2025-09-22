@@ -1,13 +1,12 @@
-from datetime import datetime, timezone
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Integer, DateTime, ForeignKey, select, and_
 from typing import TYPE_CHECKING, Union
 
-from ..database import db, Base
+from admin.app.database.database import db, Base
 
 if TYPE_CHECKING:
-    from .province import Province
-    from .historic_site import HistoricSite
+    from admin.app.database.models.province import Province
+    from admin.app.database.models.historic_site import HistoricSite
 
 class City(Base):
     """Modelo de Ciudad"""
@@ -50,7 +49,7 @@ class City(Base):
     @classmethod
     def get_or_create(cls, name: str, province: Union["Province", int, str]):
         """Busca una ciudad por su nombre y provincia (objeto, id o nombre), si no existe la crea"""
-        from .province import Province
+        from admin.app.database.models.province import Province
         province_id = None
 
         if isinstance(province, Province):
@@ -58,7 +57,7 @@ class City(Base):
         elif isinstance(province, int):
             province_id = province
         elif isinstance(province, str):
-            from .province import Province
+            from admin.app.database.models.province import Province
             province_id = Province.get_or_create(name=province).id
 
         stmt = select(cls).where(

@@ -1,11 +1,11 @@
-from .user import User
-from .permission import Permission
-from .role import Role
-from .tag import Tag
-from .historic_site import HistoricSite
-from .site_history import SiteHistory
-from .feature_flag import FeatureFlag
-from .associations import site_tags, role_permissions
+from admin.app.database.models.user import User
+from admin.app.database.models.permission import Permission
+from admin.app.database.models.role import Role
+from admin.app.database.models.tag import Tag
+from admin.app.database.models.historic_site import HistoricSite
+from admin.app.database.models.site_history import SiteHistory
+from admin.app.database.models.feature_flag import FeatureFlag
+from admin.app.database.models.associations import site_tags, role_permissions
 
 __all__ = [
     'User', 'Permission', 'Role', 'Tag', 'HistoricSite', 'SiteHistory',
