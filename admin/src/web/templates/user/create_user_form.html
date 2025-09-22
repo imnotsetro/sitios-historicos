@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+
+{% block title %}Crear Usuario | Aplicación Grupo 04{% endblock %}
+
+{% block content %}
+    <section class="bg-white dark:bg-gray-900">
+        <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
+            <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
+                Crear nuevo usuario al sistema
+            </h1>
+            <p class="text-sm font-light text-gray-500 dark:text-gray-400 mb-4">Ingrese los datos de la persona a registrar como usuario</p>
+
+            <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                {% from 'macros/input.html' import render_field %}
+                <!-- Hidden tag for CSRF protection -->
+                {{ form.hidden_tag() }}
+
+                <!-- Grid container que se adapta según el breakpoint -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Nombre -->
+                    <div class="w-full">
+                        {{ render_field(form.first_name) }}
+                    </div>
+
+                    <!-- Apellido -->
+                    <div class="w-full">
+                        {{ render_field(form.last_name) }}
+                    </div>
+
+                    <!-- Email -->
+                    <div class="w-full">
+                        {{ render_field(form.email) }}
+                    </div>
+
+                    <!-- Role ID -->
+                    <div class="w-full">
+                        {{ render_field(form.role_id) }}
+                    </div>
+
+                    <!-- Password -->
+                    <div class="w-full">
+                        {{ render_field(form.password) }}
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="w-full">
+                        {{ render_field(form.confirm_password) }}
+                    </div>
+                </div>
+
+                <!-- Contenedor de botones responsive -->
+                <div class="flex flex-col lg:flex-row gap-4 w-full mt-6">
+                    {% from 'macros/buttons.html' import button_default, button_alternative %}
+                    {{ button_default(text="Crear Usuario", type="submit", icon_left="fa fa-user-plus", width="w-full") }}
+                    {{ button_alternative(text="Cancelar", link=url_for('home'), icon_left="fa fa-times", width="w-full") }}
+                </div>
+            </form>
+        </div>
+    </section>
+{% endblock %}
