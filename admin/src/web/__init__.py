@@ -40,10 +40,10 @@ def create_app(env="development", static_folder="../../static"):
         last_name_initial = session['last_name'][0] if logged_in else None
 
         return {
-            'is_authenticated': 'user_id' in session,
-            'first_name' : session['first_name'] if 'user_id' in session else None,
-            'last_name' : session['last_name'] if 'user_id' in session else None,
-            'initials' : first_name_initial + last_name_initial,
+            'is_authenticated': logged_in,
+            'first_name' : session['first_name'] if logged_in else None,
+            'last_name' : session['last_name'] if logged_in else None,
+            'initials' : None if not logged_in else (first_name_initial + last_name_initial),
             'email' : session['email'] if 'user_id' in session else None,
         }
 
