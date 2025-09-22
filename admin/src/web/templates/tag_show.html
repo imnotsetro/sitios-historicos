@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+
+{% block title %} Detalle de Tag {% endblock %}
+
+{% block content %}
+<section class="bg-white dark:bg-gray-900">
+  <div class="py-8 px-4 mx-auto max-w-2xl lg:py-16">
+      <h2 class="mb-2 text-xl font-semibold leading-none text-gray-900 md:text-2xl dark:text-white">Informacion del tag seleccionado</h2>
+      <dl>
+          <dt class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Detalles</dt>
+          <dd class="mb-4 font-light text-gray-500 sm:mb-5 dark:text-gray-400">Nombre: {{ tag.name }}</dd>
+          <dd class="mb-4 font-light text-gray-500 sm:mb-5 dark:text-gray-400">Slug: {{ tag.slug }}</dd>
+      </dl>
+      <div class="flex items-center space-x-4">
+          {% import 'macros/buttons.html' as buttons %}
+          {{ buttons.button_yellow('Editar', link='/edit', icon_left='fas fa-edit') }}
+          {{ buttons.button_red('Eliminar', icon_left='fas fa-trash') }}
+      </div>
+  </div>
+</section>
+{% endblock %}

@@ -43,7 +43,7 @@
                                 <div id="menu-{{ tag.id }}" class="hidden z-10 w-44 bg-white rounded divide-y divide-gray-100 shadow dark:bg-gray-700 dark:divide-gray-600">
                                     <ul class="py-1 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="playstation-5-dropdown-button">
                                         <li>
-                                            <a href="#" class="block py-2 px-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-white dark:hover:text-white">Ver Detalle</a>
+                                            <a href="{{ url_for('tag_show.show', tag_id=tag.id ) }}" class="block py-2 px-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-white dark:hover:text-white">Ver Detalle</a>
                                         </li>
                                         <li>
                                             <a href="#" class="block py-2 px-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-white dark:hover:text-white">Editar</a>

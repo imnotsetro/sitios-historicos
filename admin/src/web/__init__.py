@@ -9,6 +9,7 @@ from app.database.models import User
 from app.template_filters import input_filters, text_filters
 from app.controllers.tag.list import tag_list_blueprint
 from app.controllers.user.create import user_create_blueprint
+from app.controllers.tag.show import tag_show_blueprint
 from src.web.handlers import error
 
 def create_app(env="development", static_folder="../../static"):
@@ -49,6 +50,7 @@ def create_app(env="development", static_folder="../../static"):
     app.register_error_handler(500, error.internal_server_error)
     app.register_blueprint(user_create_blueprint)
     app.register_blueprint(tag_list_blueprint)
+    app.register_blueprint(tag_show_blueprint)
 
     with app.app_context():
         try:
