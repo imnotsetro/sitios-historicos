@@ -1,4 +1,4 @@
-from flask import Flask, render_template, flash, redirect, url_for, jsonify, request, session
+from flask import Flask, render_template, flash, redirect, url_for, jsonify, request, session, abort
 from datetime import datetime
 
 from app.config import config
@@ -46,7 +46,7 @@ def create_app(env="development", static_folder="../../static"):
 
         # Verificar si el usuario está autenticado
         if 'user_id' not in session:
-            return redirect(url_for('loginController.login'))
+            abort(401)
         return None
 
     @app.route('/')
