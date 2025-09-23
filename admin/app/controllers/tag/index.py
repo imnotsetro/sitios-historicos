@@ -15,7 +15,7 @@ def tag_list():
     tags = pagination.items
 
     return render_template(
-        'index_tags.html',
+        'tag/index.html',
         tags=tags,
         pagination=pagination,
         search_query=q
