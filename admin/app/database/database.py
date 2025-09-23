@@ -55,7 +55,7 @@ def init_db(app):
             print("🏗️ Tablas creadas/verificadas")
 
             # Datos iniciales
-            from admin.app.database.models.seeds import create_initial_data
+            from admin.app.database.seeds import create_initial_data
             create_initial_data()
             print("🌱 Datos iniciales procesados")
 
