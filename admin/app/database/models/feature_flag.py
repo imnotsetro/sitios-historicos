@@ -3,7 +3,7 @@ from typing import Optional, Any
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Integer, Boolean, DateTime, Text, ForeignKey, select
 
-from admin.app.database.database import db, Base  # ✅ Cambiar de ..db a ..database y agregar Base
+from app.database.database import db, Base  # ✅ Cambiar de ..db a ..database y agregar Base
 
 class FeatureFlag(Base):
     """

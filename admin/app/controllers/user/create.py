@@ -1,10 +1,10 @@
 from flask import Blueprint, render_template, flash, redirect, url_for, current_app
 from sqlalchemy.exc import IntegrityError
 
-from admin.app.database.database import db
-from admin.app.database.models.user import User
-from admin.app.database.models.role import Role
-from admin.app.forms.user.create import UserCreateForm
+from app.database.database import db
+from app.database.models.user import User
+from app.database.models.role import Role
+from app.forms.user.create import UserCreateForm
 
 user_create_blueprint = Blueprint("user", __name__, url_prefix="/user")
 

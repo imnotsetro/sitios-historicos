@@ -20,7 +20,7 @@ def reset_db():
     if current_app.config['ENV'] == 'development':
         try:
             # Importar solo lo necesario
-            from admin.app.database.database import db
+            from app.database.database import db
 
             # SQLAlchemy ya está registrado, solo usarlo directamente
             with current_app.app_context():
@@ -29,12 +29,12 @@ def reset_db():
 
                 print("🏗️ Creando todas las tablas...")
                 # Importar modelos para que SQLAlchemy los conozca
-                from admin.app.database.models import user, tag, province, city, historic_site, feature_flag, \
+                from app.database.models import user, tag, province, city, historic_site, feature_flag, \
                     conservation_status, site_category, action_type, site_history
                 db.create_all()
 
                 print("🌱 Creando datos iniciales...")
-                from admin.app.database.seeds import create_initial_data
+                from app.database.seeds import create_initial_data
                 create_initial_data()
 
                 print("✅ Reset completado exitosamente")
@@ -72,18 +72,18 @@ def reset_db():
 
         # Si la clave es correcta, proceder con el reinicio
         try:
-            from admin.app.database.database import db
+            from app.database.database import db
 
             # SQLAlchemy ya está registrado, solo usarlo directamente
             with current_app.app_context():
                 db.drop_all()
 
                 # Importar modelos para que SQLAlchemy los conozca
-                from admin.app.database.models import user, tag, province, city, historic_site, feature_flag, \
+                from app.database.models import user, tag, province, city, historic_site, feature_flag, \
                     conservation_status, site_category, action_type, site_history
                 db.create_all()
 
-                from admin.app.database.seeds import create_initial_data
+                from app.database.seeds import create_initial_data
                 create_initial_data()
 
             flash('Base de datos reiniciada exitosamente en producción', 'success')
