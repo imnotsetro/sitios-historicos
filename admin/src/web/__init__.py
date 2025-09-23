@@ -6,7 +6,7 @@ from app.controllers.database.reset_db import reset_db_bp
 from app.database.database import init_db, db
 from app.database.models import User
 from app.template_filters import input_filters, text_filters
-from app.controllers.tag.list import tag_list_blueprint
+from app.controllers.tag.index import tag_list_blueprint
 from app.controllers.user.create import user_create_blueprint
 from src.web.handlers import error
 from app.controllers.auth.login import login_bp

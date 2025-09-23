@@ -11,7 +11,7 @@ def tag_list():
     q = request.args.get('q', type=str, default=None)
 
     # Usar el metodo search_tags con filtro
-    pagination = Tag.search_tags(name=q, page=page, per_page=20)
+    pagination = Tag.search_tags(name=q, page=page, per_page=25)
     tags = pagination.items
 
     return render_template(
