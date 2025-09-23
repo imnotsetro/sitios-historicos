@@ -2,6 +2,7 @@ from flask import Flask, render_template, flash, redirect, url_for, jsonify, req
 from datetime import datetime
 
 from admin.app.config import config
+from admin.app.controllers.database.reset_db import reset_db_bp
 from admin.app.database.database import init_db, db
 from admin.app.database.models import User
 from admin.app.template_filters import input_filters, text_filters
@@ -16,6 +17,8 @@ def create_app(env="development", static_folder="../../static"):
 
     input_filters.register_template_filters(app)
     text_filters.register_template_filters(app)
+
+    init_db(app)
 
     @app.context_processor
     def inject_user_data():
@@ -38,7 +41,7 @@ def create_app(env="development", static_folder="../../static"):
             return None
 
         # Permitir acceso a rutas exentas
-        if request.endpoint in ['loginController.login', 'home']:
+        if request.endpoint in ['loginController.login', 'home', 'setup_db', 'test_db', 'reset_db.reset_db_page', 'reset_db.reset_db']:
             return None
 
         # Verificar si el usuario está autenticado
@@ -66,14 +69,19 @@ def create_app(env="development", static_folder="../../static"):
     app.register_error_handler(500, error.internal_server_error)
     app.register_blueprint(user_create_blueprint)
     app.register_blueprint(tag_list_blueprint)
-
-    with app.app_context():
-        try:
-           init_db(app)
-           print("✅ Conexión a PostgreSQL exitosa")
-        except Exception as e:
-            print(f"❌ Error de conexión a PostgreSQL: {e}")
-
     app.register_blueprint(login_bp, url_prefix="/auth")
+    app.register_blueprint(reset_db_bp)
+
+    @app.get('/reset_db')
+    def reset_db():
+        if app.config['ENV'] != 'development':
+            return "Reinicio de base de datos solo permitido en entorno de desarrollo.", 403
+        try:
+            with app.app_context():
+                db.drop_all()
+                init_db(app)
+            return "Base de datos reiniciada y tablas creadas."
+        except Exception as e:
+            return f"Error al reiniciar la base de datos: {e}", 500
 
     return app

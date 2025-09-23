@@ -1,3 +1,5 @@
+from os import environ
+
 from dotenv import dotenv_values
 
 class Config:
@@ -18,14 +20,15 @@ class Config:
 
 class ProductionConfig(Config):
     ENV = 'production'
+    DEBUG = False
+    FLASK_DEBUG = 0
 
-    POSTGRES_HOST = 'localhost'
-    POSTGRES_PORT = '5432'
-    POSTGRES_NAME = 'grupo04'
+    SQLALCHEMY_DATABASE_URI = environ.get("DATABASE_URL", Config.SQLALCHEMY_DATABASE_URI)
 
 class DevelopmentConfig(Config):
-    DEBUG = True
     ENV = 'development'
+    DEBUG = True
+    FLASK_DEBUG = 1
 
 class TestingConfig(Config):
     TESTING = True
