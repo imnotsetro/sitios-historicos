@@ -3,7 +3,7 @@ from sqlalchemy import String, Integer, Text, DateTime, select, and_
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import List, Optional
 
-from admin.app.database.database import Base, db
+from app.database.database import Base, db
 
 
 class ConservationStatus(Base):

@@ -1,15 +1,15 @@
 from flask import Flask, render_template, flash, redirect, url_for, jsonify, request, session
 from datetime import datetime
 
-from admin.app.config import config
-from admin.app.controllers.database.reset_db import reset_db_bp
-from admin.app.database.database import init_db, db
-from admin.app.database.models import User
-from admin.app.template_filters import input_filters, text_filters
-from admin.app.controllers.tag.list import tag_list_blueprint
-from admin.app.controllers.user.create import user_create_blueprint
-from admin.src.web.handlers import error
-from admin.app.controllers.auth.login import login_bp
+from app.config import config
+from app.controllers.database.reset_db import reset_db_bp
+from app.database.database import init_db, db
+from app.database.models import User
+from app.template_filters import input_filters, text_filters
+from app.controllers.tag.list import tag_list_blueprint
+from app.controllers.user.create import user_create_blueprint
+from src.web.handlers import error
+from app.controllers.auth.login import login_bp
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)

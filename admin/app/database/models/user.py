@@ -4,8 +4,8 @@ from sqlalchemy import String, Integer, Boolean, DateTime, ForeignKey, select, a
 from werkzeug.security import generate_password_hash, check_password_hash
 from email_validator import validate_email, EmailNotValidError
 
-from admin.app.database.models.role import Role
-from admin.app.database.database import db, Base  # Importar Base también
+from app.database.models.role import Role
+from app.database.database import db, Base  # Importar Base también
 
 class User(Base):  # ✅ Usar Base en lugar de db.Model
     """

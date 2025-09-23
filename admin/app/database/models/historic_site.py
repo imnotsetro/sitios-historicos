@@ -5,16 +5,16 @@ from sqlalchemy import String, Integer, Boolean, DateTime, Text, Float, ForeignK
 from sqlalchemy.ext.hybrid import hybrid_property
 from typing import Optional, TYPE_CHECKING
 
-from admin.app.database.database import db, Base
-from admin.app.database.models.associations import site_tags
+from app.database.database import db, Base
+from app.database.models.associations import site_tags
 
 if TYPE_CHECKING:
-    from admin.app.database.models.site_history import SiteHistory
-    from admin.app.database.models.user import User
-    from admin.app.database.models.conservation_status import ConservationStatus
-    from admin.app.database.models.site_category import SiteCategory
-    from admin.app.database.models.tag import Tag
-    from admin.app.database.models.action_type import ActionType
+    from app.database.models.site_history import SiteHistory
+    from app.database.models.user import User
+    from app.database.models.conservation_status import ConservationStatus
+    from app.database.models.site_category import SiteCategory
+    from app.database.models.tag import Tag
+    from app.database.models.action_type import ActionType
 
 
 class HistoricSite(Base):
@@ -114,8 +114,8 @@ class HistoricSite(Base):
     def created_by(self):
         """Obtiene el usuario que creó el sitio desde el historial"""
         if not hasattr(self, '_created_by_cache'):
-            from admin.app.database.models.action_type import ActionType
-            from admin.app.database.models.site_history import SiteHistory
+            from app.database.models.action_type import ActionType
+            from app.database.models.site_history import SiteHistory
 
             creation_entry = db.session.execute(
                 select(SiteHistory)
@@ -142,7 +142,7 @@ class HistoricSite(Base):
         """✅ NUEVO: Obtiene el usuario que modificó el sitio por última vez desde el historial"""
         if not hasattr(self, '_last_modified_by_cache'):
             # Obtener la última entrada del historial
-            from admin.app.database.models.site_history import SiteHistory
+            from app.database.models.site_history import SiteHistory
             last_entry = db.session.execute(
                 select(SiteHistory)
                 .where(SiteHistory.site_id == self.id)
@@ -163,7 +163,7 @@ class HistoricSite(Base):
     def last_modified_at(self):
         """✅ NUEVO: Obtiene la fecha de la última modificación desde el historial"""
         if not hasattr(self, '_last_modified_at_cache'):
-            from admin.app.database.models.site_history import SiteHistory
+            from app.database.models.site_history import SiteHistory
 
             last_entry = db.session.execute(
                 select(SiteHistory)
@@ -207,11 +207,11 @@ class HistoricSite(Base):
             ValueError: Si no se encuentran las relaciones especificadas
             ValidationError: Si faltan datos requeridos
         """
-        from admin.app.database.models.city import City
-        from admin.app.database.models.province import Province
-        from admin.app.database.models.conservation_status import ConservationStatus
-        from admin.app.database.models.site_category import SiteCategory
-        from admin.app.database.models.action_type import ActionType
+        from app.database.models.city import City
+        from app.database.models.province import Province
+        from app.database.models.conservation_status import ConservationStatus
+        from app.database.models.site_category import SiteCategory
+        from app.database.models.action_type import ActionType
         from sqlalchemy.exc import IntegrityError
 
 
@@ -316,17 +316,17 @@ class HistoricSite(Base):
         Returns:
             HistoricSite: La instancia actualizada
         """
-        from admin.app.database.models.city import City
-        from admin.app.database.models.province import Province
-        from admin.app.database.models.conservation_status import ConservationStatus
-        from admin.app.database.models.site_category import SiteCategory
-        from admin.app.database.models.action_type import ActionType
-        from admin.app.database.models.site_history import SiteHistory
+        from app.database.models.city import City
+        from app.database.models.province import Province
+        from app.database.models.conservation_status import ConservationStatus
+        from app.database.models.site_category import SiteCategory
+        from app.database.models.action_type import ActionType
+        from app.database.models.site_history import SiteHistory
         from sqlalchemy.exc import IntegrityError
 
         try:
             # Resolver el user_id
-            from admin.app.database.models.user import User
+            from app.database.models.user import User
             if isinstance(user, int):
                 user = User.find(user)
             else:
@@ -736,7 +736,7 @@ class HistoricSite(Base):
         Returns:
             ActionType: Instancia del tipo de acción
         """
-        from admin.app.database.models.action_type import ActionType
+        from app.database.models.action_type import ActionType
 
         # Buscar si ya existe
         stmt = select(ActionType).where(ActionType.name == action_name)
@@ -775,8 +775,8 @@ class HistoricSite(Base):
     @classmethod
     def _resolve_city(cls, city, province=None):
         """Resuelve el ID de la ciudad"""
-        from admin.app.database.models.city import City
-        from admin.app.database.models.province import Province
+        from app.database.models.city import City
+        from app.database.models.province import Province
 
         if not city:
             raise ValueError("Ciudad es requerida")
@@ -819,8 +819,8 @@ class HistoricSite(Base):
     @classmethod
     def _create_city_if_needed(cls, city_name: str, province=None):
         """Crea una ciudad (y provincia si es necesario) si no existe"""
-        from admin.app.database.models.city import City
-        from admin.app.database.models.province import Province
+        from app.database.models.city import City
+        from app.database.models.province import Province
 
         province_id = None
 
@@ -854,7 +854,7 @@ class HistoricSite(Base):
     @classmethod
     def _resolve_conservation_status(cls, conservation_status):
         """Resuelve el ID del estado de conservación"""
-        from admin.app.database.models.conservation_status import ConservationStatus
+        from app.database.models.conservation_status import ConservationStatus
 
         if not conservation_status:
             raise ValueError("Estado de conservación es requerido")
@@ -884,7 +884,7 @@ class HistoricSite(Base):
     @classmethod
     def _resolve_category(cls, category):
         """Resuelve el ID de la categoría"""
-        from admin.app.database.models.site_category import SiteCategory
+        from app.database.models.site_category import SiteCategory
 
         if not category:
             raise ValueError("Categoría es requerida")
@@ -914,7 +914,7 @@ class HistoricSite(Base):
     @classmethod
     def get_sites_with_creators(cls, **filters):
         """Obtiene sitios con información del creador en una sola consulta"""
-        from admin.app.database.models.action_type import ActionType
+        from app.database.models.action_type import ActionType
 
         stmt = (
             select(cls, User.id.label('creator_id'), User.first_name, User.last_name, User.email)
@@ -966,7 +966,7 @@ class HistoricSite(Base):
             self.tags.remove(tag)
 
     def sync_tags(self, tag_ids):
-        from admin.app.database.models.tag import Tag
+        from app.database.models.tag import Tag
         from sqlalchemy import select
 
         self.tags.clear()
@@ -987,8 +987,8 @@ class HistoricSite(Base):
 
     def log_modification(self, user, action_type_id: int, description: str = None):
         """Registra una modificación en el historial"""
-        from admin.app.database.models.site_history import SiteHistory
-        from admin.app.database.models.user import User
+        from app.database.models.site_history import SiteHistory
+        from app.database.models.user import User
         history_entry = SiteHistory(
             site_id=self.id,
             user_id=user.id if isinstance(user, User) else user,
@@ -1016,7 +1016,7 @@ class HistoricSite(Base):
 
     def set_conservation_status_by_name(self, status_name: str):
         """Establece el estado de conservación por nombre"""
-        from admin.app.database.models.conservation_status import ConservationStatus
+        from app.database.models.conservation_status import ConservationStatus
         status = db.session.execute(
             select(ConservationStatus).where(ConservationStatus.name == status_name)
         ).scalar_one_or_none()
@@ -1028,7 +1028,7 @@ class HistoricSite(Base):
 
     def set_category_by_name(self, category_name: str):
         """Establece la categoría por nombre"""
-        from admin.app.database.models.site_category import SiteCategory
+        from app.database.models.site_category import SiteCategory
         category = db.session.execute(
             select(SiteCategory).where(SiteCategory.name == category_name)
         ).scalar_one_or_none()
@@ -1081,7 +1081,7 @@ class HistoricSite(Base):
             conditions.append(cls.created_at <= date_to)
 
         if tags:
-            from admin.app.database.models.tag import Tag
+            from app.database.models.tag import Tag
             for tag in tags:
                 if isinstance(tag, str):
                     stmt = stmt.join(cls.tags).where(Tag.name == tag)
@@ -1121,7 +1121,7 @@ class HistoricSite(Base):
     @classmethod
     def count_by_conservation_status(cls):
         """Cuenta sitios por estado de conservación"""
-        from admin.app.database.models.conservation_status import ConservationStatus
+        from app.database.models.conservation_status import ConservationStatus
 
         stmt = (
             select(ConservationStatus.name, db.func.count(cls.id))
@@ -1138,7 +1138,7 @@ class HistoricSite(Base):
     @classmethod
     def count_by_category(cls):
         """Cuenta sitios por categoría"""
-        from admin.app.database.models.site_category import SiteCategory
+        from app.database.models.site_category import SiteCategory
 
         stmt = (
             select(SiteCategory.name, db.func.count(cls.id))

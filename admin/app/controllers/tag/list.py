@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template
 
-from admin.app.database.models import tag
+from app.database.models import tag
 
 tag_list_blueprint = Blueprint("tag", __name__, url_prefix="/tag")
 

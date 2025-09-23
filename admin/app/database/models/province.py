@@ -3,10 +3,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Integer, DateTime, select, and_
 from typing import TYPE_CHECKING
 
-from admin.app.database.database import db, Base
+from app.database.database import db, Base
 
 if TYPE_CHECKING:
-    from admin.app.database.models.city import City
+    from app.database.models.city import City
 
 
 class Province(Base):
