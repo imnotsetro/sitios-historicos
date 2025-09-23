@@ -6,7 +6,7 @@ from app.database.models.user import User
 from app.database.models.role import Role
 from app.forms.user.create import UserCreateForm
 
-user_create_blueprint = Blueprint("user", __name__, url_prefix="/user")
+user_create_blueprint = Blueprint("user_create", __name__, url_prefix="/user")
 
 
 def _get_role_choices():
