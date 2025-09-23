@@ -1,0 +1,67 @@
+<!-- Contenedor de toasts -->
+<div id="toast-container" aria-live="polite"
+     class="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-4 pointer-events-none w-full max-w-lg"></div>
+
+<script>
+  const FLASK_MESSAGES = {{ get_flashed_messages(with_categories=true) | tojson | safe }};
+
+  const TOAST_STYLES = {
+    success: "bg-green-50 text-green-900 ring-1 ring-green-200",
+    info:    "bg-blue-50 text-blue-900 ring-1 ring-blue-200",
+    warning: "bg-yellow-50 text-yellow-900 ring-1 ring-yellow-200",
+    danger:  "bg-red-50 text-red-900 ring-1 ring-red-200",
+    error:   "bg-red-50 text-red-900 ring-1 ring-red-200"
+  };
+
+  function createToast(category, message, timeout = 5000) {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+
+    const style = TOAST_STYLES[category] || TOAST_STYLES.info;
+
+    const toast = document.createElement('div');
+    toast.className = `pointer-events-auto w-full p-4 rounded-xl shadow-lg transform transition-all duration-300 text-base font-medium ${style} flex items-start gap-3`;
+    toast.setAttribute('role', 'status');
+    toast.innerHTML = `
+      <div class="flex-1">${escapeHtml(message)}</div>
+      <button type="button" aria-label="Cerrar" class="ml-3 text-lg font-bold">✕</button>
+    `;
+
+    toast.querySelector('button').addEventListener('click', () => dismissToast(toast));
+
+    // Animación de entrada desde arriba
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(-12px) scale(0.98)';
+    container.appendChild(toast);
+    requestAnimationFrame(() => {
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateY(0) scale(1)';
+    });
+
+    const timer = setTimeout(() => dismissToast(toast), timeout);
+    toast._timer = timer;
+
+    return toast;
+  }
+
+  function dismissToast(toast) {
+    if (!toast) return;
+    clearTimeout(toast._timer);
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(-12px) scale(0.98)';
+    setTimeout(() => toast.remove(), 250);
+  }
+
+  function escapeHtml(unsafe) {
+    return String(unsafe || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  if (Array.isArray(FLASK_MESSAGES) && FLASK_MESSAGES.length) {
+    FLASK_MESSAGES.forEach(([category, message]) => createToast(category, message));
+  }
+</script>

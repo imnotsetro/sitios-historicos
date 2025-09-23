@@ -18,6 +18,25 @@ services:
       - app-network
     restart: unless-stopped
 
+  database:
+    image: postgres:16-alpine3.20
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${POSTGRES_DB:-app_db}
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  tailwind-admin:
+    image: node:24.8.0-alpine3.22
+    volumes:
+      - ./admin:/app/admin
+    working_dir: /app/admin
+    entrypoint: ["tail", "-f", "/dev/null"]
+
 networks:
   app-network:
     driver: bridge

@@ -5,30 +5,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Aplicación Grupo 04{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
     {% block head %}{% endblock %}
 </head>
 
-<body>
-    <header>
-        {% block header %}
-        <h1>Aplicación Grupo 04</h1>
-        {% endblock %}
-    </header>
-    <nav>
-        {% block nav %}
-        <!-- Menu de navegación -->
-        {% endblock %}
-    </nav>
-    <main>
-        {% block content %}
-        <!-- Contenido principal -->
-        {% endblock %}
+<body class="m-0 p-0 text-[#222] bg-linear-90 from-[#D3E7E9] to-[#e0e7ef] font-['Segoe_UI',Arial,sans-serif]">
+    <!-- Navbar principal -->
+    {% include 'blocks/navbar.html' %}
+
+    <!-- Contenido principal -->
+    <main class="lg:ml-64 px-4">
+        <div class="w-full max-w-5xl mx-auto my-8 bg-white rounded-[12px] px-8 py-10 shadow-[0_4px_24px_rgba(44,108,223,0.07)]">
+            {% block content %}
+            <!-- Contenido principal -->
+            {% endblock %}
+        </div>
     </main>
-    <footer>
-        {% block footer %}
-        <p>&copy; {{ current_year }} Aplicación Grupo 04</p>
-        {% endblock %}
+
+    <!-- Footer -->
+    <footer class="lg:ml-64">
+        <div class="max-w-[400px] mx-auto my-4 flex">
+            {% block footer %}
+            <p>&copy; {{ current_year }} Aplicación Grupo 04</p>
+            {% endblock %}
+        </div>
     </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
+
+    {% include '_toast.html' %}
 </body>
 </html>
