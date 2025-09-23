@@ -1,16 +1,101 @@
 {% extends "layout.html" %}
 
-{% block title %}Error {{error.code}} {% endblock %}
-
-{% block content %}
-    <div class="error-container">
-        <h1>Error {{error.code}}</h1>
-        <h2>{{error.message}}</h2>
-        <p>{{error.description}}</p>
-        <a href="{{url_for('home')}}" class="error-btn">Volver al inicio</a>
-    </div>
-{% endblock %}
+{% block title %}Error {{error.code}} - {{error.message}} - Aplicación Grupo 04{% endblock %}
 
 {% block head %}
     {{super()}}
+{% endblock %}
+
+{% block content %}
+<!-- Región principal del error con landmarks -->
+<main role="main" aria-labelledby="error-heading" aria-describedby="error-description">
+
+    <!-- Mensaje de estado para lectores de pantalla -->
+    <div class="sr-only" role="status" aria-live="polite">
+        Error {{error.code}}: {{error.message}}. {{error.description}}
+    </div>
+
+    <div class="flex flex-col lg:flex-row items-center lg:items-stretch gap-8 lg:gap-12 py-12 min-h-[400px]">
+        <!-- Código de error a la izquierda -->
+        <div class="flex-shrink-0 flex items-center justify-center lg:justify-start" role="img" aria-label="Código de error {{error.code}}">
+            <div class="text-8xl lg:text-9xl font-extralight text-slate-300" aria-hidden="true">
+                {{error.code}}
+            </div>
+        </div>
+
+        <!-- Línea separadora decorativa -->
+        <div class="hidden lg:block w-px bg-slate-300 self-stretch" role="separator" aria-hidden="true"></div>
+        <div class="lg:hidden w-16 h-px bg-slate-300" role="separator" aria-hidden="true"></div>
+
+        <!-- Contenido principal del error -->
+        <div class="flex-1 text-center lg:text-left flex flex-col justify-center">
+            <!-- Encabezado principal con icono -->
+            <header class="mb-4">
+                <h1 id="error-heading" class="text-3xl lg:text-4xl font-light text-slate-700 flex items-center justify-center lg:justify-start gap-3">
+                    <i class="{{error.icon}} text-2xl text-slate-400" aria-hidden="true"></i>
+                    {{error.message}}
+                </h1>
+            </header>
+
+            <!-- Descripción del error -->
+            <p id="error-description" class="text-lg text-slate-500 mb-6 leading-relaxed">
+                {{error.description}}
+            </p>
+
+            <!-- Sección de sugerencias -->
+            <section class="mb-8" aria-labelledby="suggestion-heading">
+                <div class="p-4 bg-slate-50 border-l-4 {% if error.severity == 'error' %}border-red-400{% elif error.severity == 'warning' %}border-yellow-400{% else %}border-blue-400{% endif %} rounded-r-lg">
+                    <h2 id="suggestion-heading" class="sr-only">Sugerencia para resolver el problema</h2>
+                    <p class="text-slate-600">
+                        <i class="fas fa-lightbulb mr-2 text-yellow-500" aria-hidden="true"></i>
+                        <strong>Sugerencia:</strong> {{error.suggestion}}
+                    </p>
+                </div>
+            </section>
+
+            <!-- Navegación de acciones -->
+            <nav class="flex flex-col sm:flex-row gap-4 mb-8 sm:justify-center lg:justify-start" aria-label="Acciones disponibles">
+                <a href="{{url_for('home')}}"
+                   class="inline-flex items-center justify-center px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-blue-500/50"
+                   aria-describedby="home-link-desc">
+                    <i class="fas fa-home mr-2" aria-hidden="true"></i>
+                    Volver al inicio
+                </a>
+                <span id="home-link-desc" class="sr-only">Navegar a la página principal de la aplicación</span>
+
+                <button onclick="history.back()"
+                        class="inline-flex items-center justify-center px-6 py-3 text-slate-600 hover:text-slate-800 border border-slate-300 hover:border-slate-400 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-slate-500/50"
+                        aria-describedby="back-button-desc">
+                    <i class="fas fa-arrow-left mr-2" aria-hidden="true"></i>
+                    Página anterior
+                </button>
+                <span id="back-button-desc" class="sr-only">Regresar a la página anterior en el historial del navegador</span>
+            </nav>
+        </div>
+    </div>
+</main>
+
+<!-- Información técnica adicional -->
+<aside class="pt-6 border-t border-slate-200 mt-8" role="complementary" aria-labelledby="technical-info">
+    <h2 id="technical-info" class="sr-only">Información técnica del error</h2>
+    <div class="flex flex-col sm:flex-row sm:justify-between items-start sm:items-center gap-2">
+        <div class="text-sm text-slate-500">
+            <i class="fas fa-info-circle mr-1" aria-hidden="true"></i>
+            <span>Código de error: <code class="font-mono bg-slate-100 px-1 rounded">{{error.code}}</code></span>
+            <span class="mx-2" aria-hidden="true">|</span>
+            <span>Severidad:
+                <span class="{% if error.severity == 'error' %}text-red-500{% elif error.severity == 'warning' %}text-yellow-500{% else %}text-blue-500{% endif %} font-medium">
+                    {{error.severity}}
+                </span>
+            </span>
+        </div>
+        <div class="text-xs text-slate-400">
+            <span>¿Necesitas ayuda?
+                <a href="#" class="text-blue-500 hover:text-blue-700 underline focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded">
+                    Contacta al soporte técnico
+                </a>
+            </span>
+        </div>
+    </div>
+</aside>
 {% endblock %}
