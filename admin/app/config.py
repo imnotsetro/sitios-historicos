@@ -7,7 +7,7 @@ class Config:
     TESTING = False
     JSON_SORT_KEYS = False
     values = dotenv_values('.env')
-    SECRET_KEY = values.get('SECRET_KEY')
+    SECRET_KEY = values.get('SECRET_KEY') or 'unacontraseñaquedeberiaserseguraperonopuedoaccederalentornodelserverparacambiarla'
     SESSION_TYPE = values.get('SESSION_TYPE') or 'filesystem'
 
     POSTGRES_HOST = values.get('POSTGRES_HOST', 'localhost')
