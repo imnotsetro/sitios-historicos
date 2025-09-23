@@ -1,5 +1,5 @@
 from sqlalchemy import Table, Column, Integer, ForeignKey
-from admin.app.database.database import Base
+from app.database.database import Base
 
 # Tabla de asociación para sitios y tags (muchos a muchos)
 site_tags = Table(
