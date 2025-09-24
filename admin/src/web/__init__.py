@@ -6,7 +6,7 @@ from app.controllers.database.reset_db import reset_db_bp
 from app.database.database import init_db, db
 from app.database.models import User
 from app.template_filters import input_filters, text_filters
-from app.controllers.tag.list import tag_list_blueprint
+from app.controllers.tag.index import tag_index_blueprint
 from app.controllers.user.create import user_create_blueprint
 from src.web.handlers import error
 from app.controllers.auth.login import login_bp
@@ -68,7 +68,7 @@ def create_app(env="development", static_folder="../../static"):
     app.register_error_handler(401, error.unauthorized)
     app.register_error_handler(500, error.internal_server_error)
     app.register_blueprint(user_create_blueprint)
-    app.register_blueprint(tag_list_blueprint)
+    app.register_blueprint(tag_index_blueprint)
     app.register_blueprint(login_bp, url_prefix="/auth")
     app.register_blueprint(reset_db_bp)
 
