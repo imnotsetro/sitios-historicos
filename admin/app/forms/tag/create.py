@@ -6,4 +6,5 @@ import re
 
 class TagCreateForm(FlaskForm):
     name = StringField('Nombre del tag', validators=[DataRequired("Este campo es obligatorio."), Length(min=3, max=50),
-                                                     Regexp(r'^[a-zA-Z]+$', message="No se permiten números ni caracteres especiales.")])
+                        Regexp(r'^[a-zA-Z]+$', message="No se permiten números ni caracteres especiales.")],
+                        description="Museo Nacional")
