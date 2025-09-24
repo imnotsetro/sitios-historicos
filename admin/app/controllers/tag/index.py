@@ -1,10 +1,10 @@
 from flask import Blueprint, render_template, request, url_for
 from app.database.models.tag import Tag
 
-tag_list_blueprint = Blueprint("tag", __name__, url_prefix="/tag")
+tag_index_blueprint = Blueprint("tag_index", __name__, url_prefix="/tag")
 
-@tag_list_blueprint.route('/', methods=['GET'])
-def tag_list():
+@tag_index_blueprint.get('/')
+def tag_index():
     # Página actual desde query string (default = 1)
     page = request.args.get('page', 1, type=int)
     # Texto de búsqueda desde el input
