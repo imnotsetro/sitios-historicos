@@ -3,20 +3,24 @@
 {% block title %}Listado de Tags{% endblock %}
 
 {% block content %}
-    <section class="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5">
-    <div class="mx-auto max-w-screen-xl px-4 lg:px-12">
-        <!-- Start coding here -->
+<section class="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5">
+    <div class="w-full">
+
         <h1 class="text-2xl font-bold text-left mb-8 mt-2 dark:text-white">
             Listado de Tags
         </h1>
-        <div class="bg-white dark:bg-gray-800 relative shadow-md sm:rounded-lg overflow-hidden">
             <div class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
-                <div class="w-full md:w-1/2">
+                <div class="relative w-full">
                     <form class="flex items-center">
                         <label for="simple-search" class="sr-only">Search</label>
                         <div class="relative w-full">
                             <form method="get" action="{{ url_for('tag_index.tag_index') }}" class="flex items-center mb-4">
-                                <input type="text" id="simple-search" name="q" value="{{ search_query or '' }}" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-1/2 pl-3 p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Buscar Tag">
+                                <input type="text" id="simple-search" name="q" value="{{ search_query or '' }}" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-1/2 pl-10 p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Buscar tag" required="">
+                                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                    <svg aria-hidden="true" class="w-5 h-5 text-gray-500 dark:text-gray-400" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                                    </svg>
+                                </div>
                             </form>
                         </div>
                     </form>
@@ -24,7 +28,7 @@
                 <div class="w-full md:w-auto flex flex-col md:flex-row space-y-2 md:space-y-0 items-stretch md:items-center justify-end md:space-x-3 flex-shrink-0">
                     <div class="flex items-center space-x-3 w-full md:w-auto">
                         {% import 'macros/buttons.html' as buttons %}
-                        {{ buttons.button_green('Crear',link=url_for('tag_create.tag_create'), icon_left='fas fa-plus') }}
+                        {{ buttons.button_default('Crear tag',link=url_for('tag_create.tag_create'), icon_left='fas fa-edit') }}
                     </div>
                 </div>
             </div>
@@ -47,21 +51,23 @@
                                 <td class="px-6 py-4">{{ tag.slug }}</td>
                                 <td class="px-6 py-4">{{ tag.created_at.strftime('%d/%m/%Y %H:%M') if tag.created_at else '' }}</td>
                                 <td class="px-4 py-3 flex items-center justify-end">
-                                <button id="buttom-{{ tag.id }}" data-dropdown-toggle="menu-{{ tag.id }}" class="inline-flex items-center p-0.5 text-sm font-medium text-center text-gray-500 hover:text-gray-800 rounded-lg focus:outline-none dark:text-gray-400 dark:hover:text-gray-100" type="button">
-                                    <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z" />
-                                    </svg>
-                                </button>
-                                <div id="menu-{{ tag.id }}" class="hidden z-10 w-44 bg-white rounded divide-y divide-gray-100 shadow dark:bg-gray-700 dark:divide-gray-600">
-                                    <ul class="py-1 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="playstation-5-dropdown-button">
-                                        <li>
-                                            <a href="#" class="block py-2 px-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-white dark:hover:text-white">Editar</a>
-                                        </li>
-                                    </ul>
-                                    <div class="py-1">
-                                        <a href="#" class="block py-2 px-4 text-sm text-red-600 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-red-600">Eliminar</a>
-                                    </div>
-                                </div>
+
+                                    <!-- acciones (agregar funcionalidades cuando esten listas)-->
+                                    {{ buttons.button_yellow(
+                                            text="",
+                                            type="button",
+                                            icon_left="fas fa-edit",
+                                            alt="Editar",
+                                            width="px-3 py-1.5 text-sm flex items-center justify-center mr-2"
+                                        ) }}
+                                    {{ buttons.button_red(
+                                            text="",
+                                            type="button",
+                                            icon_left="fas fa-trash",
+                                            alt="Eliminar",
+                                            width="px-3 py-1.5 text-sm flex items-center justify-center"
+                                    ) }}
+
                                 </td>
                             </tr>
                         {% endfor %}
@@ -78,6 +84,7 @@
                     <span class="font-semibold text-gray-900 dark:text-white">
                         {{ pagination.total }}
                     </span>
+                    resultados
                 </span>
                 <ul class="inline-flex items-stretch -space-x-px">
                     {% if pagination.has_prev %}
@@ -122,7 +129,6 @@
                 </ul>
             </nav>
 
-        </div>
     </div>
-    </section>
+</section>
 {% endblock %}
