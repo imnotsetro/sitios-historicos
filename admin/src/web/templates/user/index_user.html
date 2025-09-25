@@ -3,170 +3,190 @@
 {% block title %}Listado de Usuarios | Aplicación Grupo 04{% endblock %}
 
 {% block content %}
-<section class="w-full h-auto min-h-[20vh]">
+<section class="bg-white dark:bg-gray-900 p-3 sm:p-5">
     <div class="w-full">
         <div class="relative overflow-hidden w-full">
             <div class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
                 <div class="w-full md:w-1/2">
-                    <!-- Search bar: búsqueda por email -->
                     <form id="searchForm" class="flex items-center" method="get" action="{{ url_for('user_index.index') }}">
                         <!-- Mantener filtros -->
                         <input type="hidden" id="hiddenRoleFilter" name="role_name" value="{{ role_name }}">
                         <input type="hidden" id="hiddenActiveFilter" name="is_active" value="{{ is_active_raw }}">
 
-                        <div class="flex w-full items-center space-x-2">
-                            <div class="relative w-full">
-                                <input type="text" id="simple-search" name="q" value="{{ q }}"
-                                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2 pl-3"
-                                       placeholder="Buscar por email">
+                        <label for="simple-search" class="sr-only">Search</label>
+                        <div class="relative w-full">
+                            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                <svg aria-hidden="true" class="w-5 h-5 text-gray-500 dark:text-gray-400" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                                </svg>
                             </div>
-                                {% from 'macros/buttons.html' import button_default %}
-                                {{ button_default(
-                                    text="",
-                                    type="submit",
-                                    icon_left="fas fa-search",
-                                    alt="Buscar",
-                                    width="rounded-r-lg px-4 py-2 text-sm flex items-center justify-center"
-                                ) }}
+                            <input type="text" id="simple-search" name="q" value="{{ q }}" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full pl-10 p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Buscar email" required="">
                         </div>
                     </form>
                 </div>
-
-                <div class="w-full md:w-auto flex items-center justify-end space-x-3">
-                    <a href="#" class="flex items-center justify-center text-white bg-primary-700 hover:bg-primary-800 rounded-lg text-sm px-4 py-2">Crear usuario</a>
+                <div class="w-full md:w-auto flex flex-col md:flex-row space-y-2 md:space-y-0 items-stretch md:items-center justify-end md:space-x-3 flex-shrink-0">
+                    <div class="flex items-center space-x-3 w-full md:w-auto">
+                        {% from 'macros/buttons.html' import button_default, button_yellow, button_red, button_green, button_alternative %}
+                        {{ button_default(
+                            text="Crear Usuario",
+                            link=url_for('user_create.create'),
+                            type="button",
+                            icon_left="fas fa-edit",
+                            alt="Crear Usuario",
+                            width="px-4 py-1 text-sm flex items-center justify-center mr-2"
+                        ) }}
 
                     <!-- Filter button + dropdown con FORM GET -->
-                    <div class="relative">
-                        <button id="filterDropdownButton" data-dropdown-toggle="filterDropdown" class="flex items-center justify-center py-2 px-4 text-sm font-medium text-gray-900 bg-white rounded-lg border border-gray-200 hover:bg-gray-100" type="button">
-                            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="h-4 w-4 mr-2 text-gray-400" viewbox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd" />
-                            </svg>
-                            Filtros
-                            {% if role_name or is_active_raw %}
-                                <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
-                                    {{ (1 if role_name else 0) + (1 if is_active_raw else 0) }}
-                                </span>
-                            {% endif %}
-                            <svg class="-mr-1 ml-1.5 w-5 h-5" fill="currentColor" viewbox="0 0 20 20">
-                                <path clip-rule="evenodd" fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
-                            </svg>
-                        </button>
+                    <div class="relative" id="filters-wrap">
+                          {{ button_alternative(
+                              text="Filtros",
+                              type="button",
+                              icon_left="fas fa-filter",
+                              alt="Abrir filtros"
+                          ) }}
 
-                        <div id="filterDropdown" class="z-10 hidden w-56 p-4 bg-white rounded-lg shadow">
-                            <!-- FORM que usa GET para incluir filtros en la URL -->
+                          {# antes: class="z-10 hidden w-56 p-4 bg-white rounded-lg shadow" #}
+                          <div id="filterDropdown"
+                               class="hidden absolute right-0 top-full mt-2 z-50 w-56 p-4
+                                      bg-white dark:bg-gray-700 rounded-lg shadow ring-1 ring-black/5
+                                      max-h-80 overflow-auto">
+                            <!-- (tus selects y el form quedan igual) -->
                             <form id="filterForm" method="get" action="{{ url_for('user_index.index') }}">
-                                <!-- Campo oculto para mantener la búsqueda por email -->
-                                <input type="hidden" id="hiddenEmailQuery" name="q" value="{{ q }}">
+                              <input type="hidden" id="hiddenEmailQuery" name="q" value="{{ q }}">
 
-                                <!-- Active filter -->
-                                <label class="block mb-2 text-sm font-medium text-gray-900">Estado</label>
-                                <select id="activeFilter" name="is_active" class="w-full mb-3 p-2 border border-gray-300 rounded-lg text-sm auto-submit">
-                                    <option value="" {% if not is_active_raw %}selected{% endif %}>Todos</option>
-                                    <option value="true" {% if is_active_raw == 'true' %}selected{% endif %}>Activos</option>
-                                    <option value="false" {% if is_active_raw == 'false' %}selected{% endif %}>Bloqueados</option>
-                                </select>
+                              <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Estado</label>
+                              <select id="activeFilter" name="is_active"
+                                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg
+                                             focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 mb-3
+                                             dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400
+                                             dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                                <option value="" {% if not is_active_raw %}selected{% endif %}>Todos</option>
+                                <option value="true" {% if is_active_raw == 'true' %}selected{% endif %}>Activos</option>
+                                <option value="false" {% if is_active_raw == 'false' %}selected{% endif %}>Bloqueados</option>
+                              </select>
 
-                                <!-- Role filter -->
-                                <label class="block mb-2 text-sm font-medium text-gray-900">Rol</label>
-                                <select id="roleFilter" name="role_name" class="w-full mb-4 p-2 border border-gray-300 rounded-lg text-sm auto-submit">
-                                    <option value="" {% if not role_name %}selected{% endif %}>Todos los roles</option>
-                                    {% for r in roles %}
-                                        <option value="{{ r.name }}" {% if r.name == role_name %}selected{% endif %}>{{ r.name }}</option>
-                                    {% endfor %}
-                                </select>
+                              <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Rol</label>
+                              <select id="roleFilter" name="role_name"
+                                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg
+                                             focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 mb-1
+                                             dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400
+                                             dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                                <option value="" {% if not role_name %}selected{% endif %}>Todos los roles</option>
+                                {% for r in roles %}
+                                  <option value="{{ r.name }}" {% if r.name == role_name %}selected{% endif %}>{{ r.name }}</option>
+                                {% endfor %}
+                              </select>
                             </form>
+                          </div>
                         </div>
+
                     </div>
                 </div>
             </div>
-
-            <!-- Mostrar filtros activos -->
+            {# --- Filtros activos (idéntico al old) --- #}
             {% if q or role_name or is_active_raw %}
-                <div class="px-4 pb-4">
-                    <div class="flex flex-wrap gap-2 items-center">
-                        <span class="text-sm text-gray-600">Filtros activos:</span>
+              <div class="px-4 pb-4">
+                <div class="flex flex-wrap gap-2 items-center">
+                  <span class="text-sm text-gray-600">Filtros activos:</span>
 
-                        {% if q %}
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                Email: "{{ q }}"
-                                <a href="{{ url_for('user_index.index', role_name=role_name, is_active=is_active_raw) }}" class="ml-1 text-blue-600 hover:text-blue-800">×</a>
-                            </span>
-                        {% endif %}
+                  {% if q %}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                      Email: "{{ q }}"
+                      <a href="{{ url_for('user_index.index', role_name=role_name, is_active=is_active_raw) }}"
+                         class="ml-1 text-blue-600 hover:text-blue-800">×</a>
+                    </span>
+                  {% endif %}
 
-                        {% if role_name %}
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                Rol: {{ role_name }}
-                                <a href="{{ url_for('user_index.index', q=q, is_active=is_active_raw) }}" class="ml-1 text-green-600 hover:text-green-800">×</a>
-                            </span>
-                        {% endif %}
+                  {% if role_name %}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                      Rol: {{ role_name }}
+                      <a href="{{ url_for('user_index.index', q=q, is_active=is_active_raw) }}"
+                         class="ml-1 text-green-600 hover:text-green-800">×</a>
+                    </span>
+                  {% endif %}
 
-                        {% if is_active_raw %}
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                Estado: {{ 'Activos' if is_active_raw == 'true' else 'Bloqueados' }}
-                                <a href="{{ url_for('user_index.index', q=q, role_name=role_name) }}" class="ml-1 text-yellow-600 hover:text-yellow-800">×</a>
-                            </span>
-                        {% endif %}
+                  {% if is_active_raw %}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                      Estado: {{ 'Activos' if is_active_raw == 'true' else 'Bloqueados' }}
+                      <a href="{{ url_for('user_index.index', q=q, role_name=role_name) }}"
+                         class="ml-1 text-yellow-600 hover:text-yellow-800">×</a>
+                    </span>
+                  {% endif %}
 
-                        <a href="{{ url_for('user_index.index') }}" class="text-xs text-gray-500 hover:text-gray-700 underline">Limpiar todos</a>
-                    </div>
+                  <a href="{{ url_for('user_index.index') }}"
+                     class="text-xs text-gray-500 hover:text-gray-700 underline">Limpiar todos</a>
                 </div>
+              </div>
             {% endif %}
-
-            <!-- Tabla -->
             <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left text-gray-500">
-                    <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                         <tr>
-                            <th class="px-4 py-3">Email</th>
-                            <th class="px-4 py-3">Nombre</th>
-                            <th class="px-4 py-3">Apellido</th>
-                            <th class="px-4 py-3">Rol</th>
-                            <th class="px-4 py-3">Estado</th>
-                            <th class="px-4 py-3"><span class="sr-only">Actions</span></th>
+                            <th scope="col" class="px-4 py-3">Email</th>
+                            <th scope="col" class="px-4 py-3">Nombre</th>
+                            <th scope="col" class="px-4 py-3">Apellido</th>
+                            <th scope="col" class="px-4 py-3">Rol</th>
+                            <th scope="col" class="px-4 py-3">Estado</th>
+                            <th scope="col" class="px-4 py-3">
+                                <span class="sr-only">Actions</span>
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
                         {% if users %}
                             {% for u in users %}
                                 <tr class="border-b dark:border-gray-700">
-                                    <td class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">{{ u.email }}</td>
+                                    <th scope="row" class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white">{{ u.email }}</th>
                                     <td class="px-4 py-3">{{ u.first_name }}</td>
                                     <td class="px-4 py-3">{{ u.last_name }}</td>
-                                    <td class="px-4 py-3">
-                                        <span class="bg-primary-100 text-primary-800 text-xs font-medium px-2 py-0.5 rounded">
-                                            {{ u.role.name if u.role else 'Sin rol' }}
-                                        </span>
-                                    </td>
+                                    <td class="px-4 py-3">{{ u.role.name }}</td>
                                     <td class="px-4 py-3">
                                         {% if u.is_blocked %}
-                                            <span class="text-xs font-medium inline-flex items-center px-2.5 py-0.5 rounded-full bg-red-100 text-red-800">
-                                                <span class="w-2 h-2 mr-1 bg-red-500 rounded-full"></span>
-                                                Bloqueado
-                                            </span>
+                                        <span class="text-xs font-medium inline-flex items-center px-2.5 py-0.5 rounded-full bg-red-100 text-red-800">
+                                            <span class="w-2 h-2 mr-1 bg-red-500 rounded-full"></span>
+                                            Bloqueado
+                                        </span>
                                         {% else %}
-                                            <span class="text-xs font-medium inline-flex items-center px-2.5 py-0.5 rounded-full bg-green-100 text-green-800">
-                                                <span class="w-2 h-2 mr-1 bg-green-500 rounded-full"></span>
-                                                Activo
-                                            </span>
-                                        {% endif %}
+                                        <span class="text-xs font-medium inline-flex items-center px-2.5 py-0.5 rounded-full bg-green-100 text-green-800">
+                                            <span class="w-2 h-2 mr-1 bg-green-500 rounded-full"></span>
+                                            Activo
+                                        </span>
+                                    {% endif %}
                                     </td>
                                     <td class="px-4 py-3 flex items-center justify-end">
-                                        <!-- acciones sin funcionalidad (placeholders) -->
-                                        <button data-dropdown-toggle="user-{{ u.id }}-dropdown" class="inline-flex items-center text-sm font-medium hover:bg-gray-100 p-1.5 rounded-lg text-gray-500">
-                                            <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewbox="0 0 20 20">
-                                                <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z" />
-                                            </svg>
-                                        </button>
+                                        <!-- acciones (agregar funcionalidades cuando esten listas)-->
+                                        {{ button_yellow(
+                                            text="",
+                                            type="button",
+                                            icon_left="fas fa-edit",
+                                            alt="Editar",
+                                            width="px-3 py-1.5 text-sm flex items-center justify-center mr-2"
+                                        ) }}
+                                        {% if not u.is_blocked %}
+                                            {{ button_red(
+                                                text="",
+                                                type="button",
+                                                icon_left="fas fa-user-slash",
+                                                alt="Bloquear",
+                                                width="px-3 py-1.5 text-sm flex items-center justify-center"
+                                            ) }}
+                                        {% else %}
+                                            {{ button_green(
+                                                text="",
+                                                type="button",
+                                                icon_left="fas fa-user-check",
+                                                alt="Desbloquear",
+                                                width="px-3 py-1.5 text-sm flex items-center justify-center"
+                                            ) }}
+                                        {% endif %}
                                     </td>
+
                                 </tr>
                             {% endfor %}
                         {% else %}
                             <tr>
                                 <td colspan="6" class="px-4 py-8 text-center text-gray-500">
                                     <div class="flex flex-col items-center">
-                                        <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-                                        </svg>
                                         <p class="text-lg font-medium text-gray-900 mb-1">No se encontraron usuarios</p>
                                         <p class="text-gray-500">Intenta cambiar los filtros de búsqueda</p>
                                     </div>
@@ -183,16 +203,14 @@
                 {% set start_index = ((pagination.page - 1) * pagination.per_page) + 1 %}
                 {% set end_index = start_index + (users|length) - 1 %}
 
-                <!-- Paginación (conserva filtros) -->
-                <nav class="flex flex-col md:flex-row justify-between items-start md:items-center p-4 border-t" aria-label="Table navigation">
-                    <span class="text-sm text-gray-500 mb-4 md:mb-0">
-                        Mostrando
-                        <span class="font-semibold text-gray-900">{{ start_index }} - {{ end_index }}</span>
-                        de
-                        <span class="font-semibold text-gray-900">{{ pagination.total }}</span>
-                        resultados
-                    </span>
-
+            <nav class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-3 md:space-y-0 p-4" aria-label="Table navigation">
+                <span class="text-sm text-gray-500 mb-4 md:mb-0">
+                    Mostrando
+                    <span class="font-semibold text-gray-900">{{ start_index }} - {{ end_index }}</span>
+                    de
+                    <span class="font-semibold text-gray-900">{{ pagination.total }}</span>
+                    resultados
+                </span>
                     {% if pagination.pages > 1 %}
                         <ul class="inline-flex items-stretch -space-x-px text-sm">
                             {% if pagination.has_prev %}
@@ -203,7 +221,7 @@
                                                          q=q,
                                                          role_name=role_name,
                                                          is_active=is_active_raw) }}"
-                                       class="flex items-center justify-center px-3 h-8 ml-0 leading-tight text-gray-500 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-100 hover:text-gray-700">
+                                       class="flex items-center justify-center h-full py-1.5 px-3 ml-0 text-gray-500 bg-white rounded-l-lg border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
                                         <span class="sr-only">Anterior</span>
                                         <svg class="w-2.5 h-2.5" aria-hidden="true" fill="currentColor" viewbox="0 0 20 20">
                                             <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
@@ -222,11 +240,11 @@
                                                                  q=q,
                                                                  role_name=role_name,
                                                                  is_active=is_active_raw) }}"
-                                               class="flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700">{{ p }}</a>
+                                               class="flex items-center justify-center text-sm py-2 px-3 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">{{ p }}</a>
                                         </li>
                                     {% else %}
                                         <li>
-                                            <span class="flex items-center justify-center px-3 h-8 text-blue-600 border border-gray-300 bg-blue-50 hover:bg-blue-100 hover:text-blue-700">{{ p }}</span>
+                                            <span class="flex items-center justify-center text-sm z-10 py-2 px-3 leading-tight text-primary-600 bg-primary-50 border border-primary-300 hover:bg-primary-100 hover:text-primary-700 dark:border-gray-700 dark:bg-gray-700 dark:text-white">{{ p }}</span>
                                         </li>
                                     {% endif %}
                                 {% else %}
@@ -244,7 +262,7 @@
                                                          q=q,
                                                          role_name=role_name,
                                                          is_active=is_active_raw) }}"
-                                       class="flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-100 hover:text-gray-700">
+                                       class="flex items-center justify-center h-full py-1.5 px-3 leading-tight text-gray-500 bg-white rounded-r-lg border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
                                         <span class="sr-only">Siguiente</span>
                                         <svg class="w-2.5 h-2.5" aria-hidden="true" fill="currentColor" viewbox="0 0 20 20">
                                             <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
@@ -255,124 +273,98 @@
                         </ul>
                     {% endif %}
                 </nav>
-            {% endif %}
-
-        </div>
+            </div>
+        {% endif %}
     </div>
 </section>
 
 <!-- JavaScript para filtros automáticos y dropdown -->
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Elementos del DOM
-        const dropdownButton = document.getElementById('filterDropdownButton');
-        const dropdownMenu = document.getElementById('filterDropdown');
-        const filterForm = document.getElementById('filterForm');
-        const searchForm = document.getElementById('searchForm');
-        const searchInput = document.getElementById('simple-search');
+document.addEventListener('DOMContentLoaded', function() {
+  // Wrapper + dropdown
+  const wrap      = document.getElementById('filters-wrap');
+  const btn       = wrap ? wrap.querySelector('button') : null;
+  const dropdown  = document.getElementById('filterDropdown');
 
-        // Campos ocultos para sincronización
-        const hiddenEmailQuery = document.getElementById('hiddenEmailQuery');
-        const hiddenRoleFilter = document.getElementById('hiddenRoleFilter');
-        const hiddenActiveFilter = document.getElementById('hiddenActiveFilter');
+  // Buscador
+  const searchForm  = document.getElementById('searchForm');
+  const searchInput = document.getElementById('simple-search');
 
-        // Filtros
-        const activeFilter = document.getElementById('activeFilter');
-        const roleFilter = document.getElementById('roleFilter');
+  // Filtros
+  const activeFilter = document.getElementById('activeFilter');
+  const roleFilter   = document.getElementById('roleFilter');
 
-        // Función para sincronizar campos ocultos con valores actuales
-        function syncHiddenFields() {
-            // Sincronizar email en el formulario de filtros
-            if (hiddenEmailQuery && searchInput) {
-                hiddenEmailQuery.value = searchInput.value;
-            }
+  // Hidden (para sincronizar como en el old)
+  const hiddenEmailQuery   = document.getElementById('hiddenEmailQuery');
+  const hiddenRoleFilter   = document.getElementById('hiddenRoleFilter');
+  const hiddenActiveFilter = document.getElementById('hiddenActiveFilter');
 
-            // Sincronizar filtros en el formulario de búsqueda
-            if (hiddenRoleFilter && roleFilter) {
-                hiddenRoleFilter.value = roleFilter.value;
-            }
-            if (hiddenActiveFilter && activeFilter) {
-                hiddenActiveFilter.value = activeFilter.value;
-            }
-        }
+  // --- OLD BEHAVIOR: sincronizar hidden fields ---
+  function syncHiddenFields() {
+    if (hiddenEmailQuery && searchInput)   hiddenEmailQuery.value   = searchInput.value;
+    if (hiddenRoleFilter && roleFilter)    hiddenRoleFilter.value   = roleFilter.value || '';
+    if (hiddenActiveFilter && activeFilter) hiddenActiveFilter.value = activeFilter.value || '';
+  }
 
-        // Función para aplicar filtros automáticamente
-        function applyFiltersAutomatically() {
-            syncHiddenFields();
+  // --- OLD BEHAVIOR: aplicar filtros/búsqueda ---
+  function applyFilters() {
+    syncHiddenFields();
 
-            // Crear URL con parámetros actuales
-            const url = new URL(window.location.origin + "{{ url_for('user_index.index') }}");
+    const url = new URL(window.location.origin + "{{ url_for('user_index.index') }}");
+    const q = (searchInput && searchInput.value.trim()) || '';
 
-            // Agregar parámetros solo si tienen valor
-            if (searchInput && searchInput.value.trim()) {
-                url.searchParams.set('q', searchInput.value.trim());
-            }
-            if (roleFilter && roleFilter.value) {
-                url.searchParams.set('role_name', roleFilter.value);
-            }
-            if (activeFilter && activeFilter.value) {
-                url.searchParams.set('is_active', activeFilter.value);
-            }
+    if (q) url.searchParams.set('q', q);
+    if (roleFilter && roleFilter.value)     url.searchParams.set('role_name', roleFilter.value);
+    if (activeFilter && activeFilter.value) url.searchParams.set('is_active', activeFilter.value);
 
-            // Redirigir a la nueva URL
-            window.location.href = url.toString();
-        }
+    window.location.href = url.toString();
+  }
 
-        // Event listeners para cambios automáticos en filtros
-        if (activeFilter) {
-            activeFilter.addEventListener('change', function() {
-                applyFiltersAutomatically();
-            });
-        }
-
-        if (roleFilter) {
-            roleFilter.addEventListener('change', function() {
-                applyFiltersAutomatically();
-            });
-        }
-
-        // Event listener para búsqueda por email (al presionar Enter)
-        if (searchInput) {
-            searchInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    applyFiltersAutomatically();
-                }
-            });
-
-            // También aplicar cuando se pierde el foco después de cambiar el texto
-            let lastSearchValue = searchInput.value;
-            searchInput.addEventListener('blur', function() {
-                if (searchInput.value !== lastSearchValue) {
-                    lastSearchValue = searchInput.value;
-                    applyFiltersAutomatically();
-                }
-            });
-        }
-
-        // Manejo del dropdown
-        if (dropdownButton && dropdownMenu) {
-            dropdownButton.addEventListener('click', function(e) {
-                e.stopPropagation();
-                dropdownMenu.classList.toggle('hidden');
-            });
-
-            // Cerrar dropdown al hacer click fuera
-            document.addEventListener('click', function(event) {
-                if (!dropdownButton.contains(event.target) && !dropdownMenu.contains(event.target)) {
-                    dropdownMenu.classList.add('hidden');
-                }
-            });
-
-            // Prevenir que el dropdown se cierre al hacer click dentro
-            dropdownMenu.addEventListener('click', function(e) {
-                e.stopPropagation();
-            });
-        }
-
-        // Inicializar sincronización
-        syncHiddenFields();
+  // Enter en el buscador (como en el old)
+  if (searchInput) {
+    searchInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyFilters();
+      }
     });
-</script>
 
+    // blur en el buscador (como en el old)
+    let lastSearchValue = searchInput.value;
+    searchInput.addEventListener('blur', function() {
+      if (searchInput.value !== lastSearchValue) {
+        lastSearchValue = searchInput.value;
+        applyFilters();
+      }
+    });
+  }
+
+  // submit del form (por si en el futuro agregás botón buscar)
+  if (searchForm) {
+    searchForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      applyFilters();
+    });
+  }
+
+  // Cambios en selects -> aplicar
+  if (activeFilter) activeFilter.addEventListener('change', applyFilters);
+  if (roleFilter)   roleFilter.addEventListener('change', applyFilters);
+
+  // Toggle del dropdown como popover (no mueve layout)
+  if (btn && dropdown && wrap) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      dropdown.classList.toggle('hidden');
+    });
+    document.addEventListener('click', function(e) {
+      if (!wrap.contains(e.target)) dropdown.classList.add('hidden');
+    });
+    dropdown.addEventListener('click', function(e) { e.stopPropagation(); });
+  }
+
+  // Inicial
+  syncHiddenFields();
+});
+</script>
 {% endblock %}
