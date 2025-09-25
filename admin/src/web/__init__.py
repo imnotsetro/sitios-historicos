@@ -6,11 +6,12 @@ from app.controllers.database.reset_db import reset_db_bp
 from app.database.database import init_db, db
 from app.database.models import User
 from app.template_filters import input_filters, text_filters
-from app.controllers.tag.list import tag_list_blueprint
+from app.controllers.tag.index import tag_index_blueprint
 from app.controllers.user.create import user_create_blueprint
 from app.controllers.user.index import user_index_blueprint
 from src.web.handlers import error
 from app.controllers.auth.login import login_bp
+from app.controllers.tag.create import tag_create_blueprint
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -71,8 +72,10 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(user_create_blueprint)
     app.register_blueprint(user_index_blueprint)
     app.register_blueprint(tag_list_blueprint)
+    app.register_blueprint(tag_index_blueprint)
     app.register_blueprint(login_bp, url_prefix="/auth")
     app.register_blueprint(reset_db_bp)
+    app.register_blueprint(tag_create_blueprint)
 
     @app.get('/reset_db')
     def reset_db():
