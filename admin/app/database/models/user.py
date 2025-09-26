@@ -19,7 +19,6 @@ class User(Base):  # ✅ Usar Base en lugar de db.Model
     last_name: Mapped[str] = mapped_column(String(100), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False, index=True)
-    is_blocked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_system_admin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     # Relación con rol (muchos usuarios a un rol)
@@ -107,7 +106,7 @@ class User(Base):  # ✅ Usar Base en lugar de db.Model
     def block(self) -> None:
         """Bloquea al usuario si puede ser bloqueado"""
         if self.can_be_blocked():
-            self.is_blocked = True
+            self.is_active = False
 
     def get_full_name(self) -> str:
         """Retorna el nombre completo del usuario"""
@@ -197,7 +196,6 @@ class User(Base):  # ✅ Usar Base en lugar de db.Model
             'last_name': self.last_name,
             'full_name': self.get_full_name(),
             'is_active': self.is_active,
-            'is_blocked': self.is_blocked,
             'is_system_admin': self.is_system_admin,
             'role_name': self.get_role_name(),
             'role_id': self.role_id,
