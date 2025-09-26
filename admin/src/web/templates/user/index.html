@@ -36,7 +36,7 @@
                             width="px-4 py-1 text-sm flex items-center justify-center mr-2"
                         ) }}
 
-                    <!-- Filter button + dropdown con FORM GET -->
+                    <!-- Filtros -->
                     <div class="relative" id="filters-wrap">
                           {{ button_alternative(
                               text="Filtros",
@@ -45,7 +45,6 @@
                               alt="Abrir filtros"
                           ) }}
 
-                          {# antes: class="z-10 hidden w-56 p-4 bg-white rounded-lg shadow" #}
                           <div id="filterDropdown"
                                class="hidden absolute right-0 top-full mt-2 z-50 w-56 p-4
                                       bg-white dark:bg-gray-700 rounded-lg shadow ring-1 ring-black/5
@@ -83,7 +82,7 @@
                     </div>
                 </div>
             </div>
-            {# --- Filtros activos (idéntico al old) --- #}
+            {# --- Filtros activos --- #}
             {% if q or role_name or is_active_raw %}
               <div class="px-4 pb-4">
                 <div class="flex flex-wrap gap-2 items-center">
@@ -154,7 +153,7 @@
                                     {% endif %}
                                     </td>
                                     <td class="px-4 py-3 flex items-center justify-end">
-                                        <!-- acciones (agregar funcionalidades cuando esten listas)-->
+                                        <!-- Acciones -->
                                         {{ button_yellow(
                                             text="",
                                             type="button",
@@ -206,9 +205,9 @@
             <nav class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-3 md:space-y-0 p-4" aria-label="Table navigation">
                 <span class="text-sm text-gray-500 mb-4 md:mb-0">
                     Mostrando
-                    <span class="font-semibold text-gray-900">{{ start_index }} - {{ end_index }}</span>
+                    <span class="font-semibold text-gray-900 dark:text-gray-200">{{ start_index }} - {{ end_index }}</span>
                     de
-                    <span class="font-semibold text-gray-900">{{ pagination.total }}</span>
+                    <span class="font-semibold text-gray-900 dark:text-gray-200">{{ pagination.total }}</span>
                     resultados
                 </span>
                     {% if pagination.pages > 1 %}
@@ -294,19 +293,19 @@ document.addEventListener('DOMContentLoaded', function() {
   const activeFilter = document.getElementById('activeFilter');
   const roleFilter   = document.getElementById('roleFilter');
 
-  // Hidden (para sincronizar como en el old)
+  // Hidden
   const hiddenEmailQuery   = document.getElementById('hiddenEmailQuery');
   const hiddenRoleFilter   = document.getElementById('hiddenRoleFilter');
   const hiddenActiveFilter = document.getElementById('hiddenActiveFilter');
 
-  // --- OLD BEHAVIOR: sincronizar hidden fields ---
+  // --- sincronizar hidden fields ---
   function syncHiddenFields() {
     if (hiddenEmailQuery && searchInput)   hiddenEmailQuery.value   = searchInput.value;
     if (hiddenRoleFilter && roleFilter)    hiddenRoleFilter.value   = roleFilter.value || '';
     if (hiddenActiveFilter && activeFilter) hiddenActiveFilter.value = activeFilter.value || '';
   }
 
-  // --- OLD BEHAVIOR: aplicar filtros/búsqueda ---
+  // --- aplicar filtros/búsqueda ---
   function applyFilters() {
     syncHiddenFields();
 
@@ -320,7 +319,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.location.href = url.toString();
   }
 
-  // Enter en el buscador (como en el old)
+  // Enter en el buscador refresca
   if (searchInput) {
     searchInput.addEventListener('keypress', function(e) {
       if (e.key === 'Enter') {
@@ -329,7 +328,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     });
 
-    // blur en el buscador (como en el old)
+    // blur en el buscador refresca
     let lastSearchValue = searchInput.value;
     searchInput.addEventListener('blur', function() {
       if (searchInput.value !== lastSearchValue) {
@@ -339,7 +338,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // submit del form (por si en el futuro agregás botón buscar)
+  // submit del form
   if (searchForm) {
     searchForm.addEventListener('submit', function(e) {
       e.preventDefault();
@@ -351,7 +350,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if (activeFilter) activeFilter.addEventListener('change', applyFilters);
   if (roleFilter)   roleFilter.addEventListener('change', applyFilters);
 
-  // Toggle del dropdown como popover (no mueve layout)
+  // Toggle del dropdown como popover
   if (btn && dropdown && wrap) {
     btn.addEventListener('click', function(e) {
       e.stopPropagation();
