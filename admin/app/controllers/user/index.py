@@ -48,7 +48,7 @@ def index():
     roles = db.session.execute(roles_stmt).scalars().all()
 
     return render_template(
-        'user/index_user.html',
+        'user/index.html',
         users=users,
         pagination=pagination,
         total_pages=total_pages,
