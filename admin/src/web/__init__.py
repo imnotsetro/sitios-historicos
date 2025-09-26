@@ -120,6 +120,7 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(reset_db_bp)
     app.register_blueprint(tag_delete_bp, url_prefix="/tag")
     app.register_blueprint(tag_update_blueprint, url_prefix="/tag")
+    app.register_blueprint(tag_delete_bp)
 
     # Blueprints nuevos y/o ya actualizados
     app.register_blueprint(historic_site_bp)
