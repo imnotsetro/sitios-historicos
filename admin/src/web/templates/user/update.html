@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+
+{% block title %}Actualizar Usuario | Aplicación Grupo 04{% endblock %}
+
+{% block content %}
+    <section class="bg-white dark:bg-gray-900">
+        <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
+            <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
+                Actualizar usuario en el sistema
+            </h1>
+            <p class="text-sm font-light text-gray-500 dark:text-gray-400 mb-4">
+                Modifique los datos del usuario: <span class="font-medium text-gray-700 dark:text-gray-300">{{ user.email }}</span>
+            </p>
+
+            <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                {% from 'macros/input.html' import render_field %}
+                <!-- Hidden tag for CSRF protection -->
+                {{ form.hidden_tag() }}
+
+                <!-- Grid container que se adapta según el breakpoint -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Email -->
+                    <div class="w-full">
+                        {{ render_field(form.email) }}
+                    </div>
+
+                    <!-- Role ID -->
+                    <div class="w-full">
+                        {{ render_field(form.role_id) }}
+                    </div>
+
+                    <!-- Nombre -->
+                    <div class="w-full">
+                        {{ render_field(form.first_name) }}
+                    </div>
+
+                    <!-- Apellido -->
+                    <div class="w-full">
+                        {{ render_field(form.last_name) }}
+                    </div>
+
+                    <!-- Password -->
+                    <div class="w-full">
+                        {{ render_field(form.password) }}
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="w-full">
+                        {{ render_field(form.confirm_password) }}
+                    </div>
+                </div>
+
+                <!-- Información adicional sobre contraseña -->
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm text-blue-700 dark:text-blue-200">
+                                <strong>Contraseña:</strong> Deje los campos vacíos si no desea cambiar la contraseña actual.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contenedor de botones responsive -->
+                <div class="flex flex-col lg:flex-row gap-4 w-full mt-6">
+                    {% from 'macros/buttons.html' import button_default, button_alternative %}
+                    {{ button_default(text="Actualizar Usuario", type="submit", icon_left="fa fa-save", width="w-full") }}
+                    {{ button_alternative(text="Cancelar", link=url_for('user_index.index'), icon_left="fa fa-times", width="w-full") }}
+                </div>
+            </form>
+        </div>
+    </section>
+{% endblock %}

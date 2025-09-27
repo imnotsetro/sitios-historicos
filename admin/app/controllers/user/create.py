@@ -1,5 +1,4 @@
-from flask import Blueprint, render_template, flash, redirect, url_for, current_app
-from sqlalchemy.exc import IntegrityError
+from flask import Blueprint, render_template, flash
 
 from app.database.database import db
 from app.database.models.user import User
