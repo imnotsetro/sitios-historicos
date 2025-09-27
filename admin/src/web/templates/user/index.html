@@ -154,47 +154,48 @@
                                     <td class="px-4 py-3 flex items-center justify-end">
                                         <!-- Acciones -->
                                         {{ button_yellow(
-                                          text="",
-                                          type="button",
-                                          icon_left="fas fa-edit",
-                                          alt="Editar",
-                                          width="px-3 py-1.5 text-sm flex items-center justify-center mr-2"
-                                      ) }}
-                                    {% if u.role.name != 'Administrador' %}
-                                      {% if u.is_active %}
-                                        {{ button_red(
                                             text="",
+                                            link=url_for('user_update.update', user_id=u.id),
                                             type="button",
-                                            icon_left="fas fa-user-slash",
-                                            alt="Bloquear",
-                                            width="px-3 py-1.5 text-sm flex items-center justify-center")
-                                        }}
-                                        <button
-                                          type="button"
-                                          class="hidden"
-                                          data-action="block"
-                                          data-user-id="{{ u.id }}"
-                                          data-user-email="{{ u.email }}"
-                                          data-action-url="{{ url_for('user_block.block', user_id=u.id) }}">
-                                        </button>
-                                      {% else %}
-                                        {{ button_green(
-                                            text="",
-                                            type="button",
-                                            icon_left="fas fa-user-check",
-                                            alt="Desbloquear",
-                                            width="px-3 py-1.5 text-sm flex items-center justify-center"
+                                            icon_left="fas fa-edit",
+                                            alt="Editar",
+                                            width="px-3 py-1.5 text-sm flex items-center justify-center mr-2"
                                         ) }}
-                                        <button
-                                          type="button"
-                                          class="hidden"
-                                          data-action="unblock"
-                                          data-user-id="{{ u.id }}"
-                                          data-user-email="{{ u.email }}"
-                                          data-action-url="{{ url_for('user_block.unblock', user_id=u.id) }}">
-                                        </button>
-                                      {% endif %}
-                                    {% endif %}
+                                        {% if u.role.name != 'Administrador' %}
+                                            {% if u.is_active %}
+                                                {{ button_red(
+                                                    text="",
+                                                    type="button",
+                                                    icon_left="fas fa-user-slash",
+                                                    alt="Bloquear",
+                                                    width="px-3 py-1.5 text-sm flex items-center justify-center")
+                                                }}
+                                                <button
+                                                    type="button"
+                                                    class="hidden"
+                                                    data-action="block"
+                                                    data-user-id="{{ u.id }}"
+                                                    data-user-email="{{ u.email }}"
+                                                    data-action-url="{{ url_for('user_block.block', user_id=u.id) }}">
+                                                </button>
+                                            {% else %}
+                                                {{ button_green(
+                                                    text="",
+                                                    type="button",
+                                                    icon_left="fas fa-user-check",
+                                                    alt="Desbloquear",
+                                                    width="px-3 py-1.5 text-sm flex items-center justify-center"
+                                                ) }}
+                                                <button
+                                                    type="button"
+                                                    class="hidden"
+                                                    data-action="unblock"
+                                                    data-user-id="{{ u.id }}"
+                                                    data-user-email="{{ u.email }}"
+                                                    data-action-url="{{ url_for('user_block.unblock', user_id=u.id) }}">
+                                                </button>
+                                            {% endif %}
+                                        {% endif %}
                                     </td>
                                 </tr>
                             {% endfor %}
@@ -430,7 +431,6 @@ document.addEventListener('DOMContentLoaded', function() {
   // DELEGACIÓN: detectamos clic en los botones visibles (macros) y tomamos el "botón oculto" con data-attrs
   document.addEventListener('click', (e) => {
     // Si el botón visible tiene ícono de bloquear o desbloquear
-    const editIcon = e.target.closest('i.fas.fa-edit');
     const blockIcon = e.target.closest('i.fas.fa-user-slash');
     const unblockIcon = e.target.closest('i.fas.fa-user-check');
 
