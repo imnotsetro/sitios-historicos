@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+
+{% block title %}Mi Perfil | Aplicación Grupo 04{% endblock %}
+
+{% block content %}
+    <section class="bg-white py-4 antialiased dark:bg-gray-900 md:py-6">
+        <div class="px-4 md:px-6 lg:px-8">
+            <!-- Avatar y nombre alineados a la izquierda -->
+            <div class="mb-8">
+                <div class="flex space-x-4 items-center">
+                    <!-- Avatar con iniciales del usuario -->
+                    <div class="h-16 w-16 rounded-lg bg-teal-500 flex items-center justify-center text-white font-bold text-xl">
+                        {{ user.first_name[0].upper() }}{{ user.last_name[0].upper() }}
+                    </div>
+                    <div>
+                        <h2 class="flex items-center text-xl font-bold leading-none text-gray-900 dark:text-white sm:text-2xl">
+                            {{ user.get_full_name() }}
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid de información en dos columnas -->
+            <div class="mb-4 grid gap-4 sm:grid-cols-2 sm:gap-8 lg:gap-16">
+                <div class="space-y-4">
+                    <!-- Email -->
+                    <dl>
+                        <dt class="font-semibold text-gray-900 dark:text-white">Dirección de correo</dt>
+                        <dd class="text-gray-500 dark:text-gray-400">{{ user.email }}</dd>
+                    </dl>
+
+                    <!-- Nombre -->
+                    <dl>
+                        <dt class="font-semibold text-gray-900 dark:text-white">Nombre</dt>
+                        <dd class="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+                            <svg class="hidden h-5 w-5 shrink-0 text-gray-400 dark:text-gray-500 lg:inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0 0a8.949 8.949 0 0 0 4.951-1.488A3.987 3.987 0 0 0 13 16h-2a3.987 3.987 0 0 0-3.951 3.512A8.948 8.948 0 0 0 12 21Zm3-11a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                            </svg>
+                            {{ user.first_name }}
+                        </dd>
+                    </dl>
+
+                    <!-- Apellido -->
+                    <dl>
+                        <dt class="font-semibold text-gray-900 dark:text-white">Apellido</dt>
+                        <dd class="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+                            <svg class="hidden h-5 w-5 shrink-0 text-gray-400 dark:text-gray-500 lg:inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0 0a8.949 8.949 0 0 0 4.951-1.488A3.987 3.987 0 0 0 13 16h-2a3.987 3.987 0 0 0-3.951 3.512A8.948 8.948 0 0 0 12 21Zm3-11a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                            </svg>
+                            {{ user.last_name }}
+                        </dd>
+                    </dl>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Rol del sistema -->
+                    <dl>
+                        <dt class="font-semibold text-gray-900 dark:text-white">Rol en el sistema</dt>
+                        <dd class="text-gray-500 dark:text-gray-400">{{ user.get_role_name() }}</dd>
+                    </dl>
+
+                    <!-- Fecha de registro -->
+                    <dl>
+                        <dt class="font-semibold text-gray-900 dark:text-white">Miembro desde</dt>
+                        <dd class="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+                            <svg class="hidden h-5 w-5 shrink-0 text-gray-400 dark:text-gray-500 lg:inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 10h16m-8-3V4M7 7V4m10 3V4M5 20h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Z"/>
+                            </svg>
+                            {{ user.created_at.strftime('%d de %B de %Y') }}
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
