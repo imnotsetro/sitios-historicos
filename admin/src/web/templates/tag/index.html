@@ -53,21 +53,26 @@
                                 <td class="px-4 py-3 flex items-center justify-end">
 
                                     <!-- acciones (agregar funcionalidades cuando esten listas)-->
-                                    {{ buttons.button_yellow(
-                                            text="",
-                                            type="button",
-                                            icon_left="fas fa-edit",
-                                            alt="Editar",
-                                            width="px-3 py-1.5 text-sm flex items-center justify-center mr-2"
-                                        ) }}
+
+                                        {{ buttons.button_yellow(
+                                                text="",
+                                                type="button",
+                                                icon_left="fas fa-edit",
+                                                alt="Editar",
+                                                width="px-3 py-1.5 text-sm flex items-center justify-center mr-2"
+                                            ) }}
+
+                                <form action="{{ url_for('tag_delete_controller.tag_delete') }}" method="post"
+                                      onsubmit="return confirm('¿Está seguro de que desea borrar el tag?');">
+                                    <input type="hidden" name="tag_id" value="{{ tag.id }}">
                                     {{ buttons.button_red(
                                             text="",
-                                            type="button",
+                                            type="submit",
                                             icon_left="fas fa-trash",
                                             alt="Eliminar",
                                             width="px-3 py-1.5 text-sm flex items-center justify-center"
                                     ) }}
-
+                                </form>
                                 </td>
                             </tr>
                         {% endfor %}
