@@ -13,6 +13,7 @@ from app.controllers.user.block import user_block_blueprint
 from src.web.handlers import error
 from app.controllers.auth.login import login_bp
 from app.controllers.tag.create import tag_create_blueprint
+from app.controllers.export.csv_export import csv_export_blueprint
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -77,6 +78,7 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(tag_index_blueprint)
     app.register_blueprint(login_bp, url_prefix="/auth")
     app.register_blueprint(reset_db_bp)
+    app.register_blueprint(csv_export_blueprint)
 
     @app.get('/reset_db')
     def reset_db():
