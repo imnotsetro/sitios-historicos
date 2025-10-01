@@ -82,6 +82,13 @@
                         <span class="block text-sm text-gray-500 truncate dark:text-gray-400 transition-colors duration-200">{{ email }}</span>
                     </div>
                     <ul class="py-1 text-gray-500 dark:text-gray-400 transition-colors duration-200">
+                        {% if is_system_admin %}
+                        <li>
+                            <a href="{{ url_for('feature_flags.list_feature_flags') }}" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white transition-colors duration-200">
+                                Gestor de Mantenimiento
+                            </a>
+                        </li>
+                        {% endif %}
                         <li>
                             <a href="{{ url_for('user_profile.profile') }}" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white transition-colors duration-200">Ver perfil
                             </a>
