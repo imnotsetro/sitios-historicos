@@ -3,7 +3,7 @@
 {% block title %}Listado de Usuarios | AplicaciÃ³n Grupo 04{% endblock %}
 
 {% block content %}
-<section class="bg-white dark:bg-gray-900 p-3 sm:p-5">
+<section>
     <div class="w-full">
         <div class="relative overflow-hidden w-full">
             <div class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
@@ -117,7 +117,8 @@
               </div>
             {% endif %}
             <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                <!-- Vista de tabla para pantallas medianas y grandes -->
+                <table class="hidden lg:table w-full text-sm text-left text-gray-500 dark:text-gray-400">
                     <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                         <tr>
                             <th scope="col" class="px-4 py-3">Email</th>
@@ -149,52 +150,56 @@
                                             <span class="w-2 h-2 mr-1 bg-green-500 rounded-full"></span>
                                             Activo
                                         </span>
-                                    {% endif %}
+                                        {% endif %}
                                     </td>
                                     <td class="px-4 py-3 flex items-center justify-end">
-                                        <!-- Acciones -->
                                         {{ button_yellow(
-                                          text="",
-                                          type="button",
-                                          icon_left="fas fa-edit",
-                                          alt="Editar",
-                                          width="px-3 py-1.5 text-sm flex items-center justify-center mr-2"
-                                      ) }}
-                                    {% if u.role.name != 'Administrador' %}
-                                      {% if u.is_active %}
-                                        {{ button_red(
                                             text="",
+                                            link=url_for('user_update.update', user_id=u.id),
                                             type="button",
-                                            icon_left="fas fa-user-slash",
-                                            alt="Bloquear",
-                                            width="px-3 py-1.5 text-sm flex items-center justify-center")
-                                        }}
-                                        <button
-                                          type="button"
-                                          class="hidden"
-                                          data-action="block"
-                                          data-user-id="{{ u.id }}"
-                                          data-user-email="{{ u.email }}"
-                                          data-action-url="{{ url_for('user_block.block', user_id=u.id) }}">
-                                        </button>
-                                      {% else %}
-                                        {{ button_green(
-                                            text="",
-                                            type="button",
-                                            icon_left="fas fa-user-check",
-                                            alt="Desbloquear",
-                                            width="px-3 py-1.5 text-sm flex items-center justify-center"
+                                            icon_left="fas fa-edit",
+                                            alt="Editar",
+                                            width="px-3 py-1.5 text-sm flex items-center justify-center mr-2"
                                         ) }}
-                                        <button
-                                          type="button"
-                                          class="hidden"
-                                          data-action="unblock"
-                                          data-user-id="{{ u.id }}"
-                                          data-user-email="{{ u.email }}"
-                                          data-action-url="{{ url_for('user_block.unblock', user_id=u.id) }}">
-                                        </button>
-                                      {% endif %}
-                                    {% endif %}
+                                        {% if u.role.name != 'Administrador' %}
+                                            {% if u.is_active %}
+                                                <form method="post"
+                                                      action="{{ url_for('user_block.block', user_id=u.id) }}"
+                                                      class="inline js-confirm"
+                                                      data-action="block"
+                                                      data-email="{{ u.email }}">
+                                                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                                                    {% if csrf_token is defined %}
+                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    {% endif %}
+                                                    {{ button_red(
+                                                        text="",
+                                                        type="submit",
+                                                        icon_left="fas fa-user-slash",
+                                                        alt="Bloquear",
+                                                        width="px-3 py-1.5 text-sm flex items-center justify-center"
+                                                    ) }}
+                                                </form>
+                                            {% else %}
+                                                <form method="post"
+                                                      action="{{ url_for('user_block.unblock', user_id=u.id) }}"
+                                                      class="inline js-confirm"
+                                                      data-action="unblock"
+                                                      data-email="{{ u.email }}">
+                                                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                                                    {% if csrf_token is defined %}
+                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    {% endif %}
+                                                    {{ button_green(
+                                                        text="",
+                                                        type="submit",
+                                                        icon_left="fas fa-user-check",
+                                                        alt="Desbloquear",
+                                                        width="px-3 py-1.5 text-sm flex items-center justify-center"
+                                                    ) }}
+                                                </form>
+                                            {% endif %}
+                                        {% endif %}
                                     </td>
                                 </tr>
                             {% endfor %}
@@ -210,6 +215,103 @@
                         {% endif %}
                     </tbody>
                 </table>
+
+                <!-- Vista de tarjetas para móviles -->
+                <div class="lg:hidden space-y-4 p-4">
+                    {% if users %}
+                        {% for u in users %}
+                            <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 shadow-sm">
+                                <!-- Header con email y estado -->
+                                <div class="flex items-start justify-between mb-3">
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                                            {{ u.email }}
+                                        </h3>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                            {{ u.first_name }} {{ u.last_name }}
+                                        </p>
+                                    </div>
+                                    <div class="ml-2 flex-shrink-0">
+                                        {% if not u.is_active %}
+                                        <span class="text-xs font-medium inline-flex items-center px-2 py-1 rounded-full bg-red-100 text-red-800">
+                                            <span class="w-1.5 h-1.5 mr-1 bg-red-500 rounded-full"></span>
+                                            Bloqueado
+                                        </span>
+                                        {% else %}
+                                        <span class="text-xs font-medium inline-flex items-center px-2 py-1 rounded-full bg-green-100 text-green-800">
+                                            <span class="w-1.5 h-1.5 mr-1 bg-green-500 rounded-full"></span>
+                                            Activo
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Rol -->
+                                <div class="mb-3">
+                                    <span class="text-xs text-gray-500 dark:text-gray-400">Rol:</span>
+                                    <span class="text-sm font-medium text-gray-900 dark:text-white ml-1">{{ u.role.name }}</span>
+                                </div>
+
+                                <!-- Acciones -->
+                                <div class="flex items-center gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
+                                    {{ button_yellow(
+                                        text="Editar",
+                                        link=url_for('user_update.update', user_id=u.id),
+                                        type="button",
+                                        icon_left="fas fa-edit",
+                                        alt="Editar",
+                                        width="px-3 py-1.5 text-xs flex items-center justify-center flex-1"
+                                    ) }}
+                                    {% if u.role.name != 'Administrador' %}
+                                        {% if u.is_active %}
+                                            <form method="post"
+                                                  action="{{ url_for('user_block.block', user_id=u.id) }}"
+                                                  class="flex-1 js-confirm"
+                                                  data-action="block"
+                                                  data-email="{{ u.email }}">
+                                                <input type="hidden" name="next" value="{{ request.full_path }}">
+                                                {% if csrf_token is defined %}
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                {% endif %}
+                                                {{ button_red(
+                                                    text="Bloquear",
+                                                    type="submit",
+                                                    icon_left="fas fa-user-slash",
+                                                    alt="Bloquear",
+                                                    width="px-3 py-1.5 text-xs flex items-center justify-center w-full"
+                                                ) }}
+                                            </form>
+                                        {% else %}
+                                            <form method="post"
+                                                  action="{{ url_for('user_block.unblock', user_id=u.id) }}"
+                                                  class="flex-1 js-confirm"
+                                                  data-action="unblock"
+                                                  data-email="{{ u.email }}">
+                                                <input type="hidden" name="next" value="{{ request.full_path }}">
+                                                {% if csrf_token is defined %}
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                {% endif %}
+                                                {{ button_green(
+                                                    text="Desbloquear",
+                                                    type="submit",
+                                                    icon_left="fas fa-user-check",
+                                                    alt="Desbloquear",
+                                                    width="px-3 py-1.5 text-xs flex items-center justify-center w-full"
+                                                ) }}
+                                            </form>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-8">
+                            <p class="text-lg font-medium text-gray-900 dark:text-white mb-1">No se encontraron usuarios</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Intenta cambiar los filtros de búsqueda</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
             </div>
 
             <!-- Información de paginación y navegación -->
@@ -292,182 +394,140 @@
         {% endif %}
     </div>
 
-    <!-- Popup de confirmación -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center" style="background-color: rgba(0, 0, 0, 0.4);">
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 w-[95%] max-w-md">
-        <h3 id="confirmTitle" class="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100">
-          Confirmar acción
-        </h3>
-        <p id="confirmText" class="text-sm text-gray-600 dark:text-gray-300 mb-4">
-          ¿Seguro que quieres continuar?
-        </p>
-        <form id="confirmForm" method="post" action="">
-          <input type="hidden" name="next" value="{{ request.url }}">
-          <div class="flex justify-end gap-2">
-            <button type="button"
-                    id="cancelBtn"
-                    class="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100">
-              Cancelar
-            </button>
-            <button type="submit"
-                    id="confirmBtn"
-                    class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700">
-              Confirmar
-            </button>
+    <!-- Modal de confirmación de bloqueo -->
+    <div id="popup-modal" tabindex="-1"
+         class="bg-gray-900/50 fixed inset-0 z-40 hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50
+                justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+      <div class="relative p-4 w-full max-w-md max-h-full">
+        <div class="relative bg-white rounded-lg shadow-sm dark:bg-gray-700">
+          <button type="button"
+                  class="absolute top-3 end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900
+                         rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center
+                         dark:hover:bg-gray-600 dark:hover:text-white"
+                  data-modal-hide="popup-modal">
+            <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+            </svg>
+            <span class="sr-only">Cerrar</span>
+          </button>
+
+          <div class="p-4 md:p-5 text-center">
+            <svg class="mx-auto mb-4 text-gray-400 w-12 h-12 dark:text-gray-200" aria-hidden="true"
+                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+            </svg>
+
+            <h3 id="confirmTitle" class="mb-2 text-lg font-semibold text-gray-900 dark:text-gray-100">
+              Confirmar acción
+            </h3>
+            <p id="confirmText" class="mb-5 text-sm text-gray-500 dark:text-gray-400">
+              ¿Seguro que quieres continuar?
+            </p>
+
+            <div class="inline-flex gap-3">
+              <button id="confirmBtn" type="button"
+                      class="text-white bg-red-600 hover:bg-red-800 focus:ring-4 focus:outline-none
+                             focus:ring-red-300 dark:focus:ring-red-800 font-medium rounded-lg text-sm
+                             inline-flex items-center px-5 py-2.5 text-center">
+                Confirmar
+              </button>
+              <button type="button"
+                      class="py-2.5 px-5 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg
+                             border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10
+                             focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800
+                             dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700"
+                      data-modal-hide="popup-modal">
+                Cancelar
+              </button>
+            </div>
           </div>
-        </form>
+        </div>
       </div>
+    </div>
 
 </section>
 
-<!-- JavaScript para filtros automáticos y acciones -->
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  // === FILTROS Y BÚSQUEDA ===
-  const wrap = document.getElementById('filters-wrap');
-  const btn = wrap ? wrap.querySelector('button') : null;
-  const dropdown = document.getElementById('filterDropdown');
-  const searchForm = document.getElementById('searchForm');
+document.addEventListener('DOMContentLoaded', () => {
+  // ====== Filtros / Búsqueda (simple y sin ocultos) ======
+  const searchForm  = document.getElementById('searchForm');
   const searchInput = document.getElementById('simple-search');
-  const searchButton = document.getElementById('searchButton');
-  const activeFilter = document.getElementById('activeFilter');
-  const roleFilter = document.getElementById('roleFilter');
-  const hiddenEmailQuery = document.getElementById('hiddenEmailQuery');
-  const hiddenRoleFilter = document.getElementById('hiddenRoleFilter');
-  const hiddenActiveFilter = document.getElementById('hiddenActiveFilter');
+  const activeSel   = document.getElementById('activeFilter');
+  const roleSel     = document.getElementById('roleFilter');
+  const filterWrap  = document.getElementById('filters-wrap');
+  const dropdown    = document.getElementById('filterDropdown');
 
-  // --- Sincronizar campos ocultos ---
-  function syncHiddenFields() {
-    if (hiddenEmailQuery && searchInput) hiddenEmailQuery.value = searchInput.value;
-    if (hiddenRoleFilter && roleFilter) hiddenRoleFilter.value = roleFilter.value || '';
-    if (hiddenActiveFilter && activeFilter) hiddenActiveFilter.value = activeFilter.value || '';
-  }
-
-  // --- Aplicar filtros/búsqueda ---
-  function applyFilters() {
-    syncHiddenFields();
-    const url = new URL(window.location.origin + "{{ url_for('user_index.index') }}");
-    const q = (searchInput && searchInput.value.trim()) || '';
-
+  const applyFilters = () => {
+    const url = new URL("{{ url_for('user_index.index') }}", window.location.origin);
+    const q = (searchInput?.value || '').trim();
     if (q) url.searchParams.set('q', q);
-    if (roleFilter && roleFilter.value) url.searchParams.set('role_name', roleFilter.value);
-    if (activeFilter && activeFilter.value) url.searchParams.set('is_active', activeFilter.value);
-
+    if (roleSel?.value) url.searchParams.set('role_name', roleSel.value);
+    if (activeSel?.value) url.searchParams.set('is_active', activeSel.value);
     window.location.href = url.toString();
-  }
-
-  // Event listeners para búsqueda
-  if (searchInput) {
-    searchInput.addEventListener('keypress', function(e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        applyFilters();
-      }
-    });
-
-    let lastSearchValue = searchInput.value;
-    searchInput.addEventListener('blur', function() {
-      if (searchInput.value !== lastSearchValue) {
-        lastSearchValue = searchInput.value;
-        applyFilters();
-      }
-    });
-  }
-
-  if (searchButton) {
-    searchButton.addEventListener('click', function(e) {
-      e.preventDefault();
-      applyFilters();
-    });
-  }
-
-  if (searchForm) {
-    searchForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      applyFilters();
-    });
-  }
-
-  // Cambios en selects -> aplicar
-  if (activeFilter) activeFilter.addEventListener('change', applyFilters);
-  if (roleFilter) roleFilter.addEventListener('change', applyFilters);
-
-  // Toggle del dropdown
-  if (btn && dropdown && wrap) {
-    btn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      dropdown.classList.toggle('hidden');
-    });
-    document.addEventListener('click', function(e) {
-      if (!wrap.contains(e.target)) dropdown.classList.add('hidden');
-    });
-    dropdown.addEventListener('click', function(e) { e.stopPropagation(); });
-  }
-
-  syncHiddenFields();
-
-  // === MODAL Y ACCIONES DE USUARIO ===
-  const modal = document.getElementById('confirmModal');
-  const confirmTitle = document.getElementById('confirmTitle');
-  const confirmText = document.getElementById('confirmText');
-  const confirmForm = document.getElementById('confirmForm');
-  const cancelBtn = document.getElementById('cancelBtn');
-  const confirmBtn = document.getElementById('confirmBtn');
-
-  const openModal = () => {
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-  };
-  const closeModal = () => {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
   };
 
-  // Cierra al clickear backdrop
-  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-  cancelBtn.addEventListener('click', closeModal);
+  searchForm?.addEventListener('submit', e => { e.preventDefault(); applyFilters(); });
+  searchInput?.addEventListener('keypress', e => { if (e.key === 'Enter') { e.preventDefault(); applyFilters(); } });
+  activeSel?.addEventListener('change', applyFilters);
+  roleSel?.addEventListener('change', applyFilters);
 
-  // DELEGACIÓN: detectamos clic en los botones visibles (macros) y tomamos el "botón oculto" con data-attrs
+  // Dropdown de filtros
+  filterWrap?.querySelector('button')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    dropdown?.classList.toggle('hidden');
+  });
   document.addEventListener('click', (e) => {
-    // Si el botón visible tiene ícono de bloquear o desbloquear
-    const editIcon = e.target.closest('i.fas.fa-edit');
-    const blockIcon = e.target.closest('i.fas.fa-user-slash');
-    const unblockIcon = e.target.closest('i.fas.fa-user-check');
+    if (dropdown && !filterWrap.contains(e.target)) dropdown.classList.add('hidden');
+  });
 
-    // Encontrar la fila <tr>
-    const row = e.target.closest('tr');
-    if (!row) return;
+  // ====== Modal de confirmación ======
+  const modalEl      = document.getElementById('popup-modal');
+  const confirmTitle = document.getElementById('confirmTitle');
+  const confirmText  = document.getElementById('confirmText');
+  const confirmBtn   = document.getElementById('confirmBtn');
 
-    // Según el icono, buscamos el botón oculto correspondiente
-    let hiddenBtn = null;
-    if (blockIcon) hiddenBtn = row.querySelector('button[data-action="block"]');
-    if (unblockIcon) hiddenBtn = row.querySelector('button[data-action="unblock"]');
+  const ModalCtor = window.Modal || (window.flowbite && window.flowbite.Modal);
+  const modal = (ModalCtor && modalEl) ? new ModalCtor(modalEl, { backdrop: 'dynamic' }) : null;
+  const showModal = () => modal ? modal.show() : modalEl.classList.remove('hidden');
+  const hideModal = () => modal ? modal.hide() : modalEl.classList.add('hidden');
 
-    if (!hiddenBtn) return;
-    e.preventDefault();
+  let formToSubmit = null;
 
-    const action = hiddenBtn.dataset.action; // "block" | "unblock"
-    const userEmail = hiddenBtn.dataset.userEmail;
-    const actionUrl = hiddenBtn.dataset.actionUrl;
+  // Interceptar TODOS los forms que requieran confirmación
+  document.querySelectorAll('form.js-confirm').forEach(form => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formToSubmit = form;
 
-    // Ajustar textos/estilos
-    if (action === 'block') {
-      confirmTitle.textContent = 'Bloquear usuario';
-      confirmText.textContent = `¿Seguro que quieres bloquear a ${userEmail}?`;
-      confirmBtn.classList.remove('bg-green-700','hover:bg-green-800');
-      confirmBtn.classList.add('bg-red-600','hover:bg-red-700');
-      confirmBtn.textContent = 'Bloquear';
-    } else {
-      confirmTitle.textContent = 'Desbloquear usuario';
-      confirmText.textContent = `¿Seguro que quieres desbloquear a ${userEmail}?`;
-      confirmBtn.classList.remove('bg-red-600','hover:bg-red-700');
-      confirmBtn.classList.add('bg-green-700','hover:bg-green-800');
-      confirmBtn.textContent = 'Desbloquear';
-    }
+      const action = form.dataset.action; // "block" | "unblock"
+      const email  = form.dataset.email   || '';
 
-    // Seteamos action del form y abrimos modal
-    confirmForm.action = actionUrl;
-    openModal();
+      if (action === 'block') {
+        confirmTitle.textContent = 'Bloquear usuario';
+        confirmText.textContent  = `¿Seguro que quieres bloquear a ${email}?`;
+        confirmBtn.textContent   = 'Bloquear';
+        confirmBtn.classList.remove('bg-green-700','hover:bg-green-800','focus:ring-green-300','dark:focus:ring-green-800');
+        confirmBtn.classList.add('bg-red-600','hover:bg-red-800','focus:ring-red-300','dark:focus:ring-red-800');
+      } else {
+        confirmTitle.textContent = 'Desbloquear usuario';
+        confirmText.textContent  = `¿Seguro que quieres desbloquear a ${email}?`;
+        confirmBtn.textContent   = 'Desbloquear';
+        confirmBtn.classList.remove('bg-red-600','hover:bg-red-800','focus:ring-red-300','dark:focus:ring-red-800');
+        confirmBtn.classList.add('bg-green-700','hover:bg-green-800','focus:ring-green-300','dark:focus:ring-green-800');
+      }
+      showModal();
+    }, { passive: false });
+  });
+
+  // Confirmar -> enviar el form original
+  confirmBtn.addEventListener('click', () => {
+    if (!formToSubmit) return;
+    // Evita doble submit accidental
+    confirmBtn.disabled = true;
+    try { formToSubmit.submit(); }
+    finally { setTimeout(() => { confirmBtn.disabled = false; hideModal(); }, 300); }
   });
 });
 </script>

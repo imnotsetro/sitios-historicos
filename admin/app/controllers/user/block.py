@@ -4,7 +4,7 @@ from flask import Blueprint, request, redirect, url_for, flash
 from app.database.database import db
 from app.database.models.user import User
 
-user_block_blueprint = Blueprint("user_block", __name__, url_prefix="/users")
+user_block_blueprint = Blueprint("user_block", __name__, url_prefix="/user")
 
 
 def _fallback_next():
