@@ -3,7 +3,7 @@
 {% block title %}Listado de Usuarios | AplicaciÃ³n Grupo 04{% endblock %}
 
 {% block content %}
-<section class="bg-white dark:bg-gray-900 p-3 sm:p-5">
+<section>
     <div class="w-full">
         <div class="relative overflow-hidden w-full">
             <div class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
@@ -117,7 +117,8 @@
               </div>
             {% endif %}
             <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                <!-- Vista de tabla para pantallas medianas y grandes -->
+                <table class="hidden lg:table w-full text-sm text-left text-gray-500 dark:text-gray-400">
                     <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                         <tr>
                             <th scope="col" class="px-4 py-3">Email</th>
@@ -149,10 +150,9 @@
                                             <span class="w-2 h-2 mr-1 bg-green-500 rounded-full"></span>
                                             Activo
                                         </span>
-                                    {% endif %}
+                                        {% endif %}
                                     </td>
                                     <td class="px-4 py-3 flex items-center justify-end">
-                                        <!-- Acciones -->
                                         {{ button_yellow(
                                             text="",
                                             link=url_for('user_update.update', user_id=u.id),
@@ -161,46 +161,45 @@
                                             alt="Editar",
                                             width="px-3 py-1.5 text-sm flex items-center justify-center mr-2"
                                         ) }}
-                                        {# Si NO es Administrador, mostrar bloquear/desbloquear #}
                                         {% if u.role.name != 'Administrador' %}
-                                          {% if u.is_active %}
-                                            <form method="post"
-                                                  action="{{ url_for('user_block.block', user_id=u.id) }}"
-                                                  class="inline js-confirm"
-                                                  data-action="block"
-                                                  data-email="{{ u.email }}">
-                                              <input type="hidden" name="next" value="{{ request.full_path }}">
-                                              {% if csrf_token is defined %}
-                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                              {% endif %}
-                                              {{ button_red(
-                                                  text="",
-                                                  type="submit",
-                                                  icon_left="fas fa-user-slash",
-                                                  alt="Bloquear",
-                                                  width="px-3 py-1.5 text-sm flex items-center justify-center"
-                                              ) }}
-                                            </form>
-                                          {% else %}
-                                            <form method="post"
-                                                  action="{{ url_for('user_block.unblock', user_id=u.id) }}"
-                                                  class="inline js-confirm"
-                                                  data-action="unblock"
-                                                  data-email="{{ u.email }}">
-                                              <input type="hidden" name="next" value="{{ request.full_path }}">
-                                              {% if csrf_token is defined %}
-                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                              {% endif %}
-                                              {{ button_green(
-                                                  text="",
-                                                  type="submit",
-                                                  icon_left="fas fa-user-check",
-                                                  alt="Desbloquear",
-                                                  width="px-3 py-1.5 text-sm flex items-center justify-center"
-                                              ) }}
-                                            </form>
+                                            {% if u.is_active %}
+                                                <form method="post"
+                                                      action="{{ url_for('user_block.block', user_id=u.id) }}"
+                                                      class="inline js-confirm"
+                                                      data-action="block"
+                                                      data-email="{{ u.email }}">
+                                                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                                                    {% if csrf_token is defined %}
+                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    {% endif %}
+                                                    {{ button_red(
+                                                        text="",
+                                                        type="submit",
+                                                        icon_left="fas fa-user-slash",
+                                                        alt="Bloquear",
+                                                        width="px-3 py-1.5 text-sm flex items-center justify-center"
+                                                    ) }}
+                                                </form>
+                                            {% else %}
+                                                <form method="post"
+                                                      action="{{ url_for('user_block.unblock', user_id=u.id) }}"
+                                                      class="inline js-confirm"
+                                                      data-action="unblock"
+                                                      data-email="{{ u.email }}">
+                                                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                                                    {% if csrf_token is defined %}
+                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    {% endif %}
+                                                    {{ button_green(
+                                                        text="",
+                                                        type="submit",
+                                                        icon_left="fas fa-user-check",
+                                                        alt="Desbloquear",
+                                                        width="px-3 py-1.5 text-sm flex items-center justify-center"
+                                                    ) }}
+                                                </form>
+                                            {% endif %}
                                         {% endif %}
-                                      {% endif %}
                                     </td>
                                 </tr>
                             {% endfor %}
@@ -216,6 +215,103 @@
                         {% endif %}
                     </tbody>
                 </table>
+
+                <!-- Vista de tarjetas para móviles -->
+                <div class="lg:hidden space-y-4 p-4">
+                    {% if users %}
+                        {% for u in users %}
+                            <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 shadow-sm">
+                                <!-- Header con email y estado -->
+                                <div class="flex items-start justify-between mb-3">
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                                            {{ u.email }}
+                                        </h3>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                            {{ u.first_name }} {{ u.last_name }}
+                                        </p>
+                                    </div>
+                                    <div class="ml-2 flex-shrink-0">
+                                        {% if not u.is_active %}
+                                        <span class="text-xs font-medium inline-flex items-center px-2 py-1 rounded-full bg-red-100 text-red-800">
+                                            <span class="w-1.5 h-1.5 mr-1 bg-red-500 rounded-full"></span>
+                                            Bloqueado
+                                        </span>
+                                        {% else %}
+                                        <span class="text-xs font-medium inline-flex items-center px-2 py-1 rounded-full bg-green-100 text-green-800">
+                                            <span class="w-1.5 h-1.5 mr-1 bg-green-500 rounded-full"></span>
+                                            Activo
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Rol -->
+                                <div class="mb-3">
+                                    <span class="text-xs text-gray-500 dark:text-gray-400">Rol:</span>
+                                    <span class="text-sm font-medium text-gray-900 dark:text-white ml-1">{{ u.role.name }}</span>
+                                </div>
+
+                                <!-- Acciones -->
+                                <div class="flex items-center gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
+                                    {{ button_yellow(
+                                        text="Editar",
+                                        link=url_for('user_update.update', user_id=u.id),
+                                        type="button",
+                                        icon_left="fas fa-edit",
+                                        alt="Editar",
+                                        width="px-3 py-1.5 text-xs flex items-center justify-center flex-1"
+                                    ) }}
+                                    {% if u.role.name != 'Administrador' %}
+                                        {% if u.is_active %}
+                                            <form method="post"
+                                                  action="{{ url_for('user_block.block', user_id=u.id) }}"
+                                                  class="flex-1 js-confirm"
+                                                  data-action="block"
+                                                  data-email="{{ u.email }}">
+                                                <input type="hidden" name="next" value="{{ request.full_path }}">
+                                                {% if csrf_token is defined %}
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                {% endif %}
+                                                {{ button_red(
+                                                    text="Bloquear",
+                                                    type="submit",
+                                                    icon_left="fas fa-user-slash",
+                                                    alt="Bloquear",
+                                                    width="px-3 py-1.5 text-xs flex items-center justify-center w-full"
+                                                ) }}
+                                            </form>
+                                        {% else %}
+                                            <form method="post"
+                                                  action="{{ url_for('user_block.unblock', user_id=u.id) }}"
+                                                  class="flex-1 js-confirm"
+                                                  data-action="unblock"
+                                                  data-email="{{ u.email }}">
+                                                <input type="hidden" name="next" value="{{ request.full_path }}">
+                                                {% if csrf_token is defined %}
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                {% endif %}
+                                                {{ button_green(
+                                                    text="Desbloquear",
+                                                    type="submit",
+                                                    icon_left="fas fa-user-check",
+                                                    alt="Desbloquear",
+                                                    width="px-3 py-1.5 text-xs flex items-center justify-center w-full"
+                                                ) }}
+                                            </form>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-8">
+                            <p class="text-lg font-medium text-gray-900 dark:text-white mb-1">No se encontraron usuarios</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Intenta cambiar los filtros de búsqueda</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
             </div>
 
             <!-- Información de paginación y navegación -->

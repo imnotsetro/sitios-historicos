@@ -10,7 +10,3 @@
 [drawer-backdrop] {
     @apply bg-gray-900/30 backdrop-blur-xs;
 }
-
-.dark [drawer-backdrop] {
-    @apply bg-gray-900/40 backdrop-blur-xs;
-}
