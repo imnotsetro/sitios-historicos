@@ -1,4 +1,7 @@
 from datetime import datetime, timezone
+from sys import exception
+
+from setuptools import errors
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Integer, DateTime, select, and_
 import re
@@ -6,7 +9,16 @@ import unicodedata
 
 from app.database.database import db, Base  # ✅ Cambiar de ..db a ..database y agregar Base
 from app.database.models.associations import site_tags
+from forms.tag.update import TagUpdateForm
 
+
+class TagNameNotAvailableError(Exception):
+    """Se lanza cuando el nombre del Tag ya existe o no está disponible."""
+    pass
+
+class TagNameUnmodifiedError(Exception):
+    """Se lanza cuando el nombre del Tag no sufre modificaciones."""
+    pass
 
 class Tag(Base):  # ✅ Cambiar de db.Model a Base
     """
@@ -158,6 +170,34 @@ class Tag(Base):  # ✅ Cambiar de db.Model a Base
     def slug_available (cls, slug: str):
         """ Retorna true si solo fue usado en el tag que se quiere modificar """
         return cls.find_by_slug(slug) is None
+
+
+    @classmethod
+    def update(cls, form:TagUpdateForm):
+        tag = cls.find(form.id.data)
+        form.name.errors = []
+        form.slug.errors = []
+
+        candidate_name = form.name.data
+        if Tag.name_available(candidate_name):
+            tag.name = candidate_name
+
+        elif candidate_name == tag.name:
+            form.name.errors.append('Nombre de tag no modificado.')
+            raise TagNameUnmodifiedError(f"El nombre '{candidate_name}' no ha sido modificado")
+
+        else:
+            form.name.errors.append('Nombre de tag no disponible.')
+            if errors:
+                raise TagNameNotAvailableError(f"El nombre '{candidate_name}' no está disponible")
+
+        candidate_slug = Tag.generate_slug(candidate_name)
+        while not Tag.slug_available(candidate_slug):
+            candidate_slug += '-'
+        tag.slug = candidate_slug
+
+        db.session.add(tag)
+        db.session.commit()
 
     def to_dict(self) -> dict:
         """Convierte el tag a diccionario"""
