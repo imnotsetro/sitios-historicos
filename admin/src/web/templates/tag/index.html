@@ -3,7 +3,7 @@
 {% block title %}Listado de Tags{% endblock %}
 
 {% block content %}
-<section class="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5">
+<section>
     <div class="w-full">
 
         <h1 class="text-2xl font-bold text-left mb-8 mt-2 dark:text-white">
@@ -30,6 +30,50 @@
                         {% import 'macros/buttons.html' as buttons %}
                         {{ buttons.button_default('Crear tag',link=url_for('tag_create.tag_create'), icon_left='fas fa-edit') }}
                     </div>
+                    <div class="relative" id="filters-wrap">
+                          {{ buttons.button_alternative(
+                              text="Orden",
+                              type="button",
+                              icon_left="fa fa-sort",
+                              alt="Abrir orden del listado"
+                          ) }}
+
+                          <!-- Dropdown oculto por defecto -->
+                          <div id="filterDropdown"
+                               class="hidden absolute right-0 top-full mt-2 z-50 w-56 p-4
+                                      bg-white dark:bg-gray-700 rounded-lg shadow ring-1 ring-black/5
+                                      max-h-80 overflow-auto">
+                            <form id="filterForm" method="get" action="{{ url_for('tag_index.tag_index') }}">
+                              <!-- corregido: usar search_query -->
+                              <input type="hidden" name="q" value="{{ search_query or '' }}">
+
+                              <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Criterio</label>
+                              <select id="order_filter" name="order_by"
+                                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg
+                                             focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 mb-3
+                                             dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400
+                                             dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                                <option value="name" {% if order_by == 'name' %}selected{% endif %}>Nombre</option>
+                                <option value="created_at" {% if order_by == 'created_at' %}selected{% endif %}>Fecha de Creacion</option>
+                              </select>
+
+                              <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Direccion</label>
+                              <select name="order_direction"
+                                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg
+                                             focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 mb-1
+                                             dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400
+                                             dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                                <option value="asc" {% if order_direction == 'asc' %}selected{% endif %}>Ascendente</option>
+                                <option value="desc" {% if order_direction == 'desc' %}selected{% endif %}>Descendente</option>
+                              </select>
+
+                              <button type="submit"
+                                      class="mt-3 w-full bg-primary-600 text-gray-900 py-1 rounded hover:bg-gray-300 dark:hover:bg-gray-600 dark:text-white">
+                                Aplicar
+                              </button>
+                            </form>
+                          </div>
+                        </div>
                 </div>
             </div>
             <div class="overflow-x-auto">
@@ -131,4 +175,52 @@
 
     </div>
 </section>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const wrap = document.getElementById('filters-wrap');
+  if (!wrap) return;
+
+  // asumimos que la macro genera un <button> dentro de #filters-wrap; lo seleccionamos
+  const btn = wrap.querySelector('button');
+  const dropdown = document.getElementById('filterDropdown');
+
+  if (!btn || !dropdown) return;
+
+  // accesibilidad básica
+  btn.setAttribute('aria-haspopup', 'true');
+  btn.setAttribute('aria-expanded', 'false');
+
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation(); // evitar que el document click lo cierre inmediatamente
+    const opened = !dropdown.classList.contains('hidden');
+
+    if (opened) {
+      dropdown.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    } else {
+      dropdown.classList.remove('hidden');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  });
+
+  // evitar que clicar dentro del dropdown lo cierre (por el document click)
+  dropdown.addEventListener('click', function (e) {
+    e.stopPropagation();
+  });
+
+  // cerrar al clicar afuera
+  document.addEventListener('click', function () {
+    dropdown.classList.add('hidden');
+    btn.setAttribute('aria-expanded', 'false');
+  });
+
+  // cerrar con Escape
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      dropdown.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+});
+</script>
 {% endblock %}
