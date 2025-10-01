@@ -4,7 +4,7 @@ from sqlalchemy import select
 
 
 from app.database.database import db, Base
-from app.database.models.tag import Tag
+from app.database.models.tag import Tag, TagNameNotAvailableError, TagNameUnmodifiedError
 from forms.tag.update import TagUpdateForm
 
 tag_update_blueprint = Blueprint("tag_update_controller", __name__, url_prefix="/tag")
@@ -18,24 +18,19 @@ def tag_update_form(tag_id):
 @tag_update_blueprint.post("/update")
 def tag_update():
     form = TagUpdateForm(request.form)
-    tag = Tag.find(int(form.id.data))
-    form.name.errors = []
-    form.slug.errors = []
 
-    name = form.name.data
-    if Tag.name_available(name):
-        tag.name = name
-    else:
-        form.name.errors.append('Nombre de tag no disponible.')
-        if errors:
-            return render_template("tag/update.html", form=form)
+    try:
+        Tag.update(form)
+        return redirect(url_for("tag_index.tag_index"))
 
-    candidate_slug = Tag.generate_slug(name)
-    while not Tag.slug_available(candidate_slug) :
-        candidate_slug += '_'
-    tag.slug = candidate_slug
+    except TagNameNotAvailableError as error:
+        return render_template("tag/update.html", form=form)
 
-    db.session.add(tag)
-    db.session.commit()
+    except TagNameUnmodifiedError as e:
+        return render_template("tag/update.html", form=form)
 
-    return redirect(url_for("tag_index.tag_index"))
+
+    except Exception as e:
+        # Captura cualquier otro error inesperado
+        flash(f"Ocurrió un error inesperado: {str(e)}", "danger")
+        return render_template("tag/update.html", form=form)
