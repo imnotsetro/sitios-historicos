@@ -135,6 +135,23 @@ class Tag(Base):  # ✅ Cambiar de db.Model a Base
         stmt = select(cls).where(cls.name == name.strip())
         return db.session.execute(stmt).scalar_one_or_none()
 
+    @classmethod
+    def find(cls, tag_id: int):
+        stmt = select(cls).where(cls.id == tag_id)
+        return db.session.execute(stmt).scalar_one_or_none()
+
+    @classmethod
+    def name_available (cls, name: str):
+        """ Chequea que el nombre solo haya sido usado en el tag a modificar """
+        """ UTIL PARA MODIFICAR NOMBRE DE TAGS """
+        """ Retornaria un unico tag que seria el que se quiere modificar """
+        return cls.find_by_name(name) is None
+
+    @classmethod
+    def slug_available (cls, slug: str):
+        """ Retorna true si solo fue usado en el tag que se quiere modificar """
+        return cls.find_by_slug(slug) is None
+
     def to_dict(self) -> dict:
         """Convierte el tag a diccionario"""
         return {

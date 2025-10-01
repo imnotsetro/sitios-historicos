@@ -53,15 +53,16 @@
                                 <td class="px-4 py-3 flex items-center justify-end">
 
                                     <!-- acciones (agregar funcionalidades cuando esten listas)-->
+                                <form action="{{ url_for('tag_update_controller.tag_update_form', tag_id=tag.id) }}" >
 
-                                        {{ buttons.button_yellow(
+                                    {{ buttons.button_yellow(
                                                 text="",
-                                                type="button",
+                                                type="submit",
                                                 icon_left="fas fa-edit",
                                                 alt="Editar",
                                                 width="px-3 py-1.5 text-sm flex items-center justify-center mr-2"
                                             ) }}
-
+                                </form>
                                 <form action="{{ url_for('tag_delete_controller.tag_delete') }}" method="post"
                                       onsubmit="return confirm('¿Está seguro de que desea borrar el tag?');">
                                     <input type="hidden" name="tag_id" value="{{ tag.id }}">
