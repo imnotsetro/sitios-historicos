@@ -22,6 +22,7 @@ from src.web.handlers.error import register_error_handlers
 from app.controllers.historic_site.csv_export import csv_export_blueprint
 from src.web.handlers.error import register_error_handlers
 from app.controllers.historic_site.validate import historic_site_validate_blueprint
+from app.controllers.historic_site.show import historic_site_show_blueprint
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -130,6 +131,7 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(user_update_blueprint)
     app.register_blueprint(user_profile_blueprint)
     app.register_blueprint(historic_site_validate_blueprint)
+    app.register_blueprint(historic_site_show_blueprint)
     app.register_blueprint(login_bp, url_prefix="/auth")
     app.register_blueprint(reset_db_bp)
     app.register_blueprint(csv_export_blueprint)
