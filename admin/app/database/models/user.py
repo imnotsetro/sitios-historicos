@@ -134,45 +134,57 @@ class User(Base):  # ✅ Usar Base en lugar de db.Model
         return user
 
     @classmethod
-    def search_users(cls, email: str = None, is_active: bool = None,
-                     role_name: str = None, page: int = 1, per_page: int = 25,
-                     order_by: str = 'created_at', order_direction: str = 'desc'):
-        """
-        Búsqueda avanzada de usuarios con paginación nativa de Flask-SQLAlchemy
-        Devuelve el objeto Pagination nativo que ya maneja la paginación automáticamente
-        """
-        # Construir la query base usando ORM
+    def search_users(
+            cls,
+            email: str | None = None,
+            is_active: bool | None = None,
+            role_id: int | None = None,
+            page: int = 1,
+            per_page: int = 25,
+            order_by: str = "created_at",
+            order_direction: str = "desc",
+            exclude_system_admin: bool = True,
+    ):
+
         stmt = select(cls).join(Role)
 
-        # Lista de condiciones usando ORM
         conditions = []
+        if exclude_system_admin:
+            conditions.append(cls.is_system_admin.is_(False))
 
-        # Aplicar filtros usando métodos del ORM
         if email:
-            conditions.append(cls.email.ilike(f'%{email.strip()}%'))
-        if is_active is not None:
-            conditions.append(cls.is_active == is_active)
-        if role_name:
-            conditions.append(Role.name == role_name)
+            email = email.strip()
+            if email:
+                conditions.append(cls.email.ilike(f"%{email}%"))
 
-        # Aplicar condiciones si las hay
+        if is_active is not None:
+            conditions.append(cls.is_active.is_(is_active))
+
+        if role_id:
+            conditions.append(Role.id == role_id)
+
         if conditions:
             stmt = stmt.where(and_(*conditions))
 
-        # Aplicar ordenamiento usando atributos del ORM
-        order_column = getattr(cls, order_by, cls.created_at)
-        if order_direction.lower() == 'asc':
-            stmt = stmt.order_by(order_column.asc())
+        # Orden seguro (whitelist)
+        order_map = {
+            "email": cls.email,
+            "first_name": cls.first_name,
+            "last_name": cls.last_name,
+            "created_at": cls.created_at,
+            "updated_at": cls.updated_at,
+        }
+        order_col = order_map.get(order_by, cls.created_at)
+        if (order_direction or "").lower() == "asc":
+            stmt = stmt.order_by(order_col.asc())
         else:
-            stmt = stmt.order_by(order_column.desc())
+            stmt = stmt.order_by(order_col.desc())
 
-        # Flask-SQLAlchemy maneja la paginación nativamente
-        per_page = min(per_page, 25)
         return db.paginate(
             stmt,
             page=page,
-            per_page=per_page,
-            error_out=False
+            per_page=min(per_page, 25),
+            error_out=False,
         )
 
     @classmethod
