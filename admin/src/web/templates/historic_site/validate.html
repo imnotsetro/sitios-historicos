@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+
+{% block title %}Validar sitios | AplicaciÃ³n Grupo 04{% endblock %}
+
+{% block content %}
+<section>
+  <div class="mx-auto max-w-screen-xl px-4 lg:px-12">
+    <div class="bg-white dark:bg-gray-800 relative shadow-md sm:rounded-lg overflow-hidden">
+      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        Listado de Sitios Pendientes de Revisión
+      </h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-4 py-3">Nombre</th>
+              <th scope="col" class="px-4 py-3">Usuario que lo creó</th>
+              <th scope="col" class="px-4 py-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for site in sites %}
+            <tr class="border-b dark:border-gray-700">
+              <td class="px-4 py-3">{{ site.name }}</td>
+              <td class="px-4 py-3">
+                {% if site.created_by %}
+                  {{ site.created_by.first_name }} {{ site.created_by.last_name }}
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 flex space-x-2">
+                {% import 'macros/buttons.html' as buttons %}
+                <!-- Ver detalle -->
+                    {{ buttons.button_alternative('Ver Detalle') }}
+                <!-- Validar -->
+                <form method="post" action="{{ url_for('historic_site_validate.approve', site_id=site.id) }}">
+                  {{ buttons.button_green('Validar', type='submit', icon_left='fa fa-check') }}
+                </form>
+                <!-- Rechazar -->
+                <form method="post" action="{{ url_for('historic_site_validate.reject', site_id=site.id) }}">
+                  {{ buttons.button_red('Rechazar', type='submit', icon_left='fa fa-times') }}
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
