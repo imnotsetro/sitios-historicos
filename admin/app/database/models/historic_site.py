@@ -1243,13 +1243,11 @@ class HistoricSite(Base):
             data['conservation_status_full'] = {
                 'id': self.conservation_status_rel.id,
                 'name': self.conservation_status_rel.name,
-                'description': self.conservation_status_rel.description
             } if self.conservation_status_rel else None
 
             data['category_full'] = {
                 'id': self.category_rel.id,
                 'name': self.category_rel.name,
-                'description': self.category_rel.description
             } if self.category_rel else None
 
         return data
