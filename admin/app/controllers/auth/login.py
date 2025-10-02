@@ -1,4 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+
+from app.database.models import feature_flag
 from app.database.models.user import User
 from app.forms.auth.login import LoginForm
 
@@ -17,6 +19,12 @@ def login():
         if not correcto:
             form.email.errors.append("Credenciales incorrectas.")
             return render_template("login.html", form=form)
+
+        maintenance_mode = feature_flag.FeatureFlag.get_flag_by_name('admin_maintenance_mode')
+
+        if maintenance_mode and maintenance_mode.is_enabled and not usuario.is_system_admin:
+            flash("El sistema esta en mantenimiento.", "warning")
+            return redirect("/")
 
         session["user_id"] = usuario.id
         session['first_name'] = usuario.first_name
