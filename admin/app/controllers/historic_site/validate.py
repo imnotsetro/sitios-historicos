@@ -5,7 +5,7 @@ from app.database.database import db
 from app.database.models.historic_site import HistoricSite
 
 historic_site_validate_blueprint = Blueprint(
-    "historic_site_validate", __name__, url_prefix="/historic-site"
+    "historic_site_validate", __name__, url_prefix="/historic_site"
 )
 
 @historic_site_validate_blueprint.get("/validate")
