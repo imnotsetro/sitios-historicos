@@ -26,7 +26,12 @@
             </th>
 
             <td class="px-6 py-4">
-              {{ flag.description }}
+              <p class="text-gray-700 dark:text-gray-300">{{ flag.description }}</p>
+              {% if flag.maintenance_message %}
+                <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                  <span class="font-semibold">Mensaje actual:</span> {{ flag.maintenance_message }}
+                </p>
+              {% endif %}
             </td>
 
             <td class="px-6 py-4">
@@ -43,18 +48,18 @@
                 {% if csrf_token is defined %}
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 {% endif %}
+                <input type="hidden" name="maintenance_message" id="maintenance_message_{{ flag.id }}">
 
                 <label class="relative inline-flex items-center cursor-pointer select-none">
                   <input id="ff-switch-{{ flag.id }}" type="checkbox"
                          class="sr-only peer"
                          {% if flag.is_enabled %}checked{% endif %}
-                         onchange="handleToggleChange({{ flag.id }}, this.checked)">
+                         onchange="handleToggleChange({{ flag.id }}, this.checked, '{{ flag.name }}')">
                   <div class="w-11 h-6 bg-gray-200 rounded-full peer-focus:outline-none
-                              after:content-[''] after:absolute after:top-[2px] after:left-[2px]
-                              after:bg-white after:border-gray-300 after:border after:rounded-full
-                              after:h-5 after:w-5 after:transition-all
-                              peer-checked:after:translate-x-full peer-checked:bg-green-600 relative">
-                  </div>
+                              after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300
+                              after:border after:rounded-full after:h-5 after:w-5 after:transition-all
+                              peer-checked:bg-blue-600 peer-checked:after:translate-x-full peer-checked:after:border-white
+                              dark:bg-gray-700 dark:border-gray-600 dark:peer-focus:ring-blue-800"></div>
                   <span class="ms-3 text-sm font-medium text-gray-900">
                     {{ 'ON' if flag.is_enabled else 'OFF' }}
                   </span>
@@ -80,41 +85,58 @@
                                    dark:hover:bg-gray-600 dark:hover:text-white"
                             data-modal-hide="confirm-toggle-{{ flag.id }}"
                             onclick="cancelToggle({{ flag.id }})">
-                      <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                      <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                           fill="none" viewBox="0 0 14 14">
                         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
                       </svg>
                       <span class="sr-only">Close modal</span>
                     </button>
                     <div class="p-4 md:p-5 text-center">
-                      <svg class="mx-auto mb-4 text-gray-400 w-12 h-12 dark:text-gray-200" aria-hidden="true"
-                           xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
-                      </svg>
+                        <svg class="mx-auto mb-4 text-gray-400 w-12 h-12 dark:text-gray-200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                        </svg>
 
                       <h3 id="confirm-message-{{ flag.id }}"
                           class="mb-5 text-lg font-normal text-gray-500 dark:text-gray-400">
-                        <!-- Se completa por JS según el cambio -->
                       </h3>
 
-                      <button type="button"
-                              class="text-white bg-red-600 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300
-                                     dark:focus:ring-red-800 font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center"
-                              data-modal-hide="confirm-toggle-{{ flag.id }}"
-                              onclick="submitToggle({{ flag.id }})">
-                        Sí, confirmar
-                      </button>
+                      <!-- BLOQUE MENSAJE DE MANTENIMIENTO -->
+                      <div id="maintenance-box-{{ flag.id }}" class="hidden mb-4 text-left">
+                        <label for="maintenance-input-{{ flag.id }}" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                          Mensaje de mantenimiento <span class="text-red-600">*</span>
+                        </label>
+                        <textarea id="maintenance-input-{{ flag.id }}" maxlength="255" rows="3"
+                                  class="block w-full p-2.5 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300
+                                         focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600
+                                         dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                  placeholder="Ej: Estamos realizando tareas de mantenimiento. Por favor, volvé a intentar más tarde."></textarea>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          Obligatorio al activar modos de mantenimiento. Máx. 255 caracteres.
+                        </p>
+                        <p id="maintenance-error-{{ flag.id }}" class="mt-1 text-xs text-red-600 hidden">
+                          El mensaje es obligatorio y no debe superar 255 caracteres.
+                        </p>
+                      </div>
 
-                      <button type="button"
-                              class="py-2.5 px-5 ms-3 text-sm font-medium text-gray-900 focus:outline-none bg-white
-                                     rounded-lg border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10
-                                     focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800
-                                     dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700"
-                              data-modal-hide="confirm-toggle-{{ flag.id }}"
-                              onclick="cancelToggle({{ flag.id }})">
-                        No, cancelar
-                      </button>
+                      <div class="flex items-center justify-center gap-3">
+                        <button type="button"
+                                class="text-white bg-red-600 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300
+                                       dark:focus:ring-red-800 font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center"
+                                onclick="submitToggle({{ flag.id }})">
+                          Sí, confirmar
+                        </button>
+
+                        <button type="button"
+                                class="py-2.5 px-5 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200
+                                       hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100
+                                       dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600
+                                       dark:hover:text-white dark:hover:bg-gray-700"
+                                data-modal-hide="confirm-toggle-{{ flag.id }}"
+                                onclick="cancelToggle({{ flag.id }})">
+                          No, cancelar
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -122,32 +144,67 @@
               {# --- /Modal de confirmación --- #}
             </td>
           </tr>
-        {% else %}
-          <tr class="bg-white dark:bg-gray-800">
-            <td colspan="5" class="px-6 py-6 text-center text-gray-500">No hay Feature Flags configurados.</td>
-          </tr>
         {% endfor %}
         </tbody>
     </table>
 </div>
 
-{# Script mínimo para manejar el mensaje y envío del form #}
 <script>
   const _pendingToggle = {};
-  function handleToggleChange(id, willEnable) {
-    // Guardar estado previo para posible "cancel"
-    const cb = document.getElementById('ff-switch-' + id);
-    _pendingToggle[id] = { prev: !willEnable, next: willEnable };
+  const MAINTENANCE_FLAGS = ['admin_maintenance_mode', 'portal_maintenance_mode'];
 
-    // Mensaje dinámico
+  function handleToggleChange(id, willEnable, name) {
+    // Guardar estado previo para posible "cancel"
+    _pendingToggle[id] = { prev: !willEnable, next: willEnable, name };
+
+    // Mensaje del modal
     const msg = document.getElementById('confirm-message-' + id);
     msg.textContent = '¿Confirmás ' + (willEnable ? 'activar' : 'desactivar') + ' este flag?';
 
-    // Abrir modal vía Flowbite (botón oculto con data-modal-*)
+    // Mostrar/ocultar el cuadro de mensaje si corresponde
+    const box = document.getElementById('maintenance-box-' + id);
+    if (MAINTENANCE_FLAGS.includes(name) && willEnable) {
+      box.classList.remove('hidden');
+    } else {
+      box.classList.add('hidden');
+    }
+
+    // Abrir modal vía Flowbite
     document.getElementById('open-modal-btn-' + id).click();
   }
 
   function submitToggle(id) {
+    const state = _pendingToggle[id] || {};
+    const isMaintenance = MAINTENANCE_FLAGS.includes(state.name);
+    const willEnable = !!state.next;
+
+    // Validar mensaje cuando se activa un modo de mantenimiento
+    if (isMaintenance && willEnable) {
+      const input = document.getElementById('maintenance-input-' + id);
+      const error = document.getElementById('maintenance-error-' + id);
+      const value = (input.value || '').trim();
+      const tooLong = value.length > 255;
+
+      // Reset estilos/error
+      input.classList.remove('ring-2', 'ring-red-500');
+      error.classList.add('hidden');
+
+      if (!value || tooLong) {
+        error.classList.remove('hidden');
+        input.classList.add('ring-2', 'ring-red-500');
+        input.focus();
+        return; // no cerramos el modal; evitamos enviar
+      }
+
+      // Pasar el valor al hidden del form
+      document.getElementById('maintenance_message_' + id).value = value;
+    } else {
+      // limpiar por las dudas
+      const hidden = document.getElementById('maintenance_message_' + id);
+      if (hidden) hidden.value = '';
+    }
+
+    // Enviar formulario
     document.getElementById('toggle-form-' + id).submit();
   }
 
