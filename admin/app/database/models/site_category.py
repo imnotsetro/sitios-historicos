@@ -42,6 +42,19 @@ class SiteCategory(Base):
         return category
 
     @classmethod
+    def get_all(cls,order_by: str = 'name'):
+        """Obtiene todas las categorías"""
+        from sqlalchemy import select
+        from app.database.database import db
+
+        order_column = getattr(cls, order_by, cls.name)
+        stmt = select(cls).order_by(order_column.asc())
+        return db.session.execute(stmt).scalars().all()
+
+
+
+
+    @classmethod
     def find(cls, id: int) -> Optional["SiteCategory"]:
         """Busca una categoría por su ID"""
         from sqlalchemy import select

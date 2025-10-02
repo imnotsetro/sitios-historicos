@@ -1,0 +1,138 @@
+{% extends "layout.html" %}
+
+{% block title %}Crear Sitio histórico | Aplicación Grupo 04{% endblock %}
+
+{% block content %}
+<section class="bg-white dark:bg-gray-900">
+  <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
+    <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
+      Crear nuevo sitio histórico
+    </h1>
+    <p class="text-sm font-light text-gray-500 dark:text-gray-400 mb-4">
+      Ingrese los datos del sitio a registrar
+    </p>
+
+    <form method="POST" enctype="multipart/form-data" class="space-y-6">
+      {% from 'macros/input.html' import render_field %}
+      {{ form.hidden_tag() }}
+
+      <div class="grid grid-cols-1 gap-6">
+        <!-- Nombre -->
+        <div class="w-full">{{ render_field(form.name) }}</div>
+
+        <!-- Descripción breve -->
+        <div class="w-full">{{ render_field(form.brief_description) }}</div>
+
+        <!-- Descripción completa -->
+        <div class="w-full">{{ render_field(form.full_description) }}</div>
+
+        <!-- Provincia -->
+        <div class="w-full">{{ render_field(form.province) }}</div>
+
+        <!-- Ciudad -->
+        <div class="w-full">{{ render_field(form.city) }}</div>
+
+
+        <!-- Latitud -->
+        <div class="w-full">{{ render_field(form.latitude) }}</div>
+
+        <!-- Longitud -->
+        <div class="w-full">{{ render_field(form.longitude) }}</div>
+
+        <!-- Año de inauguración -->
+        <div class="w-full">{{ render_field(form.inauguration_year) }}</div>
+
+        <!-- Categoría -->
+        <div class="w-full">{{ render_field(form.category_id) }}</div>
+
+        <!-- Estado de conservación -->
+        <div class="w-full">{{ render_field(form.conservation_status_id) }}</div>
+
+        <!-- Tags (checkboxes) -->
+        <div class="w-full">
+          <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Tags</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {% for value, label in form.tag_ids.choices %}
+              <div class="flex items-center ps-4 border border-gray-200 rounded-lg dark:border-gray-700">
+                <input id="tag-{{ value }}" name="tag_ids" value="{{ value }}" type="checkbox"
+                       class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600">
+                <label for="tag-{{ value }}" class="w-full py-2 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">
+                  {{ label }}
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones -->
+      <div class="flex flex-col lg:flex-row gap-4 w-full mt-6">
+        {% from 'macros/buttons.html' import button_default, button_alternative %}
+        {{ button_default(text="Crear sitio histórico", type="submit", width="w-full") }}
+        {{ button_alternative(text="Cancelar", link=url_for('home'), icon_left="fa fa-times", width="w-full") }}
+
+
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- === Scripts mínimos (sin guardados) === -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const provinceSelect = document.getElementById('{{ form.province.id }}');
+  const citySelect     = document.getElementById('{{ form.city.id }}');
+  const briefEl        = document.getElementById('{{ form.brief_description.id }}');
+  const fullEl         = document.getElementById('{{ form.full_description.id }}');
+
+
+  // Diccionario inyectado por backend
+  const CITIES_BY_PROVINCE = {{ (cities_by_province | default({})) | tojson }};
+
+  // ---- Provincia → Ciudad
+  function resetCityOptions() {
+    citySelect.innerHTML = '';
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = 'Seleccione una ciudad';
+    citySelect.appendChild(opt);
+  }
+  function loadCities(provinceId) {
+    resetCityOptions();
+    const pid = Number(provinceId);
+    if (!pid || pid <= 0) return;
+    const list = CITIES_BY_PROVINCE[pid] || [];
+    list.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c.id;
+      o.textContent = c.name;
+      citySelect.appendChild(o);
+    });
+    // si el servidor re-renderizó con errores, respetar selección
+    const prev = '{{ form.city.data or "" }}';
+    if (prev) citySelect.value = prev;
+  }
+  provinceSelect?.addEventListener('change', e => loadCities(e.target.value));
+  if (provinceSelect && Number(provinceSelect.value) > 0) loadCities(provinceSelect.value);
+  else resetCityOptions();
+
+  // ---- Auto-resize simple (opcional)
+  function autosize(ta) {
+    if (!ta) return;
+    ta.style.overflow = 'hidden';
+    ta.style.resize   = 'none';
+    ta.style.height   = 'auto';
+    ta.style.height   = ta.scrollHeight + 'px';
+  }
+  [briefEl, fullEl].forEach(ta => {
+    if (!ta) return;
+    ['input','change'].forEach(ev => ta.addEventListener(ev, () => autosize(ta)));
+    autosize(ta);
+  });
+
+
+
+
+});
+</script>
+{% endblock %}
