@@ -5,9 +5,9 @@ import pandas as pd
 import io
 from datetime import datetime
 
-csv_export_blueprint = Blueprint("csv_export", __name__, url_prefix="/export")
+csv_export_blueprint = Blueprint("csv_export", __name__, url_prefix="/historic-site")
 
-@csv_export_blueprint.get('/')
+@csv_export_blueprint.get('/export')
 def export_historic_sites():
     # Obtener el listado de los sitios historicos (TEMPORAL)
     sites = db.session.query(HistoricSite).all()
