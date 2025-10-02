@@ -9,46 +9,51 @@ user_index_blueprint = Blueprint("user_index", __name__, url_prefix="/user")
 
 @user_index_blueprint.get("/")
 def index():
-    # Parámetros
+    # Query params
     q             = (request.args.get("q") or "").strip()
-    role_name     = (request.args.get("role_name") or "").strip()
+    role_id_raw   = (request.args.get("role_id") or "").strip()
     is_active_raw = (request.args.get("is_active") or "").strip()  # "", "true", "false"
     page          = int(request.args.get("page", 1))
     per_page      = int(request.args.get("per_page", 25))
+    order_dir     = (request.args.get("dir") or "desc").lower()    # "asc" | "desc"
 
-    # Condiciones base: NUNCA listar system_admin
-    conditions = [User.is_system_admin.is_(False)]
-
-    if q:
-        conditions.append(User.email.ilike(f"%{q}%"))
-    if role_name:
-        conditions.append(Role.name == role_name)
-
-    # El UI manda is_active; filtramos tal cual
+    # Normalización de flags
+    is_active = None
     if is_active_raw == "true":
-        conditions.append(User.is_active.is_(True))
+        is_active = True
     elif is_active_raw == "false":
-        conditions.append(User.is_active.is_(False))
+        is_active = False
 
-    stmt = (
-        select(User)
-        .join(Role)                         # relación User.role_id -> Role.id
-        .where(and_(*conditions))
-        .order_by(User.email.asc())
+    role_id_int = int(role_id_raw) if role_id_raw.isdigit() else None
+
+    pagination = User.search_users(
+        email=q or None,
+        role_id=role_id_int or None,
+        is_active=is_active,
+        page=page,
+        per_page=per_page,
+        order_by="created_at",
+        order_direction=("asc" if order_dir == "asc" else "desc"),
+        exclude_system_admin=True,
     )
-
-    pagination = db.paginate(stmt, page=page, per_page=min(per_page, 25), error_out=False)
     users = pagination.items
 
-    # Roles para el dropdown
-    roles = db.session.execute(select(Role).order_by(Role.name.asc())).scalars().all()
+    roles = Role.all()
+
+    # Nombre del rol seleccionado
+    selected_role_name = None
+    if role_id_int is not None:
+        role = Role.find(role_id_int)
+        selected_role_name = role.name if role else None
 
     return render_template(
         "user/index.html",
         users=users,
         pagination=pagination,
         q=q,
-        role_name=role_name,
+        role_id=role_id_raw,          # como string para el binding del <select>
         is_active_raw=is_active_raw,
+        selected_role_name=selected_role_name,
         roles=roles,
+        order_dir=order_dir,
     )
