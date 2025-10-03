@@ -8,7 +8,7 @@
         <div class="relative overflow-visible w-full">
             <div class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
                 <div class="w-full md:w-1/2">
-                    <form id="searchForm" class="flex items-center" method="get" action="{{ url_for('user_index.index') }}">
+                    <form id="searchForm" class="flex items-center" method="get" action="{{ url_for('user.index') }}">
                         <!-- Mantener filtros -->
                         <input type="hidden" id="hiddenRoleFilter" name="role_id" value="{{ role_id }}">
                         <input type="hidden" id="hiddenActiveFilter" name="is_active" value="{{ is_active_raw }}">
@@ -29,7 +29,7 @@
                         {% from 'macros/buttons.html' import button_default, button_yellow, button_red, button_green, button_alternative %}
                         {{ button_default(
                             text="Crear Usuario",
-                            link=url_for('user_create.create'),
+                            link=url_for('user.create'),
                             type="button",
                             icon_left="fas fa-edit",
                             alt="Crear Usuario",
@@ -49,7 +49,7 @@
                                class="hidden absolute right-0 top-full mt-2 z-50 w-56 p-4
                                       bg-white dark:bg-gray-700 rounded-lg shadow ring-1 ring-black/5
                                       max-h-80 overflow-auto">
-                            <form id="filterForm" method="get" action="{{ url_for('user_index.index') }}">
+                            <form id="filterForm" method="get" action="{{ url_for('user.index') }}">
                               <input type="hidden" id="hiddenEmailQuery" name="q" value="{{ q }}">
 
                               <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Estado</label>
@@ -93,7 +93,7 @@
                   {% if q %}
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                       Email: "{{ q }}"
-                      <a href="{{ url_for('user_index.index', role_id=role_id, is_active=is_active_raw) }}"
+                      <a href="{{ url_for('user.index', role_id=role_id, is_active=is_active_raw) }}"
                          class="ml-1 text-blue-600 hover:text-blue-800">×</a>
                     </span>
                   {% endif %}
@@ -101,7 +101,7 @@
                     {% if selected_role_name %}
                       <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                         Rol: {{ selected_role_name }}
-                        <a href="{{ url_for('user_index.index', q=q, is_active=is_active_raw) }}"
+                        <a href="{{ url_for('user.index', q=q, is_active=is_active_raw) }}"
                            class="ml-1 text-green-600 hover:text-green-800">×</a>
                       </span>
                     {% endif %}
@@ -109,12 +109,12 @@
                   {% if is_active_raw %}
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                       Estado: {{ 'Activos' if is_active_raw == 'true' else 'Bloqueados' }}
-                      <a href="{{ url_for('user_index.index', q=q, role_id=role_id) }}"
+                      <a href="{{ url_for('user.index', q=q, role_id=role_id) }}"
                          class="ml-1 text-yellow-600 hover:text-yellow-800">×</a>
                     </span>
                   {% endif %}
 
-                  <a href="{{ url_for('user_index.index') }}"
+                  <a href="{{ url_for('user.index') }}"
                      class="text-xs text-gray-500 hover:text-gray-700 underline">Limpiar todos</a>
                 </div>
               </div>
@@ -158,7 +158,7 @@
                                     <td class="px-4 py-3 flex items-center justify-end">
                                         {{ button_yellow(
                                             text="",
-                                            link=url_for('user_update.update', user_id=u.id),
+                                            link=url_for('user.update', user_id=u.id),
                                             type="button",
                                             icon_left="fas fa-edit",
                                             alt="Editar",
@@ -167,7 +167,7 @@
                                         {% if u.role.name != 'Administrador' %}
                                             {% if u.is_active %}
                                                 <form method="post"
-                                                      action="{{ url_for('user_block.block', user_id=u.id) }}"
+                                                      action="{{ url_for('user.block', user_id=u.id) }}"
                                                       class="inline js-confirm"
                                                       data-action="block"
                                                       data-email="{{ u.email }}">
@@ -185,7 +185,7 @@
                                                 </form>
                                             {% else %}
                                                 <form method="post"
-                                                      action="{{ url_for('user_block.unblock', user_id=u.id) }}"
+                                                      action="{{ url_for('user.unblock', user_id=u.id) }}"
                                                       class="inline js-confirm"
                                                       data-action="unblock"
                                                       data-email="{{ u.email }}">
@@ -259,7 +259,7 @@
                                 <div class="flex items-center gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
                                     {{ button_yellow(
                                         text="Editar",
-                                        link=url_for('user_update.update', user_id=u.id),
+                                        link=url_for('user.update', user_id=u.id),
                                         type="button",
                                         icon_left="fas fa-edit",
                                         alt="Editar",
@@ -268,7 +268,7 @@
                                     {% if u.role.name != 'Administrador' %}
                                         {% if u.is_active %}
                                             <form method="post"
-                                                  action="{{ url_for('user_block.block', user_id=u.id) }}"
+                                                  action="{{ url_for('user.block', user_id=u.id) }}"
                                                   class="flex-1 js-confirm"
                                                   data-action="block"
                                                   data-email="{{ u.email }}">
@@ -286,7 +286,7 @@
                                             </form>
                                         {% else %}
                                             <form method="post"
-                                                  action="{{ url_for('user_block.unblock', user_id=u.id) }}"
+                                                  action="{{ url_for('user.unblock', user_id=u.id) }}"
                                                   class="flex-1 js-confirm"
                                                   data-action="unblock"
                                                   data-email="{{ u.email }}">
@@ -335,7 +335,7 @@
                         <ul class="inline-flex items-stretch -space-x-px text-sm">
                             {% if pagination.has_prev %}
                                 <li>
-                                    <a href="{{ url_for('user_index.index',
+                                    <a href="{{ url_for('user.index',
                                                          page=pagination.prev_num,
                                                          per_page=pagination.per_page,
                                                          q=q,
@@ -354,7 +354,7 @@
                                 {% if p %}
                                     {% if p != pagination.page %}
                                         <li>
-                                            <a href="{{ url_for('user_index.index',
+                                            <a href="{{ url_for('user.index',
                                                                  page=p,
                                                                  per_page=pagination.per_page,
                                                                  q=q,
@@ -376,7 +376,7 @@
 
                             {% if pagination.has_next %}
                                 <li>
-                                    <a href="{{ url_for('user_index.index',
+                                    <a href="{{ url_for('user.index',
                                                          page=pagination.next_num,
                                                          per_page=pagination.per_page,
                                                          q=q,
@@ -463,7 +463,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const dropdown    = document.getElementById('filterDropdown');
 
   const applyFilters = () => {
-    const url = new URL("{{ url_for('user_index.index') }}", window.location.origin);
+    const url = new URL("{{ url_for('user.index') }}", window.location.origin);
     const q = (searchInput?.value || '').trim();
     if (q) url.searchParams.set('q', q);
     if (roleSel?.value) url.searchParams.set('role_id', roleSel.value);

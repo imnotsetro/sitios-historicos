@@ -1,16 +1,14 @@
 from urllib.parse import urlparse
 
-from flask import Blueprint, request, redirect, url_for, flash
+from flask import request, redirect, url_for, flash
+
+from app.controllers.user import user_bp
 from app.database.database import db
 from app.database.models.user import User
-
-user_block_blueprint = Blueprint("user_block", __name__, url_prefix="/user")
-
 
 def _fallback_next():
     # Si no vino "next" válido, volvemos al índice de usuarios
     return url_for("user_index.index")
-
 
 def _safe_next(next_url: str | None) -> str:
     """Evita open redirects: solo permite rutas locales"""
@@ -19,8 +17,7 @@ def _safe_next(next_url: str | None) -> str:
     parsed = urlparse(next_url)
     return next_url if not parsed.netloc else _fallback_next()
 
-
-@user_block_blueprint.post("/<int:user_id>/block")
+@user_bp.post("/<int:user_id>/block")
 def block(user_id: int):
     user = User.find_by_id(user_id)
     next_url = _safe_next(request.form.get("next"))
@@ -43,7 +40,7 @@ def block(user_id: int):
     return redirect(next_url)
 
 
-@user_block_blueprint.post("/<int:user_id>/unblock")
+@user_bp.post("/<int:user_id>/unblock")
 def unblock(user_id: int):
     user = User.find_by_id(user_id)
     next_url = _safe_next(request.form.get("next"))

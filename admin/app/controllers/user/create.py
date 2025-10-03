@@ -1,18 +1,16 @@
-from flask import Blueprint, render_template, flash
+from flask import render_template, flash
 
+from app.controllers.user import user_bp
 from app.database.database import db
 from app.database.models.user import User
 from app.database.models.role import Role
 from app.forms.user.create import UserCreateForm
 
-user_create_blueprint = Blueprint("user_create", __name__, url_prefix="/user")
-
-
 def _get_role_choices():
     roles = Role.all()
     return [(r.id, r.name) for r in roles]
 
-@user_create_blueprint.route('/create', methods=['GET', 'POST'])
+@user_bp.route('/create', methods=['GET', 'POST'])
 def create():
     form = UserCreateForm()
     form.role_id.choices = _get_role_choices()

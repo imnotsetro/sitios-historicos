@@ -1,13 +1,10 @@
-# app/controllers/user/index.py
-from flask import Blueprint, render_template, request
-from sqlalchemy import select, and_
-from app.database.database import db
+from flask import render_template, request
+
+from app.controllers.user import user_bp
 from app.database.models.user import User
 from app.database.models.role import Role
 
-user_index_blueprint = Blueprint("user_index", __name__, url_prefix="/user")
-
-@user_index_blueprint.get("/")
+@user_bp.get("/")
 def index():
     # Query params
     q             = (request.args.get("q") or "").strip()

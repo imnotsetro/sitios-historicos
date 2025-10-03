@@ -70,7 +70,7 @@
                 <div class="flex flex-col lg:flex-row gap-4 w-full mt-6">
                     {% from 'macros/buttons.html' import button_default, button_alternative %}
                     {{ button_default(text="Actualizar Usuario", type="submit", icon_left="fa fa-save", width="w-full") }}
-                    {{ button_alternative(text="Cancelar", link=url_for('user_index.index'), icon_left="fa fa-times", width="w-full") }}
+                    {{ button_alternative(text="Cancelar", link=url_for('user.index'), icon_left="fa fa-times", width="w-full") }}
                 </div>
             </form>
         </div>
