@@ -14,11 +14,14 @@ from app.controllers.user.index import user_index_blueprint
 from app.controllers.user.block import user_block_blueprint
 from app.controllers.user.update import user_update_blueprint
 from app.controllers.user.profile import user_profile_blueprint
+from app.controllers.historic_site import historic_site_bp
 from app.controllers.historic_site.create import historic_site_create_blueprint
 from app.controllers.historic_site import historic_site_bp
 from src.web.handlers import error
 from app.controllers.auth.login import login_bp
 from app.controllers.tag.create import tag_create_blueprint
+from src.web.handlers.error import register_error_handlers
+
 from app.controllers.historic_site.csv_export import csv_export_blueprint
 from src.web.handlers.error import register_error_handlers
 
@@ -126,7 +129,6 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(tag_create_blueprint)
     app.register_blueprint(user_update_blueprint)
     app.register_blueprint(user_profile_blueprint)
-    app.register_blueprint(historic_site_create_blueprint)
     app.register_blueprint(login_bp, url_prefix="/auth")
     app.register_blueprint(reset_db_bp)
     app.register_blueprint(csv_export_blueprint)
