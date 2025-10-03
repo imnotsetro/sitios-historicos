@@ -152,21 +152,21 @@ def create_initial_data():
             # Usuarios
             ('user_index', 'Listar usuarios'),
             ('user_show', 'Ver detalle de usuario'),
-            ('user_new', 'Crear usuario'),
+            ('user_create', 'Crear usuario'),
             ('user_update', 'Actualizar usuario'),
             ('user_destroy', 'Eliminar usuario'),
 
             # Sitios históricos
             ('historic_site_index', 'Listar sitios históricos'),
             ('historic_site_show', 'Ver detalle de sitio histórico'),
-            ('historic_site_new', 'Crear sitio histórico'),
+            ('historic_site_create', 'Crear sitio histórico'),
             ('historic_site_update', 'Actualizar sitio histórico'),
             ('historic_site_destroy', 'Eliminar sitio histórico'),
             ('historic_site_export', 'Exportar sitios históricos'),
 
             # Tags
             ('tag_index', 'Listar tags'),
-            ('tag_new', 'Crear tag'),
+            ('tag_create', 'Crear tag'),
             ('tag_update', 'Actualizar tag'),
             ('tag_destroy', 'Eliminar tag'),
 
@@ -235,16 +235,16 @@ def create_initial_data():
                 # Los usuarios públicos no tienen permisos en la aplicación privada
             ],
             'Editor': [
-                'site_index', 'site_show', 'site_new', 'site_update',
-                'tag_index', 'tag_new', 'tag_update', 'tag_destroy',
-                'site_history_index'
+                'historic_site_index', 'historic_site_show', 'historic_site_create', 'historic_site_update',
+                'tag_index', 'tag_create', 'tag_update', 'tag_destroy',
+                'historic_site_history_index'
             ],
             'Administrador': [
                 # Todos los permisos excepto feature flags
-                'user_index', 'user_show', 'user_new', 'user_update', 'user_destroy',
-                'site_index', 'site_show', 'site_new', 'site_update', 'site_destroy', 'site_export',
-                'tag_index', 'tag_new', 'tag_update', 'tag_destroy',
-                'site_history_index'
+                'user_index', 'user_show', 'user_create', 'user_update', 'user_destroy',
+                'historic_site_index', 'historic_site_show', 'historic_site_create', 'historic_site_update', 'historic_site_destroy', 'historic_site_export',
+                'tag_index', 'tag_create', 'tag_update', 'tag_destroy',
+                'historic_site_history_index'
             ]
         }
 
