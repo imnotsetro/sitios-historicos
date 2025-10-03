@@ -152,21 +152,21 @@ def create_initial_data():
             # Usuarios
             ('user_index', 'Listar usuarios'),
             ('user_show', 'Ver detalle de usuario'),
-            ('user_new', 'Crear usuario'),
+            ('user_create', 'Crear usuario'),
             ('user_update', 'Actualizar usuario'),
             ('user_destroy', 'Eliminar usuario'),
 
             # Sitios históricos
-            ('site_index', 'Listar sitios históricos'),
-            ('site_show', 'Ver detalle de sitio histórico'),
-            ('site_new', 'Crear sitio histórico'),
-            ('site_update', 'Actualizar sitio histórico'),
-            ('site_destroy', 'Eliminar sitio histórico'),
-            ('site_export', 'Exportar sitios históricos'),
+            ('historic_site_index', 'Listar sitios históricos'),
+            ('historic_site_show', 'Ver detalle de sitio histórico'),
+            ('historic_site_create', 'Crear sitio histórico'),
+            ('historic_site_update', 'Actualizar sitio histórico'),
+            ('historic_site_destroy', 'Eliminar sitio histórico'),
+            ('historic_site_export', 'Exportar sitios históricos'),
 
             # Tags
             ('tag_index', 'Listar tags'),
-            ('tag_new', 'Crear tag'),
+            ('tag_create', 'Crear tag'),
             ('tag_update', 'Actualizar tag'),
             ('tag_destroy', 'Eliminar tag'),
 
@@ -235,16 +235,16 @@ def create_initial_data():
                 # Los usuarios públicos no tienen permisos en la aplicación privada
             ],
             'Editor': [
-                'site_index', 'site_show', 'site_new', 'site_update',
-                'tag_index', 'tag_new', 'tag_update', 'tag_destroy',
-                'site_history_index'
+                'historic_site_index', 'historic_site_show', 'historic_site_create', 'historic_site_update',
+                'tag_index', 'tag_create', 'tag_update', 'tag_destroy',
+                'historic_site_history_index'
             ],
             'Administrador': [
                 # Todos los permisos excepto feature flags
-                'user_index', 'user_show', 'user_new', 'user_update', 'user_destroy',
-                'site_index', 'site_show', 'site_new', 'site_update', 'site_destroy', 'site_export',
-                'tag_index', 'tag_new', 'tag_update', 'tag_destroy',
-                'site_history_index'
+                'user_index', 'user_show', 'user_create', 'user_update', 'user_destroy',
+                'historic_site_index', 'historic_site_show', 'historic_site_create', 'historic_site_update', 'historic_site_destroy', 'historic_site_export',
+                'tag_index', 'tag_create', 'tag_update', 'tag_destroy',
+                'historic_site_history_index'
             ]
         }
 
@@ -356,6 +356,72 @@ def create_initial_data():
         else:
             print("  ⭐ Usuario Público ya existe: usuario@publico.com")
 
+        # Generar 57 usuarios adicionales
+        print("\n  📊 Generando usuarios adicionales...")
+
+        nombres = [
+            'Juan', 'María', 'Carlos', 'Ana', 'Luis', 'Carmen', 'José', 'Laura',
+            'Miguel', 'Isabel', 'Pedro', 'Rosa', 'Antonio', 'Elena', 'Francisco',
+            'Patricia', 'Manuel', 'Lucía', 'Javier', 'Marta', 'Daniel', 'Sara',
+            'Rafael', 'Paula', 'Ángel', 'Cristina', 'Sergio', 'Natalia', 'Alberto',
+            'Silvia', 'Roberto', 'Andrea', 'Fernando', 'Beatriz', 'Alejandro',
+            'Raquel', 'Jorge', 'Mónica', 'Enrique', 'Pilar', 'Andrés', 'Teresa',
+            'Rubén', 'Nuria', 'Adrián', 'Eva', 'Víctor', 'Diana', 'Pablo',
+            'Rocío', 'Diego', 'Alicia', 'Iván', 'Irene', 'Óscar', 'Clara',
+            'Marcos'
+        ]
+
+        apellidos = [
+            'García', 'Rodríguez', 'Martínez', 'López', 'González', 'Pérez',
+            'Sánchez', 'Ramírez', 'Torres', 'Flores', 'Rivera', 'Gómez',
+            'Díaz', 'Cruz', 'Morales', 'Reyes', 'Gutiérrez', 'Ortiz',
+            'Jiménez', 'Hernández', 'Ruiz', 'Mendoza', 'Álvarez', 'Castillo',
+            'Romero', 'Herrera', 'Medina', 'Aguilar', 'Vargas', 'Castro',
+            'Ramos', 'Silva', 'Moreno', 'Muñoz', 'Delgado', 'Rojas',
+            'Marín', 'Navarro', 'Vega', 'Bravo', 'Molina', 'Campos',
+            'Cortés', 'Vázquez', 'Contreras', 'Espinoza', 'Pacheco', 'Santana',
+            'Domínguez', 'Guerrero', 'Peña', 'León', 'Suárez', 'Cabrera',
+            'Soto', 'Núñez', 'Lara'
+        ]
+
+        # Dominios válidos para usar en emails de prueba
+        dominios = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com']
+
+        # Distribuir roles: 10 Administradores, 20 Editores, 27 Usuarios públicos
+        roles_distribucion = (
+                ['Administrador'] * 10 +
+                ['Editor'] * 20 +
+                ['Usuario público'] * 27
+        )
+
+        usuarios_creados = 0
+        for i in range(57):
+            dominio = dominios[i % len(dominios)]
+            email = f'usuario{i + 1}@{dominio}'
+
+            stmt = select(User).where(User.email == email)
+            if not db.session.execute(stmt).scalar_one_or_none():
+                nombre = nombres[i % len(nombres)]
+                apellido = apellidos[i % len(apellidos)]
+                rol_nombre = roles_distribucion[i]
+
+                nuevo_usuario = User(
+                    email=email,
+                    first_name=nombre,
+                    last_name=apellido,
+                    password=f'user{i + 1}123',
+                    role_id=roles[rol_nombre].id
+                )
+                db.session.add(nuevo_usuario)
+                usuarios_creados += 1
+
+        if usuarios_creados > 0:
+            print(f"  ✅ {usuarios_creados} usuarios adicionales creados")
+        else:
+            print("  ⭐ Todos los usuarios adicionales ya existen")
+
+        print(f"\n  📈 Total de usuarios en el sistema: 60")
+
         # ============================================================================
         # 9. CREAR PROVINCIAS Y CIUDADES DE ARGENTINA
         # ============================================================================
@@ -363,7 +429,82 @@ def create_initial_data():
         create_argentina_provinces_and_cities()
 
         # ============================================================================
-        # 10. COMMIT FINAL
+        # 10. CREAR TAGS INICIALES
+        # ============================================================================
+        print("\n🏷️  Creando tags iniciales...")
+
+        from app.database.models.tag import Tag
+
+        tags_data = [
+            'Colonial',
+            'Arquitectura religiosa',
+            'Monumento histórico',
+            'Siglo XIX',
+            'Siglo XX',
+            'Guerra de la Independencia',
+            'Patrimonio cultural',
+            'Arte colonial',
+            'Neoclásico',
+            'Neogótico',
+            'Art Déco',
+            'Barroco',
+            'Renacentista',
+            'Modernismo',
+            'Industrial',
+            'Ferroviario',
+            'Militar',
+            'Educativo',
+            'Gubernamental',
+            'Teatros',
+            'Museos',
+            'Plazas',
+            'Parques históricos',
+            'Cementerios históricos',
+            'Puentes históricos',
+            'Estaciones de tren',
+            'Fortalezas',
+            'Iglesias',
+            'Catedrales',
+            'Capillas',
+            'Conventos',
+            'Palacios',
+            'Casonas',
+            'Pueblos originarios',
+            'Arqueología',
+            'Sitio precolombino',
+            'Petroglifos',
+            'Ruinas jesuíticas',
+            'Inmigración',
+            'Italiano',
+            'Español',
+            'Francés',
+            'Alemán',
+            'Británico',
+            'Revolución de Mayo',
+            'Época de Rosas',
+            'Generación del 80',
+            'Peronismo histórico',
+            'Dictadura militar',
+            'Guerra de Malvinas'
+        ]
+
+        tags_created = 0
+        for tag_name in tags_data:
+            tag = Tag.get_or_create(tag_name)
+
+            if tag.id is None:  # Nuevo tag
+                tags_created += 1
+                if tags_created % 10 == 0:
+                    print(f"  {tags_created} tags procesados...")
+
+        db.session.flush()
+
+        total_tags = db.session.execute(select(Tag)).scalars().all()
+        print(f"  ✅ Tags nuevos creados: {tags_created}")
+        print(f"  📊 Total tags en BD: {len(total_tags)}")
+
+        # ============================================================================
+        # 11. COMMIT FINAL
         # ============================================================================
         db.session.commit()
 

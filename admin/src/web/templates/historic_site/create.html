@@ -1,0 +1,288 @@
+{% extends "layout.html" %}
+
+{% block title %}Crear Sitio histórico | Aplicación Grupo 04{% endblock %}
+
+{% block content %}
+<section>
+  <div class="flex justify-center px-4 sm:px-6 lg:px-8">
+    <div class="w-full max-w-6xl">
+
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+          <i class="fas fa-landmark mr-2 text-blue-600"></i>
+          Crear nuevo sitio histórico
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400">
+          Complete el formulario para registrar un nuevo sitio patrimonial
+        </p>
+      </div>
+
+      <form method="POST" enctype="multipart/form-data">
+        {% from 'macros/input.html' import render_field %}
+        {{ form.hidden_tag() }}
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          <!-- Columna izquierda: Formulario principal -->
+          <div class="lg:col-span-2 space-y-6">
+
+            <!-- Card: Información básica -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center mr-3">
+                  <i class="fas fa-info-circle text-blue-600 dark:text-blue-400"></i>
+                </div>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Información básica</h2>
+              </div>
+
+              <div class="space-y-4">
+                <div>{{ render_field(form.name) }}</div>
+                <div>{{ render_field(form.brief_description) }}</div>
+                <div>{{ render_field(form.full_description) }}</div>
+              </div>
+            </div>
+
+            <!-- Card: Ubicación -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center mr-3">
+                  <i class="fas fa-map-marker-alt text-green-600 dark:text-green-400"></i>
+                </div>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Ubicación</h2>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>{{ render_field(form.province) }}</div>
+                <div>{{ render_field(form.city) }}</div>
+              </div>
+            </div>
+
+            <!-- Card: Detalles adicionales -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mr-3">
+                  <i class="fas fa-clipboard-list text-purple-600 dark:text-purple-400"></i>
+                </div>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Detalles adicionales</h2>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>{{ render_field(form.inauguration_year) }}</div>
+                <div>{{ render_field(form.category_id) }}</div>
+                <div class="md:col-span-2">{{ render_field(form.conservation_status_id) }}</div>
+                <div class="md:col-span-2">{{ render_field(form.tag_ids) }}</div>
+                <!-- Esto se muestra solo si el usuario tiene permisos para gestionar tags -->
+                {% if user.has_permission('tags_index') %}
+                  <div class="md:col-span-2 text-sm text-gray-600 dark:text-gray-400">
+                    <i class="fas fa-tags mr-1"></i>
+                    ¿No encuentra el tag que busca?
+                    <a href="{{ url_for('tag_index.tag_index') }}" class="text-blue-600 dark:text-blue-400 hover:underline">
+                      Administre los tags aquí
+                    </a>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna derecha: Mapa de coordenadas -->
+          <div class="lg:col-span-1">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 sticky top-8">
+              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-10 h-10 bg-red-100 dark:bg-red-900 rounded-lg flex items-center justify-center mr-3">
+                  <i class="fas fa-map text-red-600 dark:text-red-400"></i>
+                </div>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Coordenadas</h2>
+              </div>
+
+              <!-- Mapa interactivo con Leaflet -->
+              <div class="mb-4">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                  <i class="fas fa-hand-pointer mr-1"></i>
+                  Haz clic en el mapa para seleccionar la ubicación
+                </p>
+                <div
+                  id="map-container"
+                  class="relative w-full aspect-square rounded-lg border-2 border-gray-300 dark:border-gray-600 overflow-hidden shadow-inner"
+                  style="height: 300px;">
+                </div>
+              </div>
+
+              <!-- Inputs de coordenadas -->
+              <div class="space-y-3">
+                {{ render_field(form.latitude) }}
+                {{ render_field(form.longitude) }}
+              </div>
+
+              <!-- Info adicional -->
+              <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                <p class="text-xs text-blue-800 dark:text-blue-300">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  También puedes ingresar las coordenadas manualmente en los campos de texto.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+          <div class="flex flex-col sm:flex-row gap-4 justify-end">
+            {% from 'macros/buttons.html' import button_default, button_alternative %}
+            {{ button_alternative(text="Cancelar", link=url_for('home'), icon_left="fa fa-times", width="w-full sm:w-auto") }}
+            {{ button_default(text="Crear sitio histórico", type="submit", width="w-full sm:w-auto px-8") }}
+          </div>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</section>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+
+<!-- Leaflet JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<!-- Scripts -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const provinceSelect = document.getElementById('{{ form.province.id }}');
+  const citySelect     = document.getElementById('{{ form.city.id }}');
+  const briefEl        = document.getElementById('{{ form.brief_description.id }}');
+  const fullEl         = document.getElementById('{{ form.full_description.id }}');
+  const latInput       = document.getElementById('{{ form.latitude.id }}');
+  const lngInput       = document.getElementById('{{ form.longitude.id }}');
+
+  const CITIES_BY_PROVINCE = {{ (cities_by_province | default({})) | tojson }};
+
+  // ---- Provincia → Ciudad
+  function resetCityOptions() {
+    citySelect.innerHTML = '';
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = 'Seleccione una ciudad';
+    citySelect.appendChild(opt);
+  }
+
+  function loadCities(provinceId) {
+    resetCityOptions();
+    const pid = Number(provinceId);
+    if (!pid || pid <= 0) return;
+    const list = CITIES_BY_PROVINCE[pid] || [];
+    list.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c.id;
+      o.textContent = c.name;
+      citySelect.appendChild(o);
+    });
+    const prev = '{{ form.city.data or "" }}';
+    if (prev) citySelect.value = prev;
+  }
+
+  provinceSelect?.addEventListener('change', e => loadCities(e.target.value));
+  if (provinceSelect && Number(provinceSelect.value) > 0) loadCities(provinceSelect.value);
+  else resetCityOptions();
+
+  // ---- Auto-resize textareas
+  function autosize(ta) {
+    if (!ta) return;
+    ta.style.overflow = 'hidden';
+    ta.style.resize   = 'none';
+    ta.style.height   = 'auto';
+    ta.style.height   = ta.scrollHeight + 'px';
+  }
+
+  [briefEl, fullEl].forEach(ta => {
+    if (!ta) return;
+    ['input','change'].forEach(ev => ta.addEventListener(ev, () => autosize(ta)));
+    autosize(ta);
+  });
+
+  // ---- Mapa interactivo con Leaflet
+  // Valores por defecto o valores existentes del formulario
+  const initLat = parseFloat(latInput?.value) || -34.9215;
+  const initLng = parseFloat(lngInput?.value) || -57.9545;
+
+  // Inicializar mapa
+  const map = L.map('map-container').setView([initLat, initLng], 13);
+
+  // Agregar capa de tiles
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors',
+    maxZoom: 19
+  }).addTo(map);
+
+  // Crear marcador personalizado con ícono rojo
+  const redIcon = L.divIcon({
+    className: 'custom-marker',
+    html: '<i class="fas fa-map-marker-alt text-4xl text-red-600 drop-shadow-lg"></i>',
+    iconSize: [32, 32],
+    iconAnchor: [16, 32],
+    popupAnchor: [0, -32]
+  });
+
+  // Agregar marcador
+  let marker = L.marker([initLat, initLng], {
+    icon: redIcon,
+    draggable: true
+  }).addTo(map);
+
+  // Función para actualizar inputs con coordenadas
+  function updateInputs(lat, lng) {
+    if (latInput) latInput.value = lat.toFixed(6);
+    if (lngInput) lngInput.value = lng.toFixed(6);
+  }
+
+  // Evento: click en el mapa
+  map.on('click', (e) => {
+    const lat = e.latlng.lat;
+    const lng = e.latlng.lng;
+
+    marker.setLatLng([lat, lng]);
+    updateInputs(lat, lng);
+  });
+
+  // Evento: arrastrar marcador
+  marker.on('dragend', (e) => {
+    const position = marker.getLatLng();
+    updateInputs(position.lat, position.lng);
+  });
+
+  // Actualizar marcador cuando se escriben coordenadas manualmente
+  [latInput, lngInput].forEach(input => {
+    input?.addEventListener('change', () => {
+      const lat = parseFloat(latInput.value);
+      const lng = parseFloat(lngInput.value);
+
+      if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+        marker.setLatLng([lat, lng]);
+        map.setView([lat, lng], map.getZoom());
+      }
+    });
+  });
+
+  // Ajustar el tamaño del mapa después de que se cargue completamente
+  setTimeout(() => {
+    map.invalidateSize();
+  }, 100);
+});
+</script>
+
+<style>
+/* Estilos personalizados para el marcador */
+.custom-marker {
+  background: none;
+  border: none;
+}
+
+/* Ajustar el estilo del mapa para que se vea bien en modo oscuro */
+.dark #map-container {
+  filter: brightness(0.9) contrast(1.1);
+}
+</style>
+{% endblock %}

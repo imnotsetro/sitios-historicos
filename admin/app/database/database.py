@@ -1,5 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import event
+from sqlalchemy import event, text
 from sqlalchemy.orm import DeclarativeBase
 
 
@@ -46,6 +46,12 @@ def init_db(app):
             connection = db.engine.connect()
             connection.close()
             print("✅ Conexión a PostgreSQL exitosa")
+
+            # Asegurar que PostGIS esté habilitado
+            with db.engine.begin() as conn:
+                conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis;"))
+                conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis_topology;"))
+            print("✅ Extensiones PostGIS verificadas")
 
             # Importar modelos
             from app.database.models import user, tag, province, city, historic_site, feature_flag, conservation_status, site_category, action_type, site_history

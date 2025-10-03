@@ -14,10 +14,15 @@ from app.controllers.user.index import user_index_blueprint
 from app.controllers.user.block import user_block_blueprint
 from app.controllers.user.update import user_update_blueprint
 from app.controllers.user.profile import user_profile_blueprint
+from app.controllers.historic_site import historic_site_bp
 from src.web.handlers import error
 from app.controllers.auth.login import login_bp
 from app.controllers.tag.create import tag_create_blueprint
+from src.web.handlers.error import register_error_handlers
+
 from app.controllers.historic_site.csv_export import csv_export_blueprint
+from src.web.handlers.error import register_error_handlers
+
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -25,6 +30,8 @@ def create_app(env="development", static_folder="../../static"):
 
     input_filters.register_template_filters(app)
     text_filters.register_template_filters(app)
+
+    register_error_handlers(app)
 
     init_db(app)
 
@@ -35,6 +42,7 @@ def create_app(env="development", static_folder="../../static"):
         last_name_initial = session['last_name'][0] if logged_in else None
 
         is_system_admin = False
+        user = None
         if logged_in:
             from app.database.models import User
             user = User.find_by_id(session['user_id'])
@@ -42,6 +50,7 @@ def create_app(env="development", static_folder="../../static"):
 
         return {
             'is_authenticated': logged_in,
+            'user': user if logged_in else None,
             'first_name' : session['first_name'] if logged_in else None,
             'last_name' : session['last_name'] if logged_in else None,
             'initials' : None if not logged_in else (first_name_initial + last_name_initial),
@@ -51,17 +60,56 @@ def create_app(env="development", static_folder="../../static"):
 
     @app.before_request
     def require_login():
+        """ Middleware para proteger rutas y manejar permisos
+
+        - Permite acceso a recursos estáticos y a la API
+
+        - Permite acceso a rutas exentas sin login
+
+        - Verifica si el usuario está logueado y activo
+
+        - Redirige al home si un usuario logueado intenta acceder al login
+
+        - Verifica permisos del usuario para la ruta solicitada
+
+        - Maneja modo mantenimiento si está activado
+        """
+
         # Permitir acceso a recursos estáticos
-        if request.endpoint == 'static':
+        if request.endpoint in ['static', 'home'] or request.endpoint is None:
             return None
 
-        # Permitir acceso a rutas exentas
-        if request.endpoint in ['loginController.login', 'loginController.logout', 'home', 'setup_db', 'test_db', 'reset_db.reset_db_page', 'reset_db.reset_db', 'feature_flags.list_feature_flags', 'feature_flags.toggle_feature_flag']:
+        # Permitir acceso a la url de API para la parte 2 (lo dejo ahora así no tengo dolores de cabeza en la próxima entrega)
+        if request.path.startswith('/api/'):
             return None
 
-        # Verificar si el usuario está autenticado
+        # En caso de no estar logueado
         if 'user_id' not in session:
+            # Permitir acceso a rutas exentas
+            if request.endpoint in ['loginController.login', 'setup_db', 'test_db', 'reset_db.reset_db_page', 'reset_db.reset_db', 'feature_flags.list_feature_flags', 'feature_flags.toggle_feature_flag']:
+                return None
+            # Otras rutas, a casa pete
+            else:
+                abort(404)
+
+        user = User.find_by_id(session['user_id'])
+
+        # Si no existe el usuario o no está activo, a casa pete
+        if not user or not user.is_active:
+            session.clear()
             abort(401)
+
+        # Si ya inició sesión, su cuenta está activa y quiere acceder al login,
+        # o es medio marmota o quiere hacer cosas que no debe. Al home directo.
+        if request.endpoint == 'loginController.login':
+            return redirect(url_for('home'))
+
+        if request.endpoint == 'loginController.logout':
+            return None
+
+        # Si no tiene permisos, a casa pete.
+        if not user.has_permission(request.endpoint.replace(".", "_")):
+            abort(403)
 
         maintenance_mode = feature_flag.get_flag_by_name('admin_maintenance_mode')
 
@@ -74,21 +122,6 @@ def create_app(env="development", static_folder="../../static"):
     def home():
         return render_template('home.html', current_year=datetime.now().year)
 
-    @app.route('/test_db')
-    def test_db():
-        try:
-            u = User.find_by_id(1)
-            u2 = User.search_users(email="tem")
-            u3 = User.find_by_email("usuario@publico.com")
-            a = "pass"
-        except Exception as e:
-            return jsonify({"error": str(e)}), 500
-
-
-    app.register_error_handler(404, error.not_found)
-    app.register_error_handler(401, error.unauthorized)
-    app.register_error_handler(500, error.internal_server_error)
-    app.register_error_handler(503, error.service_unavailable)
     app.register_blueprint(feature_flags_blueprint)
     app.register_blueprint(user_create_blueprint)
     app.register_blueprint(user_index_blueprint)
@@ -101,16 +134,7 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(reset_db_bp)
     app.register_blueprint(csv_export_blueprint)
 
-    @app.get('/reset_db')
-    def reset_db():
-        if app.config['ENV'] != 'development':
-            return "Reinicio de base de datos solo permitido en entorno de desarrollo.", 403
-        try:
-            with app.app_context():
-                db.drop_all()
-                init_db(app)
-            return "Base de datos reiniciada y tablas creadas."
-        except Exception as e:
-            return f"Error al reiniciar la base de datos: {e}", 500
+    # Blueprints nuevos y/o ya actualizados
+    app.register_blueprint(historic_site_bp)
 
     return app
