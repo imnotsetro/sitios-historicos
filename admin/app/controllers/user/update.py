@@ -1,25 +1,22 @@
-from flask import Blueprint, render_template, flash, redirect, url_for, request
+from flask import render_template, flash, redirect, url_for, request
 
+from app.controllers.user import user_bp
 from app.database.database import db
 from app.database.models.user import User
 from app.database.models.role import Role
 from app.forms.user.update import UserUpdateForm
 
-user_update_blueprint = Blueprint("user_update", __name__, url_prefix="/user")
-
-
 def _get_role_choices():
     roles = Role.all()
     return [(r.id, r.name) for r in roles]
 
-
-@user_update_blueprint.route('/update/<int:user_id>', methods=['GET', 'POST'])
+@user_bp.route('/update/<int:user_id>', methods=['GET', 'POST'])
 def update(user_id):
     user = User.find_by_id(user_id)
 
     if not user:
         flash("Usuario no encontrado.", "danger")
-        return redirect(url_for('user_index.index'))
+        return redirect(url_for('user.index'))
 
     form = UserUpdateForm()
     form.role_id.choices = _get_role_choices()
@@ -69,6 +66,6 @@ def update(user_id):
             return render_template('user/update.html', form=form, user=user), 400
 
         flash("Usuario actualizado correctamente.", "success")
-        return redirect(url_for('user_index.index'))
+        return redirect(url_for('user.index'))
 
     return render_template('user/update.html', form=form, user=user)

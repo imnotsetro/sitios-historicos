@@ -1,10 +1,9 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, session
+from flask import render_template, redirect, url_for, flash, session
+
+from app.controllers.user import user_bp
 from app.database.models.user import User
 
-user_profile_blueprint = Blueprint("user_profile", __name__, url_prefix="/user")
-
-
-@user_profile_blueprint.get('/profile')
+@user_bp.get('/profile')
 def profile():
     """
     Muestra el perfil del usuario autenticado actualmente
