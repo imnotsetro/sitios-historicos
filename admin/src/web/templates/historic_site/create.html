@@ -74,7 +74,7 @@
                 <div class="md:col-span-2">{{ render_field(form.tag_ids) }}</div>
                 <!-- Esto se muestra solo si el usuario tiene permisos para gestionar tags -->
                 {% if user.has_permission('tags_index') %}
-                  <div class="md:col-span-2 text-sm text-gray-600 dark:text -gray-400">
+                  <div class="md:col-span-2 text-sm text-gray-600 dark:text-gray-400">
                     <i class="fas fa-tags mr-1"></i>
                     ¿No encuentra el tag que busca?
                     <a href="{{ url_for('tag_index.tag_index') }}" class="text-blue-600 dark:text-blue-400 hover:underline">
@@ -96,7 +96,7 @@
                 <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Coordenadas</h2>
               </div>
 
-              <!-- Mapa interactivo -->
+              <!-- Mapa interactivo con Leaflet -->
               <div class="mb-4">
                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
                   <i class="fas fa-hand-pointer mr-1"></i>
@@ -104,49 +104,15 @@
                 </p>
                 <div
                   id="map-container"
-                  class="relative w-full aspect-square bg-gradient-to-br from-blue-50 to-blue-100 dark:from-gray-700 dark:to-gray-600 rounded-lg border-2 border-gray-300 dark:border-gray-600 cursor-crosshair overflow-hidden shadow-inner"
-                  style="background-image: url('data:image/svg+xml,%3Csvg width=\'40\' height=\'40\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M0 0h40v40H0z\' fill=\'%23f0f9ff\'/%3E%3Cpath d=\'M0 20h40M20 0v40\' stroke=\'%23bfdbfe\' stroke-width=\'0.5\'/%3E%3C/svg%3E'); background-size: 40px 40px;">
-
-                  <!-- Grid del mapa -->
-                  <div class="absolute inset-0 grid grid-cols-8 grid-rows-8 opacity-20">
-                    <div class="border-r border-b border-gray-400"></div>
-                    <div class="border-r border-b border-gray-400"></div>
-                    <div class="border-r border-b border-gray-400"></div>
-                    <div class="border-r border-b border-gray-400"></div>
-                    <div class="border-r border-b border-gray-400"></div>
-                    <div class="border-r border-b border-gray-400"></div>
-                    <div class="border-r border-b border-gray-400"></div>
-                    <div class="border-b border-gray-400"></div>
-                  </div>
-
-                  <!-- Marcador -->
-                  <div id="map-marker" class="absolute w-8 h-8 -ml-4 -mt-8 transition-all duration-200 pointer-events-none">
-                    <i class="fas fa-map-marker-alt text-4xl text-red-600 drop-shadow-lg"></i>
-                  </div>
-
-                  <!-- Overlay de info -->
-                  <div class="absolute top-2 left-2 bg-white dark:bg-gray-800 rounded-lg px-3 py-1.5 shadow-md text-xs font-mono">
-                    <div class="text-gray-600 dark:text-gray-400">
-                      <span id="map-lat-display">-34.9215</span>, <span id="map-lng-display">-57.9545</span>
-                    </div>
-                  </div>
+                  class="relative w-full aspect-square rounded-lg border-2 border-gray-300 dark:border-gray-600 overflow-hidden shadow-inner"
+                  style="height: 300px;">
                 </div>
               </div>
 
               <!-- Inputs de coordenadas -->
               <div class="space-y-3">
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    <i class="fas fa-arrows-alt-v mr-1 text-blue-500"></i> Latitud
-                  </label>
-                  {{ render_field(form.latitude) }}
-                </div>
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    <i class="fas fa-arrows-alt-h mr-1 text-green-500"></i> Longitud
-                  </label>
-                  {{ render_field(form.longitude) }}
-                </div>
+                {{ render_field(form.latitude) }}
+                {{ render_field(form.longitude) }}
               </div>
 
               <!-- Info adicional -->
@@ -176,6 +142,12 @@
   </div>
 </section>
 
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+
+<!-- Leaflet JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
 <!-- Scripts -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -185,10 +157,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const fullEl         = document.getElementById('{{ form.full_description.id }}');
   const latInput       = document.getElementById('{{ form.latitude.id }}');
   const lngInput       = document.getElementById('{{ form.longitude.id }}');
-  const mapContainer   = document.getElementById('map-container');
-  const mapMarker      = document.getElementById('map-marker');
-  const latDisplay     = document.getElementById('map-lat-display');
-  const lngDisplay     = document.getElementById('map-lng-display');
 
   const CITIES_BY_PROVINCE = {{ (cities_by_province | default({})) | tojson }};
 
@@ -235,59 +203,86 @@ document.addEventListener('DOMContentLoaded', () => {
     autosize(ta);
   });
 
-  // ---- Mapa interactivo
-  function updateMarkerPosition(lat, lng) {
-    if (!mapContainer || !mapMarker) return;
+  // ---- Mapa interactivo con Leaflet
+  // Valores por defecto o valores existentes del formulario
+  const initLat = parseFloat(latInput?.value) || -34.9215;
+  const initLng = parseFloat(lngInput?.value) || -57.9545;
 
-    const rect = mapContainer.getBoundingClientRect();
-    const centerLat = -34.9215;
-    const centerLng = -57.9545;
-    const range = 0.2;
+  // Inicializar mapa
+  const map = L.map('map-container').setView([initLat, initLng], 13);
 
-    // Convertir coordenadas a posición en el mapa
-    const x = ((lng - (centerLng - range/2)) / range) * rect.width;
-    const y = (((centerLat + range/2) - lat) / range) * rect.height;
+  // Agregar capa de tiles
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors',
+    maxZoom: 19
+  }).addTo(map);
 
-    mapMarker.style.left = x + 'px';
-    mapMarker.style.top = y + 'px';
-
-    // Actualizar displays
-    if (latDisplay) latDisplay.textContent = parseFloat(lat).toFixed(4);
-    if (lngDisplay) lngDisplay.textContent = parseFloat(lng).toFixed(4);
-  }
-
-  // Click en el mapa
-  mapContainer?.addEventListener('click', (e) => {
-    const rect = mapContainer.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const centerLat = -34.9215;
-    const centerLng = -57.9545;
-    const range = 0.2;
-
-    const lat = (centerLat + range/2) - (y / rect.height) * range;
-    const lng = (centerLng - range/2) + (x / rect.width) * range;
-
-    if (latInput) latInput.value = lat.toFixed(4);
-    if (lngInput) lngInput.value = lng.toFixed(4);
-
-    updateMarkerPosition(lat, lng);
+  // Crear marcador personalizado con ícono rojo
+  const redIcon = L.divIcon({
+    className: 'custom-marker',
+    html: '<i class="fas fa-map-marker-alt text-4xl text-red-600 drop-shadow-lg"></i>',
+    iconSize: [32, 32],
+    iconAnchor: [16, 32],
+    popupAnchor: [0, -32]
   });
 
-  // Actualizar marcador cuando se escriben coordenadas
+  // Agregar marcador
+  let marker = L.marker([initLat, initLng], {
+    icon: redIcon,
+    draggable: true
+  }).addTo(map);
+
+  // Función para actualizar inputs con coordenadas
+  function updateInputs(lat, lng) {
+    if (latInput) latInput.value = lat.toFixed(6);
+    if (lngInput) lngInput.value = lng.toFixed(6);
+  }
+
+  // Evento: click en el mapa
+  map.on('click', (e) => {
+    const lat = e.latlng.lat;
+    const lng = e.latlng.lng;
+
+    marker.setLatLng([lat, lng]);
+    updateInputs(lat, lng);
+  });
+
+  // Evento: arrastrar marcador
+  marker.on('dragend', (e) => {
+    const position = marker.getLatLng();
+    updateInputs(position.lat, position.lng);
+  });
+
+  // Actualizar marcador cuando se escriben coordenadas manualmente
   [latInput, lngInput].forEach(input => {
-    input?.addEventListener('input', () => {
-      const lat = parseFloat(latInput.value) || -34.9215;
-      const lng = parseFloat(lngInput.value) || -57.9545;
-      updateMarkerPosition(lat, lng);
+    input?.addEventListener('change', () => {
+      const lat = parseFloat(latInput.value);
+      const lng = parseFloat(lngInput.value);
+
+      if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+        marker.setLatLng([lat, lng]);
+        map.setView([lat, lng], map.getZoom());
+      }
     });
   });
 
-  // Inicializar posición del marcador
-  const initLat = parseFloat(latInput?.value) || -34.9215;
-  const initLng = parseFloat(lngInput?.value) || -57.9545;
-  updateMarkerPosition(initLat, initLng);
+  // Ajustar el tamaño del mapa después de que se cargue completamente
+  setTimeout(() => {
+    map.invalidateSize();
+  }, 100);
 });
 </script>
+
+<style>
+/* Estilos personalizados para el marcador */
+.custom-marker {
+  background: none;
+  border: none;
+}
+
+/* Ajustar el estilo del mapa para que se vea bien en modo oscuro */
+.dark #map-container {
+  filter: brightness(0.9) contrast(1.1);
+}
+</style>
 {% endblock %}
