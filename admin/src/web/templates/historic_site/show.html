@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+
+{% block title %}Detalle de Sitio | Aplicación Grupo 04{% endblock %}
+
+{% block content %}
+    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        Nombre: {{ site.name }}
+    </h2>
+    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        Solicitado el {{ site.created_at }} por {{ site.created_by }}
+    </h2>
+    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        Es visible: {{ site.is_visible }}
+    </h2>
+    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        Descripcion Breve: {{ site.brief_description }}
+    </h2>
+    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        Descripcion: {{ site.full_description }}
+    </h2>
+    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        Año De Inauguración: {{ site.inauguration_year }}
+    </h2>
+    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        Coordenadas: {{ site.coordinates }}
+    </h2>
+    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        Ciudad: {{ site.city }}
+    </h2>
+    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        Provincia: {{ site.province }}
+    </h2>
+    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        Estado de conservacion: {{ site.conservation_status }}
+    </h2>
+    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        Categoria: {{ site.category }}
+    </h2>
+    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        Tags: {{ site.tags }}
+    </h2>
+{% endblock %}
