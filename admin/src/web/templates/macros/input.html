@@ -19,6 +19,27 @@
     {% elif field.type == 'SelectField' %}
       {{ field(class=field_class) }}
 
+    {% elif field.type == 'SelectMultipleField' %}
+  <!-- Contenedor con altura mínima y máxima -->
+  <div class="min-h-40 max-h-80 overflow-y-auto border border-gray-300 rounded-lg p-4 dark:border-gray-600 bg-gray-50 dark:bg-gray-800">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+      {% for subfield in field %}
+        <div class="flex items-center ps-4 border border-gray-200 rounded-lg dark:border-gray-700 bg-white dark:bg-gray-700">
+          <input
+            type="checkbox"
+            id="{{ subfield.id }}"
+            name="{{ subfield.name }}"
+            value="{{ subfield.data }}"
+            {% if subfield.checked %}checked{% endif %}
+            class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600">
+          <label for="{{ subfield.id }}" class="w-full py-2 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300 cursor-pointer">
+            {{ subfield.label.text }}
+          </label>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
     {% elif field.type == 'RadioField' %}
       {% for subfield in field %}
         <div class="flex items-center mb-4">
