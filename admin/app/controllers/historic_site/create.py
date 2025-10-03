@@ -78,7 +78,7 @@ def create():
             )
 
             flash("Sitio histórico creado correctamente.", "success")
-            return redirect(url_for("historic_site_create.create_post", new=1))
+            return redirect(url_for("historic_site.create"))
 
         except ValueError as e:
             flash(f"Error al crear el sitio: {str(e)}", "danger")

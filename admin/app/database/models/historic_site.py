@@ -3,6 +3,9 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Integer, Boolean, DateTime, Text, Float, ForeignKey, and_, or_, select
 from sqlalchemy.ext.hybrid import hybrid_property
+from geoalchemy2 import Geometry, WKTElement
+from geoalchemy2.shape import to_shape
+from shapely.geometry import Point
 from typing import Optional, TYPE_CHECKING
 
 from app.database.database import db, Base
@@ -28,8 +31,11 @@ class HistoricSite(Base):
 
     city_id: Mapped[int] = mapped_column(Integer, ForeignKey('cities.id'), index=True)
 
-    latitude: Mapped[float] = mapped_column(Float)
-    longitude: Mapped[float] = mapped_column(Float)
+    location = mapped_column(
+        Geometry(geometry_type='POINT', srid=4326),
+        nullable=False,
+        index=True
+    )
 
     conservation_status_id: Mapped[int] = mapped_column(
         Integer,
@@ -105,10 +111,31 @@ class HistoricSite(Base):
         """Compatibilidad: retorna el nombre de la categoría"""
         return self.category_rel.name if self.category_rel else None
 
-    @hybrid_property
+    @property
+    def latitude(self) -> float:
+        """Obtiene la latitud desde el punto geométrico"""
+        if self.location:
+            point = to_shape(self.location)
+            return point.y
+        return None
+
+    @property
+    def longitude(self) -> float:
+        """Obtiene la longitud desde el punto geométrico"""
+        if self.location:
+            point = to_shape(self.location)
+            return point.x
+        return None
+
+    @property
     def coordinates(self) -> tuple:
         """Retorna las coordenadas como tupla (lat, lng)"""
-        return self.latitude, self.longitude
+        return (self.latitude, self.longitude)
+
+    def set_coordinates(self, latitude: float, longitude: float):
+        """Establece las coordenadas creando un punto geométrico"""
+        from geoalchemy2.elements import WKTElement
+        self.location = WKTElement(f'POINT({longitude} {latitude})', srid=4326)
 
     @property
     def created_by(self):
@@ -246,14 +273,17 @@ class HistoricSite(Base):
             category_id = SiteCategory.get_or_create(category).id
 
         try:
+
+            # Crear punto geométrico
+            point = WKTElement(f'POINT({float(longitude)} {float(latitude)})', srid=4326)
+
             # Crear la instancia
             site = cls(
                 name=name.strip(),
                 brief_description=brief_description.strip(),
                 full_description=full_description.strip(),
                 city_id=city_id,
-                latitude=float(latitude),
-                longitude=float(longitude),
+                location=point,
                 conservation_status_id=conservation_status_id,
                 category_id=category_id,
                 inauguration_year=inauguration_year,
@@ -414,61 +444,38 @@ class HistoricSite(Base):
                     )
 
             # ========================================
-            # 4. ACTUALIZAR LATITUD
+            # 4. ACTUALIZAR COORDENADAS
             # ========================================
-            if latitude is not None:
-                old_value = self.latitude
-                new_value = float(latitude)
+            if latitude is not None or longitude is not None:
+                old_lat = self.latitude
+                old_lng = self.longitude
 
-                if old_value != new_value:
-                    self.latitude = new_value
+                new_lat = float(latitude) if latitude is not None else old_lat
+                new_lng = float(longitude) if longitude is not None else old_lng
+
+                if old_lat != new_lat or old_lng != new_lng:
+                    # Crear nuevo punto geométrico
+                    new_point = WKTElement(f'POINT({new_lng} {new_lat})', srid=4326)
+                    self.location = new_point
                     db.session.commit()
 
-                    # Buscar o crear ActionType
-                    action_type = ActionType.find_by_name('latitude_changed')
+                    # Registrar cambio
+                    action_type = ActionType.find_by_name('location_changed')
                     if not action_type:
                         action_type = ActionType.create(
-                            name='latitude_changed',
-                            description=f"Cambio de latitud"
+                            name='location_changed',
+                            description=f"Cambio de ubicación"
                         )
 
-                    # Crear SiteHistory
                     SiteHistory.create(
                         site_id=self.id,
                         user_id=user.id,
                         action_type_id=action_type.id,
-                        description=f"{old_value} → {new_value}"
+                        description=f"({old_lat}, {old_lng}) → ({new_lat}, {new_lng})"
                     )
 
             # ========================================
-            # 5. ACTUALIZAR LONGITUD
-            # ========================================
-            if longitude is not None:
-                old_value = self.longitude
-                new_value = float(longitude)
-
-                if old_value != new_value:
-                    self.longitude = new_value
-                    db.session.commit()
-
-                    # Buscar o crear ActionType
-                    action_type = ActionType.find_by_name('longitude_changed')
-                    if not action_type:
-                        action_type = ActionType.create(
-                            name='longitude_changed',
-                            description=f"Cambio de longitud"
-                        )
-
-                    # Crear SiteHistory
-                    SiteHistory.create(
-                        site_id=self.id,
-                        user_id=user.id,
-                        action_type_id=action_type.id,
-                        description=f"{old_value} → {new_value}"
-                    )
-
-            # ========================================
-            # 6. ACTUALIZAR AÑO DE INAUGURACIÓN
+            # 5. ACTUALIZAR AÑO DE INAUGURACIÓN
             # ========================================
             if inauguration_year is not None:
                 old_value = self.inauguration_year
@@ -495,7 +502,7 @@ class HistoricSite(Base):
                     )
 
             # ========================================
-            # 7. ACTUALIZAR VISIBILIDAD
+            # 6. ACTUALIZAR VISIBILIDAD
             # ========================================
             if is_visible is not None:
                 old_value = self.is_visible
@@ -522,7 +529,7 @@ class HistoricSite(Base):
                     )
 
             # ========================================
-            # 8. ACTUALIZAR CIUDAD
+            # 7. ACTUALIZAR CIUDAD
             # ========================================
             if city is not None:
                 old_city_id = self.city_id
@@ -574,7 +581,7 @@ class HistoricSite(Base):
                     )
 
             # ========================================
-            # 9. ACTUALIZAR ESTADO DE CONSERVACIÓN
+            # 8. ACTUALIZAR ESTADO DE CONSERVACIÓN
             # ========================================
             if conservation_status is not None:
                 old_status_id = self.conservation_status_id
@@ -615,7 +622,7 @@ class HistoricSite(Base):
                     )
 
             # ========================================
-            # 10. ACTUALIZAR CATEGORÍA
+            # 9. ACTUALIZAR CATEGORÍA
             # ========================================
             if category is not None:
                 old_category_id = self.category_id
@@ -656,7 +663,7 @@ class HistoricSite(Base):
                     )
 
             # ========================================
-            # 11. ACTUALIZAR TAGS
+            # 10. ACTUALIZAR TAGS
             # ========================================
             if tag_ids is not None:
                 old_tag_ids = sorted([tag.id for tag in self.tags]) if hasattr(self, 'tags') and self.tags else []
@@ -1174,15 +1181,19 @@ class HistoricSite(Base):
 
     @classmethod
     def get_sites_in_area(cls, min_lat: float, max_lat: float, min_lng: float, max_lng: float):
-        """Obtiene sitios en un área geográfica específica"""
+        """ Obtiene sitios en un área geográfica usando funciones espaciales"""
+        from geoalchemy2 import func
+
+        # Crear un polígono del área
+        polygon_wkt = f'POLYGON(({min_lng} {min_lat}, {max_lng} {min_lat}, {max_lng} {max_lat}, {min_lng} {max_lat}, {min_lng} {min_lat}))'
+
         stmt = select(cls).where(
-            and_(
-                cls.latitude >= min_lat,
-                cls.latitude <= max_lat,
-                cls.longitude >= min_lng,
-                cls.longitude <= max_lng
+            func.ST_Within(
+                cls.location,
+                func.ST_GeomFromText(polygon_wkt, 4326)
             )
         ).order_by(cls.name.asc())
+
         return db.session.execute(stmt).scalars().all()
 
     @classmethod
@@ -1222,8 +1233,8 @@ class HistoricSite(Base):
             'full_description': self.full_description,
             'city': self.city,
             'province': self.province,
-            'latitude': self.latitude,
-            'longitude': self.longitude,
+            'latitude': self.latitude,  # ✅ Usa la property
+            'longitude': self.longitude,  # ✅ Usa la property
             'conservation_status_id': self.conservation_status_id,
             'conservation_status': self.conservation_status,
             'category_id': self.category_id,

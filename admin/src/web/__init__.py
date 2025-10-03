@@ -76,7 +76,7 @@ def create_app(env="development", static_folder="../../static"):
         """
 
         # Permitir acceso a recursos estáticos
-        if request.endpoint == 'static' or request.endpoint is None:
+        if request.endpoint in ['static', 'home'] or request.endpoint is None:
             return None
 
         # Permitir acceso a la url de API para la parte 2 (lo dejo ahora así no tengo dolores de cabeza en la próxima entrega)
@@ -86,7 +86,7 @@ def create_app(env="development", static_folder="../../static"):
         # En caso de no estar logueado
         if 'user_id' not in session:
             # Permitir acceso a rutas exentas
-            if request.endpoint in ['loginController.login', 'loginController.logout', 'home', 'setup_db', 'test_db', 'reset_db.reset_db_page', 'reset_db.reset_db', 'feature_flags.list_feature_flags', 'feature_flags.toggle_feature_flag']:
+            if request.endpoint in ['loginController.login', 'setup_db', 'test_db', 'reset_db.reset_db_page', 'reset_db.reset_db', 'feature_flags.list_feature_flags', 'feature_flags.toggle_feature_flag']:
                 return None
             # Otras rutas, a casa pete
             else:
@@ -103,6 +103,9 @@ def create_app(env="development", static_folder="../../static"):
         # o es medio marmota o quiere hacer cosas que no debe. Al home directo.
         if request.endpoint == 'loginController.login':
             return redirect(url_for('home'))
+
+        if request.endpoint == 'loginController.logout':
+            return None
 
         # Si no tiene permisos, a casa pete.
         if not user.has_permission(request.endpoint.replace(".", "_")):
