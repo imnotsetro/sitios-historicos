@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, flash, redirect, url_for, request
+from flask import Blueprint, render_template, flash, redirect, url_for, request, session
 from sqlalchemy import select
 from app.database.database import db
 from app.database.models.city import City
@@ -8,8 +8,7 @@ from app.database.models.conservation_status import ConservationStatus
 from app.database.models.historic_site import HistoricSite
 from app.database.models.tag import Tag
 from app.forms.historic_site.create import HistoricSiteForm
-
-historic_site_create_blueprint = Blueprint("historic_site_create", __name__, url_prefix="/historic-site")
+from app.controllers.historic_site import historic_site_bp
 
 # -------- helpers de choices --------
 def _get_province_choices():
@@ -33,8 +32,8 @@ def _get_tag_choices():
     # checkboxes
     return [(t.id, t.name) for t in Tag.get_all_tags()]
 
-@historic_site_create_blueprint.route("/create", methods=["GET", "POST"])
-def create_post():
+@historic_site_bp.route("/create", methods=["GET", "POST"])
+def create():
     form = HistoricSiteForm()
 
     # cargar choices base
@@ -57,39 +56,44 @@ def create_post():
 
     if form.validate_on_submit():
         try:
-            site = HistoricSite(
-                name=form.name.data.strip(),
-                brief_description=form.brief_description.data.strip(),
-                full_description=form.full_description.data.strip(),
-                city_id=int(form.city.data),  # validado
+            user = session.get('user_id')
+
+            selected_tags = request.form.getlist("tag_ids")
+            tag_ids = [int(t) for t in selected_tags if t.isdigit()]
+
+            site = HistoricSite.create(
+                user=user,
+                name=form.name.data,
+                brief_description=form.brief_description.data,
+                full_description=form.full_description.data,
+                city=int(form.city.data),
+                province=int(form.province.data),
                 latitude=form.latitude.data,
                 longitude=form.longitude.data,
+                conservation_status=int(form.conservation_status_id.data),
+                category=int(form.category_id.data),
                 inauguration_year=form.inauguration_year.data,
-                category_id=int(form.category_id.data),
-                conservation_status_id=int(form.conservation_status_id.data),
+                tag_ids=tag_ids,
                 is_visible=False
             )
 
-            db.session.add(site)
-            db.session.flush()
+            flash("Sitio histórico creado correctamente.", "success")
+            return redirect(url_for("historic_site_create.create_post", new=1))
 
-            # tags (checkboxes)
-            selected = request.form.getlist("tag_ids")
-            tag_ids = [int(t) for t in selected if t.isdigit()]
-            if tag_ids:
-                site.sync_tags(tag_ids)
-
-            db.session.commit()
-        except Exception:
-            db.session.rollback()
+        except ValueError as e:
+            flash(f"Error al crear el sitio: {str(e)}", "danger")
+            return render_template(
+                "historic_site/create.html",
+                form=form,
+                cities_by_province=cities_by_province
+            ), 400
+        except Exception as e:
             flash("No fue posible crear el sitio histórico. Error interno.", "danger")
-            return render_template('historic_site/create.html', form=form), 400
-        flash("Sitio histórico creado correctamente.", "success")
-
-        return redirect(url_for("historic_site_create.create_post", new=1))
-
-
-
+            return render_template(
+                "historic_site/create.html",
+                form=form,
+                cities_by_province=cities_by_province
+            ), 400
 
     return render_template(
         "historic_site/create.html",
