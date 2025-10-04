@@ -97,7 +97,7 @@ def create_app(env="development", static_folder="../../static"):
         if request.endpoint == 'loginController.login':
             return redirect(url_for('home'))
 
-        if request.endpoint == 'loginController.logout':
+        if request.endpoint in ['loginController.logout', 'user.profile']:
             return None
 
         # Si no tiene permisos, a casa pete.
