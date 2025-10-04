@@ -12,7 +12,6 @@ from app.controllers.user import user_bp
 from app.controllers.historic_site import historic_site_bp
 from src.web.handlers import error
 from app.controllers.auth.login import login_bp
-from app.controllers.tag.create import tag_create_blueprint
 from src.web.handlers.error import register_error_handlers
 from app.controllers.historic_site.csv_export import csv_export_blueprint
 from src.web.handlers.error import register_error_handlers
