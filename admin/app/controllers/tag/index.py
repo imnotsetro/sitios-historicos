@@ -1,10 +1,9 @@
 from flask import Blueprint, render_template, request, url_for
 from app.database.models.tag import Tag
+from app.controllers.tag import tag_bp
 
-tag_index_blueprint = Blueprint("tag_index", __name__, url_prefix="/tag")
-
-@tag_index_blueprint.get('/')
-def tag_index():
+@tag_bp.get('/')
+def index():
     # Parametros a enviar
     page = request.args.get('page', 1, type=int)
     q = request.args.get('q', type=str, default=None)
