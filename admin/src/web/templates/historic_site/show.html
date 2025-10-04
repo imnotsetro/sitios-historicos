@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+
+{% block title %}Detalle de Sitio | Aplicación Grupo 04{% endblock %}
+
+{% block content %}
+<section>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-6">
+      <div class="py-8 px-4 mx-auto max-w-2xl lg:py-16">
+          <h2 class="mb-2 text-xl font-semibold leading-none text-gray-900 md:text-2xl dark:text-white">{{ site.name }} solicitado por {{ site.created_by.first_name }} {{ site.created_by.last_name }}</h2>
+          <dl>
+              <dt class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Descripcion</dt>
+              <dd class="mb-4 font-light text-gray-500 sm:mb-5 dark:text-gray-400">{{ site.full_description }}</dd>
+          </dl>
+          <dl>
+              <dt class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Descripcion breve</dt>
+              <dd class="mb-4 font-light text-gray-500 sm:mb-5 dark:text-gray-400">{{ site.brief_description }}</dd>
+          </dl>
+          <dl class="flex items-center space-x-6">
+              <div>
+                  <dt class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Categoria</dt>
+                  <dd class="mb-4 font-light text-gray-500 sm:mb-5 dark:text-gray-400">{{ site.category }}</dd>
+              </div>
+              <div>
+                  <dt class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Estado del sitio</dt>
+                  <dd class="mb-4 font-light text-gray-500 sm:mb-5 dark:text-gray-400">{{ site.conservation_status }}</dd>
+              </div>
+              <div>
+                  <dt class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Año de inauguración</dt>
+                  <dd class="mb-4 font-light text-gray-500 sm:mb-5 dark:text-gray-400">{{ site.inauguration_year }}</dd>
+              </div>
+          </dl>
+          <p class="text-gray-900 dark:text-white">
+            Tags asociados:
+          </p>
+          <td class="px-4 py-3">
+                    {% if site.tags %}
+                      <div class="flex flex-wrap gap-1 max-h-16 overflow-y-auto pr-1">
+                        {% for t in site.tags %}
+                          <span class="px-2 py-0.5 rounded-full text-xs bg-blue-100 text-blue-800 break-all max-w-full">{{ t.name }}</span>
+                        {% endfor %}
+                      </div>
+                    {% else %}
+                      -
+                    {% endif %}
+          </td>
+
+      </div>
+    </div>
+    <div class="lg:col-span-1">
+        <div class="shrink-0 max-w-md lg:max-w-lg mx-auto">
+           <div id="map-container" class="h-96 relative w-full aspect-square rounded-lg border-2 border-gray-300 dark:border-gray-600 overflow-hidden shadow-inner"></div>
+        </div>
+
+          <p class="mb-6 text-gray-500 dark:text-gray-400">
+            Ciudad: {{ site.city }}. Provincia: {{ site.province }}. Coordenadas: {{ site.coordinates }}
+          </p>
+    </div>
+</div>
+</section>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<script>
+  const initLat = {{ site.latitude or -34.9215 }};
+  const initLng = {{ site.longitude or -57.9545 }};
+
+  var map = L.map('map-container').setView([initLat, initLng], 13);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors',
+    maxZoom: 19
+  }).addTo(map);
+
+  L.marker([initLat, initLng]).addTo(map)
+      .bindPopup('{{ site.name }}')
+      .openPopup();
+</script>
+{% endblock %}
