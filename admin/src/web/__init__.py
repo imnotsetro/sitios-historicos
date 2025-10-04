@@ -117,13 +117,13 @@ def create_app(env="development", static_folder="../../static"):
         return render_template('home.html', current_year=datetime.now().year)
 
     app.register_blueprint(feature_flags_blueprint)
-    app.register_blueprint(user_bp)
     app.register_blueprint(login_bp, url_prefix="/auth")
     app.register_blueprint(reset_db_bp)
     app.register_blueprint(csv_export_blueprint)
 
     # Blueprints nuevos y/o ya actualizados
     app.register_blueprint(historic_site_bp)
+    app.register_blueprint(user_bp)
     app.register_blueprint(tag_bp)
 
     return app
