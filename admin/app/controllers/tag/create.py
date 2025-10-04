@@ -2,12 +2,11 @@ from flask import Blueprint, render_template, flash, redirect, url_for, current_
 from app.database.models.tag import Tag
 from app.forms.tag.create import TagCreateForm
 from app.database.database import db
+from app.controllers.tag import tag_bp
 
 
-tag_create_blueprint = Blueprint("tag_create", __name__, url_prefix="/tag")
-
-@tag_create_blueprint.route('/create', methods=['GET', 'POST'])
-def tag_create():
+@tag_bp.route('/create', methods=['GET', 'POST'])
+def create():
     form = TagCreateForm()
 
     # validar CSRF+campos
