@@ -31,15 +31,15 @@
               <td class="px-4 py-3 flex space-x-2">
                 {% import 'macros/buttons.html' as buttons %}
                 <!-- Ver detalle -->
-                <form method="get" action="{{ url_for('historic_site_show.show', site_id=site.id) }}">
+                <form method="get" action="{{ url_for('historic_site.show', site_id=site.id) }}">
                   {{ buttons.button_alternative('Ver Detalle', type='submit') }}
                 </form>
                 <!-- Validar -->
-                <form method="post" action="{{ url_for('historic_site_validate.approve', site_id=site.id) }}">
+                <form method="post" action="{{ url_for('historic_site.approve', site_id=site.id) }}">
                   {{ buttons.button_green('Validar', type='submit', icon_left='fa fa-check', alt='Validar sitio historico') }}
                 </form>
                 <!-- Rechazar -->
-                <form method="post" action="{{ url_for('historic_site_validate.reject', site_id=site.id) }}">
+                <form method="post" action="{{ url_for('historic_site.reject', site_id=site.id) }}">
                   {{ buttons.button_red('Rechazar', type='submit', icon_left='fa fa-times', alt='Rechazar sitio historico') }}
                 </form>
               </td>

@@ -18,7 +18,7 @@ def approve(site_id):
     if site:
         site.is_visible = True
         db.session.commit()
-    return redirect(url_for("historic_site_validate.validate"))
+    return redirect(url_for("historic_site.validate"))
 
 @historic_site_bp.post("/validate/<int:site_id>/reject")
 def reject(site_id):
@@ -26,4 +26,4 @@ def reject(site_id):
     if site:
         site.deleted = True
         db.session.commit()
-    return redirect(url_for("historic_site_validate.validate"))
+    return redirect(url_for("historic_site.validate"))
