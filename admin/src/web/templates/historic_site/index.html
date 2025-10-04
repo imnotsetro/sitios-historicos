@@ -3,104 +3,91 @@
 {% block title %}Listado de Sitios Históricos | Aplicación Grupo 04{% endblock %}
 
 {% block content %}
-<section class="bg-white dark:bg-gray-900 p-3 sm:p-5">
-  <div class="w-full">
-    <div class="relative overflow-hidden w-full">
-      <div class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
-        <div class="w-full md:w-auto flex flex-col md:flex-row items-stretch md:items-center justify-end md:space-x-3 space-y-2 md:space-y-0">
-          {% from 'macros/buttons.html' import button_default, button_alternative %}
-          {{ button_default(
-              text="Crear Sitio",
-              link=url_for('historic_site.create'),
-              type="button",
-              icon_left="fas fa-plus",
-              alt="Crear Sitio",
-              width="px-4 py-1 text-sm flex items-center justify-center mr-2"
-          ) }}
-        </div>
+<div class="-mx-8 -my-10">
+  <section class="p-3 sm:p-5">
+    <div class="w-full">
+      <!-- Header con botón crear -->
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 border-b border-gray-200 dark:border-gray-700">
+        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Sitios Históricos</h2>
+        {% from 'macros/buttons.html' import button_default %}
+        {{ button_default(
+            text="Crear",
+            link=url_for('historic_site.create'),
+            type="button",
+            icon_left="fas fa-plus",
+            alt="Crear Sitio",
+            width="px-4 py-2 text-sm"
+        ) }}
       </div>
 
-      <!-- Tabla -->
-      <div class="overflow-x-auto">
+      <!-- Tabla Desktop (lg y xl) -->
+      <div class="hidden xl:block overflow-x-auto">
         <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-800 dark:text-gray-400">
             <tr>
               <th scope="col" class="px-4 py-3">Nombre</th>
-              <th scope="col" class="px-4 py-3">Ciudad</th>
-              <th scope="col" class="px-4 py-3">Provincia</th>
+              <th scope="col" class="px-4 py-3">Ubicación</th>
               <th scope="col" class="px-4 py-3">Categoría</th>
-              <th scope="col" class="px-4 py-3">Estado</th>
-              <th scope="col" class="px-4 py-3">Desc. breve</th>
-              <th scope="col" class="px-4 py-3">Desc. completa</th>
-              <th scope="col" class="px-4 py-3">Latitud</th>
-              <th scope="col" class="px-4 py-3">Longitud</th>
               <th scope="col" class="px-4 py-3">Año</th>
+              <th scope="col" class="px-4 py-3">Estado</th>
               <th scope="col" class="px-4 py-3">Tags</th>
               <th scope="col" class="px-4 py-3">Visible</th>
               <th scope="col" class="px-4 py-3">
-                <span class="sr-only">Actions</span>
+                <span class="sr-only">Acciones</span>
               </th>
             </tr>
           </thead>
           <tbody>
             {% if sites %}
               {% for s in sites %}
-                <tr class="border-b dark:border-gray-700 align-top">
+                <tr class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer transition-colors" onclick="window.location='#'">
                   <td class="px-4 py-3 font-medium text-gray-900 dark:text-white">{{ s.name }}</td>
-                  <td class="px-4 py-3">{{ s.city_rel.name if s.city_rel else '-' }}</td>
-                  <td class="px-4 py-3">{{ s.city_rel.province.name if s.city_rel and s.city_rel.province else '-' }}</td>
-                  <td class="px-4 py-3">{{ s.category_rel.name if s.category_rel else '-' }}</td>
-                  <td class="px-4 py-3">{{ s.conservation_status_rel.name if s.conservation_status_rel else '-' }}</td>
-
-                  <td class="px-4 py-3 whitespace-pre-line break-words max-w-xs">
-                    {{ s.brief_description or '-' }}
+                  <td class="px-4 py-3 text-gray-700 dark:text-gray-300">
+                    {{ s.city_rel.name if s.city_rel else '-' }}, 
+                    {{ s.city_rel.province.name if s.city_rel and s.city_rel.province else '-' }}
                   </td>
-                  <td class="px-4 py-3 whitespace-pre-line break-words max-w-lg">
-                    {{ s.full_description or '-' }}
-                  </td>
-                  <td class="px-4 py-3">{{ '%.6f'|format(s.latitude) if s.latitude is not none else '-' }}</td>
-                  <td class="px-4 py-3">{{ '%.6f'|format(s.longitude) if s.longitude is not none else '-' }}</td>
-                  <td class="px-4 py-3">{{ s.inauguration_year or '-' }}</td>
-
-                  <!-- TAGS: envueltos, con altura máxima y scroll si hay demasiados; cada pill corta palabras largas -->
+                  <td class="px-4 py-3 text-gray-700 dark:text-gray-300">{{ s.category_rel.name if s.category_rel else '-' }}</td>
+                  <td class="px-4 py-3 text-gray-700 dark:text-gray-300">{{ s.inauguration_year or '-' }}</td>
+                  <td class="px-4 py-3 text-gray-700 dark:text-gray-300">{{ s.conservation_status_rel.name if s.conservation_status_rel else '-' }}</td>
                   <td class="px-4 py-3">
                     {% if s.tags %}
-                      <div class="flex flex-wrap gap-1 max-h-16 overflow-y-auto pr-1">
-                        {% for t in s.tags %}
-                          <span class="px-2 py-0.5 rounded-full text-xs bg-blue-100 text-blue-800 break-all max-w-full">{{ t.name }}</span>
+                      <div class="flex flex-wrap gap-1 max-w-xs">
+                        {% for t in s.tags[:3] %}
+                          <span class="px-2 py-0.5 rounded-full text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 truncate" title="{{ t.name }}">{{ t.name }}</span>
                         {% endfor %}
+                        {% if s.tags|length > 3 %}
+                          <span class="px-2 py-0.5 text-xs text-gray-500 dark:text-gray-400 cursor-help" title="{% for t in s.tags[3:] %}{{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}">+{{ s.tags|length - 3 }}</span>
+                        {% endif %}
                       </div>
                     {% else %}
-                      -
+                      <span class="text-gray-500 dark:text-gray-400">-</span>
                     {% endif %}
                   </td>
-
                   <td class="px-4 py-3">
                     {% if s.is_visible %}
-                      <span class="text-xs font-medium inline-flex items-center px-2.5 py-0.5 rounded-full bg-green-100 text-green-800">
-                        <span class="w-2 h-2 mr-1 bg-green-500 rounded-full"></span>Visible
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                        <span class="w-2 h-2 mr-1 bg-green-500 dark:bg-green-400 rounded-full"></span>Visible
                       </span>
                     {% else %}
-                      <span class="text-xs font-medium inline-flex items-center px-2.5 py-0.5 rounded-full bg-red-100 text-red-800">
-                        <span class="w-2 h-2 mr-1 bg-red-500 rounded-full"></span>No visible
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+                        <span class="w-2 h-2 mr-1 bg-red-500 dark:bg-red-400 rounded-full"></span>Oculto
                       </span>
                     {% endif %}
                   </td>
-
-                  <td class="px-4 py-3 flex items-center justify-end">
-                    {% from 'macros/buttons.html' import button_yellow, button_red %}
-                    {{ button_yellow(text="", type="button", icon_left="fas fa-edit", alt="Editar", width="px-3 py-1.5 text-sm flex items-center justify-center mr-2") }}
-                    {{ button_red(text="", type="button", icon_left="fas fa-trash", alt="Eliminar", width="px-3 py-1.5 text-sm flex items-center justify-center") }}
+                  <td class="px-4 py-3" onclick="event.stopPropagation()">
+                    <div class="flex items-center gap-2">
+                      {% from 'macros/buttons.html' import button_yellow, button_red %}
+                      {{ button_yellow(text="", type="button", icon_left="fas fa-edit", alt="Editar", width="px-2 py-1") }}
+                      {{ button_red(text="", type="button", icon_left="fas fa-trash", alt="Eliminar", width="px-2 py-1") }}
+                    </div>
                   </td>
                 </tr>
               {% endfor %}
             {% else %}
               <tr>
-                <td colspan="13" class="px-4 py-8 text-center text-gray-500">
-                  <div class="flex flex-col items-center">
-                    <p class="text-lg font-medium text-gray-900 mb-1">No se encontraron sitios</p>
-                    <p class="text-gray-500">Intenta cambiar los filtros de búsqueda</p>
-                  </div>
+                <td colspan="8" class="px-4 py-8 text-center">
+                  <p class="text-lg font-medium text-gray-900 dark:text-white mb-1">No se encontraron sitios</p>
+                  <p class="text-gray-500 dark:text-gray-400">Intenta cambiar los filtros de búsqueda</p>
                 </td>
               </tr>
             {% endif %}
@@ -108,22 +95,213 @@
         </table>
       </div>
 
+      <!-- Tabla Compacta Desktop (lg) - Para resoluciones 1024px con sidebar -->
+      <div class="hidden lg:block xl:hidden overflow-x-auto">
+        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-800 dark:text-gray-400">
+            <tr>
+              <th scope="col" class="px-2 py-2">Sitio</th>
+              <th scope="col" class="px-2 py-2">Ubicación</th>
+              <th scope="col" class="px-2 py-2">Info</th>
+              <th scope="col" class="px-2 py-2">Tags</th>
+              <th scope="col" class="px-2 py-2 text-center">
+                <i class="fas fa-eye"></i>
+              </th>
+              <th scope="col" class="px-2 py-2">
+                <span class="sr-only">Acciones</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if sites %}
+              {% for s in sites %}
+                <tr class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer transition-colors" onclick="window.location='#'">
+                  <td class="px-2 py-2 font-medium text-gray-900 dark:text-white" style="max-width: 140px;">
+                    <div class="truncate">{{ s.name }}</div>
+                  </td>
+                  <td class="px-2 py-2 text-gray-700 dark:text-gray-300" style="max-width: 110px;">
+                    <div class="text-xs truncate">{{ s.city_rel.name if s.city_rel else '-' }}</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ s.city_rel.province.name if s.city_rel and s.city_rel.province else '-' }}</div>
+                  </td>
+                  <td class="px-2 py-2 text-xs text-gray-700 dark:text-gray-300" style="max-width: 110px;">
+                    <div class="truncate">{{ s.category_rel.name if s.category_rel else '-' }}</div>
+                    <div class="text-gray-500 dark:text-gray-400">
+                      Año: {{ s.inauguration_year or '-' }}
+                    </div>
+                    <div class="text-gray-500 dark:text-gray-400 truncate">
+                      {{ s.conservation_status_rel.name if s.conservation_status_rel else '-' }}
+                    </div>
+                  </td>
+                  <td class="px-2 py-2" style="max-width: 100px;">
+                    {% if s.tags %}
+                      <div class="flex flex-wrap gap-0.5">
+                        {% for t in s.tags[:2] %}
+                          <span class="px-1.5 py-0.5 rounded text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 truncate" style="max-width: 45px;" title="{{ t.name }}">{{ t.name }}</span>
+                        {% endfor %}
+                        {% if s.tags|length > 2 %}
+                          <span class="px-1 py-0.5 text-xs text-gray-500 dark:text-gray-400 cursor-help" title="{% for t in s.tags[2:] %}{{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}">+{{ s.tags|length - 2 }}</span>
+                        {% endif %}
+                      </div>
+                    {% else %}
+                      <span class="text-xs text-gray-500 dark:text-gray-400">-</span>
+                    {% endif %}
+                  </td>
+                  <td class="px-2 py-2 text-center">
+                    {% if s.is_visible %}
+                      <span class="w-2.5 h-2.5 bg-green-500 dark:bg-green-400 rounded-full inline-block"></span>
+                    {% else %}
+                      <span class="w-2.5 h-2.5 bg-red-500 dark:bg-red-400 rounded-full inline-block"></span>
+                    {% endif %}
+                  </td>
+                  <td class="px-2 py-2" onclick="event.stopPropagation()">
+                    <div class="flex items-center gap-1">
+                      {% from 'macros/buttons.html' import button_yellow, button_red %}
+                      {{ button_yellow(text="", type="button", icon_left="fas fa-edit", alt="Editar", width="px-1.5 py-1 text-xs") }}
+                      {{ button_red(text="", type="button", icon_left="fas fa-trash", alt="Eliminar", width="px-1.5 py-1 text-xs") }}
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="6" class="px-4 py-8 text-center">
+                  <p class="text-lg font-medium text-gray-900 dark:text-white mb-1">No se encontraron sitios</p>
+                  <p class="text-gray-500 dark:text-gray-400">Intenta cambiar los filtros de búsqueda</p>
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Cards Tablet (md) -->
+      <div class="hidden md:grid lg:hidden grid-cols-1 md:grid-cols-2 gap-4 p-4">
+        {% if sites %}
+          {% for s in sites %}
+            <div class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-all cursor-pointer hover:border-blue-300 dark:hover:border-blue-600" onclick="window.location='#'">
+              <div class="flex justify-between items-start mb-2">
+                <h3 class="font-semibold text-gray-900 dark:text-white">{{ s.name }}</h3>
+                {% if s.is_visible %}
+                  <span class="w-3 h-3 bg-green-500 dark:bg-green-400 rounded-full flex-shrink-0"></span>
+                {% else %}
+                  <span class="w-3 h-3 bg-red-500 dark:bg-red-400 rounded-full flex-shrink-0"></span>
+                {% endif %}
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-300 mb-1">
+                {{ s.city_rel.name if s.city_rel else '-' }}, 
+                {{ s.city_rel.province.name if s.city_rel and s.city_rel.province else '-' }}
+              </p>
+              <p class="text-sm text-gray-500 dark:text-gray-400">{{ s.category_rel.name if s.category_rel else '-' }}</p>
+              
+              <div class="grid grid-cols-2 gap-2 my-2 text-xs">
+                <div>
+                  <span class="text-gray-500 dark:text-gray-400">Año:</span>
+                  <span class="font-medium text-gray-900 dark:text-white ml-1">{{ s.inauguration_year or '-' }}</span>
+                </div>
+                <div>
+                  <span class="text-gray-500 dark:text-gray-400">Conservación:</span>
+                  <span class="font-medium text-gray-900 dark:text-white ml-1 block truncate">{{ s.conservation_status_rel.name if s.conservation_status_rel else '-' }}</span>
+                </div>
+              </div>
+              
+              {% if s.tags %}
+                <div class="flex flex-wrap gap-1 mb-3">
+                  {% for t in s.tags[:3] %}
+                    <span class="px-2 py-0.5 rounded-full text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200" title="{{ t.name }}">{{ t.name }}</span>
+                  {% endfor %}
+                  {% if s.tags|length > 3 %}
+                    <span class="px-2 py-0.5 text-xs text-gray-500 dark:text-gray-400 cursor-help" title="{% for t in s.tags[3:] %}{{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}">+{{ s.tags|length - 3 }}</span>
+                  {% endif %}
+                </div>
+              {% endif %}
+              
+              <div class="flex gap-2 mt-3" onclick="event.stopPropagation()">
+                {% from 'macros/buttons.html' import button_yellow, button_red %}
+                {{ button_yellow(text="", type="button", icon_left="fas fa-edit", alt="Editar", width="px-3 py-1.5") }}
+                {{ button_red(text="", type="button", icon_left="fas fa-trash", alt="Eliminar", width="px-3 py-1.5") }}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="col-span-2 text-center py-8">
+            <p class="text-lg font-medium text-gray-900 dark:text-white mb-1">No se encontraron sitios</p>
+            <p class="text-gray-500 dark:text-gray-400">Intenta cambiar los filtros de búsqueda</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Cards Mobile (sm) -->
+      <div class="md:hidden space-y-3 p-4">
+        {% if sites %}
+          {% for s in sites %}
+            <div class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-all cursor-pointer hover:border-blue-300 dark:hover:border-blue-600" onclick="window.location='#'">
+              <div class="flex justify-between items-start mb-2">
+                <h3 class="font-semibold text-gray-900 dark:text-white text-sm">{{ s.name }}</h3>
+                {% if s.is_visible %}
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 flex-shrink-0">
+                    <span class="w-2 h-2 mr-1 bg-green-500 dark:bg-green-400 rounded-full"></span>Visible
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 flex-shrink-0">
+                    <span class="w-2 h-2 mr-1 bg-red-500 dark:bg-red-400 rounded-full"></span>Oculto
+                  </span>
+                {% endif %}
+              </div>
+              
+              <p class="text-xs text-gray-600 dark:text-gray-300 mb-1">
+                <i class="fas fa-map-marker-alt text-gray-400"></i>
+                {{ s.city_rel.name if s.city_rel else '-' }}
+              </p>
+              
+              <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                {{ s.category_rel.name if s.category_rel else '-' }}
+              </p>
+              
+              <div class="flex gap-3 mb-2 text-xs text-gray-600 dark:text-gray-300">
+                <span><i class="fas fa-calendar text-gray-400"></i> {{ s.inauguration_year or '-' }}</span>
+                <span class="truncate"><i class="fas fa-shield-alt text-gray-400"></i> {{ s.conservation_status_rel.name if s.conservation_status_rel else '-' }}</span>
+              </div>
+              
+              {% if s.tags %}
+                <div class="flex flex-wrap gap-1 mb-3">
+                  {% for t in s.tags[:2] %}
+                    <span class="px-2 py-0.5 rounded-full text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200" title="{{ t.name }}">{{ t.name }}</span>
+                  {% endfor %}
+                  {% if s.tags|length > 2 %}
+                    <span class="px-2 py-0.5 text-xs text-gray-500 dark:text-gray-400 cursor-help" title="{% for t in s.tags[2:] %}{{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}">+{{ s.tags|length - 2 }}</span>
+                  {% endif %}
+                </div>
+              {% endif %}
+              
+              <div class="flex gap-2" onclick="event.stopPropagation()">
+                {% from 'macros/buttons.html' import button_yellow, button_red %}
+                {{ button_yellow(text="", type="button", icon_left="fas fa-edit", alt="Editar", width="px-3 py-1.5") }}
+                {{ button_red(text="", type="button", icon_left="fas fa-trash", alt="Eliminar", width="px-3 py-1.5") }}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center py-8">
+            <p class="text-lg font-medium text-gray-900 dark:text-white mb-1">No se encontraron sitios</p>
+            <p class="text-gray-500 dark:text-gray-400">Intenta cambiar los filtros de búsqueda</p>
+          </div>
+        {% endif %}
+      </div>
+
       <!-- Paginación -->
-      <nav class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-3 md:space-y-0 p-4" aria-label="Table navigation">
-        <span class="text-sm text-gray-500 mb-4 md:mb-0">
+      <nav class="flex flex-col sm:flex-row justify-between items-center space-y-3 sm:space-y-0 p-4 border-t border-gray-200 dark:border-gray-700" aria-label="Paginación">
+        <span class="text-sm text-gray-500 dark:text-gray-400">
           Mostrando
-          <span class="font-semibold text-gray-900 dark:text-gray-200">{{ pagination.first }}-{{ pagination.last }}</span>
+          <span class="font-semibold text-gray-900 dark:text-white">{{ pagination.first }}-{{ pagination.last }}</span>
           de
-          <span class="font-semibold text-gray-900 dark:text-gray-200">{{ pagination.total }}</span>
-          resultados
+          <span class="font-semibold text-gray-900 dark:text-white">{{ pagination.total }}</span>
         </span>
 
-        <ul class="inline-flex items-stretch -space-x-px text-sm">
+        <ul class="inline-flex items-center -space-x-px text-sm">
           {% if pagination.has_prev %}
             <li>
               <a href="{{ url_for('historic_site.index', page=pagination.prev_num) }}"
-                 class="flex items-center justify-center h-full py-1.5 px-3 ml-0 text-gray-500 bg-white rounded-l-lg border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
-                <span class="sr-only">Anterior</span>
+                 class="flex items-center justify-center h-8 px-3 text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 rounded-l-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700">
                 <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"/>
                 </svg>
@@ -131,23 +309,15 @@
             </li>
           {% endif %}
 
-          {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+          {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=1) %}
             {% if p %}
-              {% if p == pagination.page %}
-                <li>
-                  <a href="{{ url_for('historic_site.index', page=p) }}"
-                     aria-current="page"
-                     class="flex items-center justify-center text-sm z-10 py-2 px-3 leading-tight text-primary-600 bg-primary-50 border border-primary-300 dark:border-gray-700 dark:bg-gray-700 dark:text-white">{{ p }}</a>
-                </li>
-              {% else %}
-                <li>
-                  <a href="{{ url_for('historic_site.index', page=p) }}"
-                     class="flex items-center justify-center text-sm py-2 px-3 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">{{ p }}</a>
-                </li>
-              {% endif %}
+              <li>
+                <a href="{{ url_for('historic_site.index', page=p) }}"
+                   class="flex items-center justify-center h-8 px-3 leading-tight {% if p == pagination.page %}text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 border border-blue-300 dark:border-blue-700{% else %}text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700{% endif %}">{{ p }}</a>
+              </li>
             {% else %}
               <li>
-                <span class="flex items-center justify-center text-sm py-2 px-3 leading-tight text-gray-500">…</span>
+                <span class="flex items-center justify-center h-8 px-3 text-gray-500 dark:text-gray-400">…</span>
               </li>
             {% endif %}
           {% endfor %}
@@ -155,8 +325,7 @@
           {% if pagination.has_next %}
             <li>
               <a href="{{ url_for('historic_site.index', page=pagination.next_num) }}"
-                 class="flex items-center justify-center h-full py-1.5 px-3 leading-tight text-gray-500 bg-white rounded-r-lg border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
-                <span class="sr-only">Siguiente</span>
+                 class="flex items-center justify-center h-8 px-3 text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 rounded-r-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700">
                 <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
                 </svg>
@@ -167,6 +336,6 @@
       </nav>
 
     </div>
-  </div>
-</section>
+  </section>
+</div>
 {% endblock %}

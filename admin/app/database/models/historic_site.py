@@ -1053,6 +1053,7 @@ class HistoricSite(Base):
                      page: int = 1, per_page: int = 25,
                      order_by: str = 'created_at', order_direction: str = 'desc'):
         """Búsqueda avanzada de sitios históricos"""
+        import math
 
         stmt = select(cls)
         conditions = []
@@ -1098,6 +1099,8 @@ class HistoricSite(Base):
         if conditions:
             stmt = stmt.where(and_(*conditions))
 
+        stmt = stmt.distinct()
+
         order_column = getattr(cls, order_by, cls.created_at)
         if order_direction.lower() == 'asc':
             stmt = stmt.order_by(order_column.asc())
@@ -1106,12 +1109,50 @@ class HistoricSite(Base):
 
         per_page = min(per_page, 25)
 
-        return db.paginate(
-            stmt,
-            page=page,
-            per_page=per_page,
-            error_out=False
-        )
+        # Contar registros únicos
+        from sqlalchemy import func
+        count_stmt = select(func.count(func.distinct(cls.id)))
+        if conditions:
+            count_stmt = count_stmt.where(and_(*conditions))
+
+        total = db.session.execute(count_stmt).scalar()
+
+        # Calcular offset
+        offset = (page - 1) * per_page
+
+        # Ejecutar query
+        stmt = stmt.limit(per_page).offset(offset)
+        items = db.session.execute(stmt).scalars().all()
+
+        class SimplePagination:
+            def __init__(self, items, page, per_page, total):
+                self.items = items
+                self.page = page
+                self.per_page = per_page
+                self.total = total
+                self.pages = math.ceil(total / per_page) if per_page > 0 else 0
+                self.has_prev = page > 1
+                self.has_next = page < self.pages
+                self.prev_num = page - 1 if self.has_prev else None
+                self.next_num = page + 1 if self.has_next else None
+
+                # Calcular primer y último elemento de la página
+                self.first = (page - 1) * per_page + 1 if total > 0 else 0
+                self.last = min(page * per_page, total)
+
+            def iter_pages(self, left_edge=2, left_current=2, right_current=3, right_edge=2):
+                """Genera números de página para la paginación"""
+                last = 0
+                for num in range(1, self.pages + 1):
+                    if (num <= left_edge or
+                            (num >= self.page - left_current and num <= self.page + right_current) or
+                            num > self.pages - right_edge):
+                        if last + 1 != num:
+                            yield None
+                        yield num
+                        last = num
+
+        return SimplePagination(items, page, per_page, total)
 
     @classmethod
     def get_sites_by_conservation_status_id(cls, status_id: int):
