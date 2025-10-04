@@ -1046,7 +1046,7 @@ class HistoricSite(Base):
             raise ValueError(f"Categoría no encontrada: {category_name}")
 
     @classmethod
-    def search_sites(cls, text: str = None, city: str = None, province: str = None,
+    def search_sites(cls, text: str = None, city: str = None, province_id: int = None,
                      tags: list = None, conservation_status_id: int = None,
                      category_id: int = None, date_from: datetime = None,
                      date_to: datetime = None, is_visible: bool = None,
@@ -1054,9 +1054,13 @@ class HistoricSite(Base):
                      order_by: str = 'created_at', order_direction: str = 'desc'):
         """Búsqueda avanzada de sitios históricos"""
         import math
+        from app.database.models.city import City
 
         stmt = select(cls)
         conditions = []
+
+        # Flag para saber si ya hicimos join con City
+        city_joined = False
 
         if text:
             text_filter = f'%{text.strip()}%'
@@ -1068,10 +1072,15 @@ class HistoricSite(Base):
             )
 
         if city:
-            conditions.append(cls.city.ilike(f'%{city.strip()}%'))
+            stmt = stmt.join(City, cls.city_id == City.id)
+            city_joined = True
+            conditions.append(City.name.ilike(f'%{city.strip()}%'))
 
-        if province:
-            conditions.append(cls.province.ilike(f'%{province.strip()}%'))
+        if province_id:
+            if not city_joined:
+                stmt = stmt.join(City, cls.city_id == City.id)
+                city_joined = True
+            conditions.append(City.province_id == province_id)
 
         if conservation_status_id:
             conditions.append(cls.conservation_status_id == conservation_status_id)
@@ -1086,22 +1095,34 @@ class HistoricSite(Base):
             conditions.append(cls.created_at >= date_from)
 
         if date_to:
-            conditions.append(cls.created_at <= date_to)
+            # Agregar un día completo para incluir el día seleccionado
+            from datetime import timedelta
+            date_to_end = date_to + timedelta(days=1)
+            conditions.append(cls.created_at < date_to_end)
 
         if tags:
             from app.database.models.tag import Tag
-            for tag in tags:
-                if isinstance(tag, str):
-                    stmt = stmt.join(cls.tags).where(Tag.name == tag)
-                else:
-                    conditions.append(cls.tags.contains(tag))
+            # Si es una lista de IDs
+            if all(isinstance(t, int) for t in tags):
+                stmt = stmt.join(cls.tags).where(Tag.id.in_(tags))
+            # Si es una lista de nombres
+            elif all(isinstance(t, str) for t in tags):
+                stmt = stmt.join(cls.tags).where(Tag.name.in_(tags))
 
         if conditions:
             stmt = stmt.where(and_(*conditions))
 
         stmt = stmt.distinct()
 
-        order_column = getattr(cls, order_by, cls.created_at)
+        # Ordenamiento
+        if order_by == 'city':
+            if not city_joined:
+                stmt = stmt.join(City, cls.city_id == City.id)
+                city_joined = True
+            order_column = City.name
+        else:
+            order_column = getattr(cls, order_by, cls.created_at)
+
         if order_direction.lower() == 'asc':
             stmt = stmt.order_by(order_column.asc())
         else:
@@ -1112,6 +1133,22 @@ class HistoricSite(Base):
         # Contar registros únicos
         from sqlalchemy import func
         count_stmt = select(func.count(func.distinct(cls.id)))
+
+        # Reconstruir joins para el count
+        count_city_joined = False
+
+        if city or province_id or order_by == 'city':
+            count_stmt = count_stmt.select_from(cls).join(City, cls.city_id == City.id)
+            count_city_joined = True
+
+        if tags:
+            from app.database.models.tag import Tag
+            count_stmt = count_stmt.join(cls.tags)
+            if all(isinstance(t, int) for t in tags):
+                count_stmt = count_stmt.where(Tag.id.in_(tags))
+            elif all(isinstance(t, str) for t in tags):
+                count_stmt = count_stmt.where(Tag.name.in_(tags))
+
         if conditions:
             count_stmt = count_stmt.where(and_(*conditions))
 
@@ -1135,8 +1172,6 @@ class HistoricSite(Base):
                 self.has_next = page < self.pages
                 self.prev_num = page - 1 if self.has_prev else None
                 self.next_num = page + 1 if self.has_next else None
-
-                # Calcular primer y último elemento de la página
                 self.first = (page - 1) * per_page + 1 if total > 0 else 0
                 self.last = min(page * per_page, total)
 
