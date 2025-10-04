@@ -1,13 +1,10 @@
-# show.py
-from flask import Blueprint, render_template, abort
+from flask import render_template, abort
+
+from app.controllers.historic_site import historic_site_bp
 from app.database.database import db
 from app.database.models.historic_site import HistoricSite
 
-historic_site_show_blueprint = Blueprint(
-    "historic_site_show", __name__, url_prefix="/historic-site"
-)
-
-@historic_site_show_blueprint.route("/<int:site_id>, methods=['GET']")
+@historic_site_bp.get("/<int:site_id>")
 def show(site_id):
     # Buscar el sitio histórico por ID
     site = db.session.get(HistoricSite, site_id)
