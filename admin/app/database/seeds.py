@@ -163,6 +163,10 @@ def create_initial_data():
             ('historic_site_update', 'Actualizar sitio histórico'),
             ('historic_site_destroy', 'Eliminar sitio histórico'),
             ('historic_site_export', 'Exportar sitios históricos'),
+            ('historic_site_history_index', 'Ver historial de sitios históricos'),
+            ('historic_site_validate', 'Ver los sitios históricos pendientes de validación'),
+            ('historic_site_approve', 'Aprobar validacion de sitio histórico'),
+            ('historic_site_reject', 'Rechazar validacion de sitio histórico'),
 
             # Tags
             ('tag_index', 'Listar tags'),
@@ -235,7 +239,7 @@ def create_initial_data():
                 # Los usuarios públicos no tienen permisos en la aplicación privada
             ],
             'Editor': [
-                'historic_site_index', 'historic_site_show', 'historic_site_create', 'historic_site_update',
+                'historic_site_index', 'historic_site_show', 'historic_site_create', 'historic_site_update', 'historic_site_validate', 'historic_site_approve', 'historic_site_reject',
                 'tag_index', 'tag_create', 'tag_update', 'tag_destroy',
                 'historic_site_history_index'
             ],
@@ -244,7 +248,7 @@ def create_initial_data():
                 'user_index', 'user_show', 'user_create', 'user_update', 'user_destroy',
                 'historic_site_index', 'historic_site_show', 'historic_site_create', 'historic_site_update', 'historic_site_destroy', 'historic_site_export',
                 'tag_index', 'tag_create', 'tag_update', 'tag_destroy',
-                'historic_site_history_index'
+                'historic_site_history_index', 'historic_site_validate', 'historic_site_approve', 'historic_site_reject',
             ]
         }
 

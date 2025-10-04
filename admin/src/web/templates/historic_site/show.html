@@ -3,64 +3,327 @@
 {% block title %}Detalle de Sitio | Aplicación Grupo 04{% endblock %}
 
 {% block content %}
-<section>
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<section class="container mx-auto px-4 py-6">
+  <!-- Encabezado con badge de estado -->
+  <div class="mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-2">
+          {{ site.name }}
+        </h1>
+        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">
+          Creado por <span class="font-medium">{{ site.created_by.first_name }} {{ site.created_by.last_name }}</span>
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+          {{ site.category }}
+        </span>
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+          {{ site.conservation_status }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid principal -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+
+    <!-- Columna izquierda: Información del sitio -->
     <div class="lg:col-span-2 space-y-6">
-      <div class="py-8 px-4 mx-auto max-w-2xl lg:py-16">
-          <h2 class="mb-2 text-xl font-semibold leading-none text-gray-900 md:text-2xl dark:text-white">{{ site.name }} solicitado por {{ site.created_by.first_name }} {{ site.created_by.last_name }}</h2>
-          <dl>
-              <dt class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Descripcion</dt>
-              <dd class="mb-4 font-light text-gray-500 sm:mb-5 dark:text-gray-400">{{ site.full_description }}</dd>
+
+      <!-- Tarjeta de descripción -->
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Descripción Completa</h2>
+        <p class="text-gray-700 dark:text-gray-300 leading-relaxed">{{ site.full_description }}</p>
+      </div>
+
+      <!-- Grid de información adicional -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+        <!-- Tarjeta: Descripción breve -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+          <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+            Descripción Breve
+          </h3>
+          <p class="text-gray-900 dark:text-white">{{ site.brief_description }}</p>
+        </div>
+
+        <!-- Tarjeta: Año de inauguración -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+          <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+            Año de Inauguración
+          </h3>
+          <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ site.inauguration_year }}</p>
+        </div>
+
+      </div>
+
+      <!-- Tarjeta de tags -->
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+        <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
+          Tags Asociados
+        </h3>
+        {% if site.tags %}
+          <div class="flex flex-wrap gap-2">
+            {% for t in site.tags %}
+              <span class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+                {{ t.name }}
+              </span>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-gray-500 dark:text-gray-400">No hay tags asociados</p>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- Columna derecha: Mapa y ubicación -->
+    <div class="lg:col-span-1">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden sticky top-6">
+
+        <!-- Mapa -->
+        <div id="map-container" class="h-64 sm:h-80 lg:h-96 w-full aspect-square rounded-lg border-2 border-gray-300 dark:border-gray-600 overflow-hidden shadow-inner"></div>
+
+        <!-- Información de ubicación -->
+        <div class="p-6">
+          <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
+            Ubicación
+          </h3>
+          <dl class="space-y-2">
+            <div class="flex items-start">
+              <dt class="font-medium text-gray-900 dark:text-white min-w-[80px]">Ciudad:</dt>
+              <dd class="text-gray-700 dark:text-gray-300">{{ site.city }}</dd>
+            </div>
+            <div class="flex items-start">
+              <dt class="font-medium text-gray-900 dark:text-white min-w-[80px]">Provincia:</dt>
+              <dd class="text-gray-700 dark:text-gray-300">{{ site.province }}</dd>
+            </div>
+            <div class="flex items-start">
+              <dt class="font-medium text-gray-900 dark:text-white min-w-[80px]">Coordenadas:</dt>
+              <dd class="text-gray-700 dark:text-gray-300 text-sm">{{ site.coordinates }}</dd>
+            </div>
           </dl>
-          <dl>
-              <dt class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Descripcion breve</dt>
-              <dd class="mb-4 font-light text-gray-500 sm:mb-5 dark:text-gray-400">{{ site.brief_description }}</dd>
-          </dl>
-          <dl class="flex items-center space-x-6">
-              <div>
-                  <dt class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Categoria</dt>
-                  <dd class="mb-4 font-light text-gray-500 sm:mb-5 dark:text-gray-400">{{ site.category }}</dd>
-              </div>
-              <div>
-                  <dt class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Estado del sitio</dt>
-                  <dd class="mb-4 font-light text-gray-500 sm:mb-5 dark:text-gray-400">{{ site.conservation_status }}</dd>
-              </div>
-              <div>
-                  <dt class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Año de inauguración</dt>
-                  <dd class="mb-4 font-light text-gray-500 sm:mb-5 dark:text-gray-400">{{ site.inauguration_year }}</dd>
-              </div>
-          </dl>
-          <p class="text-gray-900 dark:text-white">
-            Tags asociados:
-          </p>
-          <td class="px-4 py-3">
-                    {% if site.tags %}
-                      <div class="flex flex-wrap gap-1 max-h-16 overflow-y-auto pr-1">
-                        {% for t in site.tags %}
-                          <span class="px-2 py-0.5 rounded-full text-xs bg-blue-100 text-blue-800 break-all max-w-full">{{ t.name }}</span>
-                        {% endfor %}
-                      </div>
-                    {% else %}
-                      -
-                    {% endif %}
-          </td>
+        </div>
 
       </div>
     </div>
-    <div class="lg:col-span-1">
-        <div class="shrink-0 max-w-md lg:max-w-lg mx-auto">
-           <div id="map-container" class="h-96 relative w-full aspect-square rounded-lg border-2 border-gray-300 dark:border-gray-600 overflow-hidden shadow-inner"></div>
-        </div>
 
-          <p class="mb-6 text-gray-500 dark:text-gray-400">
-            Ciudad: {{ site.city }}. Provincia: {{ site.province }}. Coordenadas: {{ site.coordinates }}
-          </p>
+  </div>
+
+  <!-- Sección de historial -->
+  {% if can_view_history %}
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Historial de Cambios</h2>
+      {% if history_pagination and history_pagination.total > 0 %}
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+          {{ history_pagination.total }} registros
+        </span>
+      {% endif %}
     </div>
-</div>
+
+    <!-- Filtros en accordion/collapsible -->
+    <div class="mb-6">
+      <button type="button" onclick="document.getElementById('filters-panel').classList.toggle('hidden')"
+              class="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+        </svg>
+        <span>Filtros</span>
+        <svg class="w-4 h-4 sm:ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </button>
+
+      <div id="filters-panel" class="hidden mt-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+        <form method="get" action="{{ url_for('historic_site.show', site_id=site.id) }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+          <!-- Filtro por Usuario -->
+          <div>
+            <label for="user_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Usuario</label>
+            <select id="user_id" name="user_id" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-800 dark:border-gray-600 dark:text-white">
+              <option value="">Todos</option>
+              {% for u in users %}
+              <option value="{{ u.id }}" {% if current_filters.user_id == u.id %}selected{% endif %}>
+                {{ u.first_name }} {{ u.last_name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Filtro por Tipo de Acción -->
+          <div>
+            <label for="action_type_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Tipo de Acción</label>
+            <select id="action_type_id" name="action_type_id" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-800 dark:border-gray-600 dark:text-white">
+              <option value="">Todas</option>
+              {% for at in action_types %}
+              <option value="{{ at.id }}" {% if current_filters.action_type_id == at.id %}selected{% endif %}>
+                {{ at.name | replace('_', ' ') | title }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Filtro Fecha Desde -->
+          <div>
+            <label for="date_from" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Desde</label>
+            <input type="date" id="date_from" name="date_from" value="{{ current_filters.date_from }}" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-800 dark:border-gray-600 dark:text-white">
+          </div>
+
+          <!-- Filtro Fecha Hasta -->
+          <div>
+            <label for="date_to" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Hasta</label>
+            <input type="date" id="date_to" name="date_to" value="{{ current_filters.date_to }}" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-800 dark:border-gray-600 dark:text-white">
+          </div>
+
+          <!-- Botones -->
+          <div class="sm:col-span-2 lg:col-span-4 flex flex-col sm:flex-row gap-2">
+            <button type="submit" class="inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+              Aplicar Filtros
+            </button>
+            <a href="{{ url_for('historic_site.show', site_id=site.id) }}" class="inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+              Limpiar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if history_pagination and history_pagination.items %}
+
+    <!-- Información de resultados -->
+    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
+      Mostrando <span class="font-medium text-gray-900 dark:text-white">{{ history_pagination.first }}</span> -
+      <span class="font-medium text-gray-900 dark:text-white">{{ history_pagination.last }}</span> de
+      <span class="font-medium text-gray-900 dark:text-white">{{ history_pagination.total }}</span> registros
+    </div>
+
+    <!-- Tabla responsive -->
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+      <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <tr>
+            <th scope="col" class="px-4 py-3 sm:px-6">Acción</th>
+            <th scope="col" class="px-4 py-3 sm:px-6">Usuario</th>
+            <th scope="col" class="px-4 py-3 sm:px-6 hidden md:table-cell">Fecha y Hora</th>
+            <th scope="col" class="px-4 py-3 sm:px-6">Descripción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in history_pagination.items %}
+          <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+            <th scope="row" class="px-4 py-4 sm:px-6 font-medium text-gray-900 dark:text-white">
+              <span class="inline-block px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                {{ entry.action_type | replace('_', ' ') | title }}
+              </span>
+            </th>
+            <td class="px-4 py-4 sm:px-6">
+              <div class="font-medium text-gray-900 dark:text-white">{{ entry.user.first_name }} {{ entry.user.last_name }}</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400 md:hidden">{{ entry.created_at.strftime('%d/%m/%Y %H:%M') }}</div>
+            </td>
+            <td class="px-4 py-4 sm:px-6 hidden md:table-cell whitespace-nowrap">
+              {{ entry.created_at.strftime('%d/%m/%Y %H:%M') }}
+            </td>
+            <td class="px-4 py-4 sm:px-6">
+              <div class="max-w-xs lg:max-w-md xl:max-w-lg truncate" title="{{ entry.description if entry.description else '-' }}">
+                {{ entry.description if entry.description else '-' }}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginación -->
+    {% if history_pagination.pages > 1 %}
+    <nav class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6" aria-label="Table navigation">
+      <span class="text-sm text-gray-500 dark:text-gray-400">
+        Página <span class="font-semibold text-gray-900 dark:text-white">{{ history_pagination.page }}</span> de
+        <span class="font-semibold text-gray-900 dark:text-white">{{ history_pagination.pages }}</span>
+      </span>
+      <ul class="inline-flex -space-x-px text-sm">
+        <!-- Botón Anterior -->
+        <li>
+          {% if history_pagination.has_prev %}
+          <a href="{{ url_for('historic_site.show', site_id=site.id, page=history_pagination.prev_num, user_id=current_filters.user_id, action_type_id=current_filters.action_type_id, date_from=current_filters.date_from, date_to=current_filters.date_to) }}"
+             class="flex items-center justify-center px-3 h-10 leading-tight text-gray-500 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
+            Anterior
+          </a>
+          {% else %}
+          <span class="flex items-center justify-center px-3 h-10 leading-tight text-gray-400 bg-gray-100 border border-gray-300 rounded-l-lg cursor-not-allowed dark:bg-gray-900 dark:border-gray-700 dark:text-gray-500">
+            Anterior
+          </span>
+          {% endif %}
+        </li>
+
+        <!-- Números de página -->
+        {% for page_num in history_pagination.iter_pages() %}
+          {% if page_num %}
+            {% if page_num == history_pagination.page %}
+            <li>
+              <span class="flex items-center justify-center px-3 h-10 text-blue-600 border border-gray-300 bg-blue-50 dark:border-gray-700 dark:bg-gray-700 dark:text-white">
+                {{ page_num }}
+              </span>
+            </li>
+            {% else %}
+            <li>
+              <a href="{{ url_for('historic_site.show', site_id=site.id, page=page_num, user_id=current_filters.user_id, action_type_id=current_filters.action_type_id, date_from=current_filters.date_from, date_to=current_filters.date_to) }}"
+                 class="flex items-center justify-center px-3 h-10 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
+                {{ page_num }}
+              </a>
+            </li>
+            {% endif %}
+          {% else %}
+            <li>
+              <span class="flex items-center justify-center px-3 h-10 leading-tight text-gray-500 bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400">
+                ...
+              </span>
+            </li>
+          {% endif %}
+        {% endfor %}
+
+        <!-- Botón Siguiente -->
+        <li>
+          {% if history_pagination.has_next %}
+          <a href="{{ url_for('historic_site.show', site_id=site.id, page=history_pagination.next_num, user_id=current_filters.user_id, action_type_id=current_filters.action_type_id, date_from=current_filters.date_from, date_to=current_filters.date_to) }}"
+             class="flex items-center justify-center px-3 h-10 leading-tight text-gray-500 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
+            Siguiente
+          </a>
+          {% else %}
+          <span class="flex items-center justify-center px-3 h-10 leading-tight text-gray-400 bg-gray-100 border border-gray-300 rounded-r-lg cursor-not-allowed dark:bg-gray-900 dark:border-gray-700 dark:text-gray-500">
+            Siguiente
+          </span>
+          {% endif %}
+        </li>
+      </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-12">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+      </svg>
+      <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No hay registros</h3>
+      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">No hay cambios registrados para este sitio con los filtros aplicados.</p>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
 </section>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
 <script>

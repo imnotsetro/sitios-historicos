@@ -765,6 +765,11 @@ class HistoricSite(Base):
         return action_type
 
     @classmethod
+    def find(cls, site_id: int):
+        """Busca un sitio histórico por su ID"""
+        return db.session.get(cls, site_id)
+
+    @classmethod
     def get_updatable_fields(cls):
         """Retorna los campos que pueden ser actualizados directamente"""
         return [
