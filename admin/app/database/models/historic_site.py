@@ -1012,9 +1012,28 @@ class HistoricSite(Base):
         # ✅ Limpiar cache después de agregar nueva entrada
         self._clear_cache()
 
-    def soft_delete(self):
+    def soft_delete(self, user):
         """Marca como borrado"""
+
+        if isinstance(user, User):
+            user_id = user.id
+        elif isinstance(user, int):
+            u = User.find_by_id(user)
+            if not u:
+                raise ValueError(f"Usuario con ID {user} no encontrado")
+            user_id = u.id
+        else:
+            raise ValueError("El usuario debe ser una instancia de User o un ID entero")
+
+        from app.database.models.action_type import ActionType
+        action_type = ActionType.find_by_name('delete')
+        self.log_modification(
+            user=user_id,
+            action_type_id=action_type.id,
+            description=f"Registro marcado como eliminado"
+        )
         self.deleted = True
+        db.session.commit()
 
     def restore(self):
         """Restaura el registro"""
