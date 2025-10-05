@@ -35,6 +35,9 @@ def index():
     elif is_visible == '0':
         is_visible_bool = False
 
+    # Filtro de incluir eliminados
+    include_deleted = request.args.get('include_deleted', '0') == '1'
+
     # Orden
     order_by = request.args.get('order_by', type=str, default='created_at')
     order_direction = request.args.get('order_direction', type=str, default='desc')
@@ -61,7 +64,8 @@ def index():
         page=page,
         per_page=25,
         order_by=order_by,
-        order_direction=order_direction
+        order_direction=order_direction,
+        include_deleted=include_deleted
     )
 
     sites = pagination.items
@@ -84,7 +88,8 @@ def index():
         'date_to': date_to,
         'is_visible': is_visible,
         'order_by': order_by,
-        'order_direction': order_direction
+        'order_direction': order_direction,
+        'include_deleted': '1' if include_deleted else '0'
     }
 
     return render_template(

@@ -7,3 +7,4 @@ from app.controllers.historic_site.show import show
 from app.controllers.historic_site.validate import validate, approve, reject
 from app.controllers.historic_site.index import index
 from app.controllers.historic_site.delete import delete
+from app.controllers.historic_site.restore import restore

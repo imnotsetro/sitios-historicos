@@ -1076,10 +1076,14 @@ class HistoricSite(Base):
                      category_id: int = None, date_from: datetime = None,
                      date_to: datetime = None, is_visible: bool = None,
                      page: int = 1, per_page: int = 25,
-                     order_by: str = 'created_at', order_direction: str = 'desc'):
+                     order_by: str = 'created_at', order_direction: str = 'desc',
+                     include_deleted: bool = False):  # ← Nuevo parámetro
         """Búsqueda avanzada de sitios históricos"""
         import math
         from app.database.models.city import City
+
+        # Preparar execution_options
+        exec_options = {"include_deleted": True} if include_deleted else {}
 
         stmt = select(cls)
         conditions = []
@@ -1120,17 +1124,14 @@ class HistoricSite(Base):
             conditions.append(cls.created_at >= date_from)
 
         if date_to:
-            # Agregar un día completo para incluir el día seleccionado
             from datetime import timedelta
             date_to_end = date_to + timedelta(days=1)
             conditions.append(cls.created_at < date_to_end)
 
         if tags:
             from app.database.models.tag import Tag
-            # Si es una lista de IDs
             if all(isinstance(t, int) for t in tags):
                 stmt = stmt.join(cls.tags).where(Tag.id.in_(tags))
-            # Si es una lista de nombres
             elif all(isinstance(t, str) for t in tags):
                 stmt = stmt.join(cls.tags).where(Tag.name.in_(tags))
 
@@ -1159,7 +1160,6 @@ class HistoricSite(Base):
         from sqlalchemy import func
         count_stmt = select(func.count(func.distinct(cls.id)))
 
-        # Reconstruir joins para el count
         count_city_joined = False
 
         if city or province_id or order_by == 'city':
@@ -1177,14 +1177,15 @@ class HistoricSite(Base):
         if conditions:
             count_stmt = count_stmt.where(and_(*conditions))
 
-        total = db.session.execute(count_stmt).scalar()
+        # Ejecutar count con execution_options
+        total = db.session.execute(count_stmt, execution_options=exec_options).scalar()
 
         # Calcular offset
         offset = (page - 1) * per_page
 
-        # Ejecutar query
+        # Ejecutar query principal con execution_options
         stmt = stmt.limit(per_page).offset(offset)
-        items = db.session.execute(stmt).scalars().all()
+        items = db.session.execute(stmt, execution_options=exec_options).scalars().all()
 
         class SimplePagination:
             def __init__(self, items, page, per_page, total):
