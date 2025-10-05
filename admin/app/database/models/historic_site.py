@@ -358,7 +358,11 @@ class HistoricSite(Base):
             # Resolver el user_id
             from app.database.models.user import User
             if isinstance(user, int):
-                user = User.find(user)
+                user = User.find_by_id(user)
+                if not user:
+                    raise ValueError("Usuario no encontrado con el ID proporcionado")
+                elif isinstance(user, User):
+                    pass  # Ya es una instancia válida
             else:
                 raise ValueError("El usuario debe ser una instancia de User o un ID entero")
 
