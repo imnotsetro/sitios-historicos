@@ -1015,6 +1015,7 @@ class HistoricSite(Base):
     def soft_delete(self, user):
         """Marca como borrado"""
 
+        from app.database.models.user import User
         if isinstance(user, User):
             user_id = user.id
         elif isinstance(user, int):
