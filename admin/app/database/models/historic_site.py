@@ -1154,7 +1154,7 @@ class HistoricSite(Base):
         else:
             stmt = stmt.order_by(order_column.desc())
 
-        if(force_limit):
+        if force_limit:
             per_page = min(per_page, 25)
 
         # Contar registros únicos
