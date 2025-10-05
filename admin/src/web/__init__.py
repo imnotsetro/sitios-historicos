@@ -13,7 +13,6 @@ from app.controllers.historic_site import historic_site_bp
 from src.web.handlers import error
 from app.controllers.auth.login import login_bp
 from src.web.handlers.error import register_error_handlers
-from app.controllers.historic_site.csv_export import csv_export_blueprint
 from src.web.handlers.error import register_error_handlers
 from app.controllers.tag import tag_bp
 
@@ -118,7 +117,6 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(feature_flags_blueprint)
     app.register_blueprint(login_bp, url_prefix="/auth")
     app.register_blueprint(reset_db_bp)
-    app.register_blueprint(csv_export_blueprint)
 
     # Blueprints nuevos y/o ya actualizados
     app.register_blueprint(historic_site_bp)
