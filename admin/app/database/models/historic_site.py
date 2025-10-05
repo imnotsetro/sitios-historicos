@@ -1033,6 +1033,7 @@ class HistoricSite(Base):
             description=f"Registro marcado como eliminado"
         )
         self.deleted = True
+
         db.session.commit()
 
     def restore(self):
