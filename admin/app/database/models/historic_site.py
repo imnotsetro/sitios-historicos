@@ -1076,7 +1076,7 @@ class HistoricSite(Base):
                      category_id: int = None, date_from: datetime = None,
                      date_to: datetime = None, is_visible: bool = None,
                      page: int = 1, per_page: int = 25,
-                     order_by: str = 'created_at', order_direction: str = 'desc',
+                     order_by: str = 'created_at', order_direction: str = 'desc', force_limit: bool = True,
                      include_deleted: bool = False):  # ← Nuevo parámetro
         """Búsqueda avanzada de sitios históricos"""
         import math
@@ -1154,7 +1154,8 @@ class HistoricSite(Base):
         else:
             stmt = stmt.order_by(order_column.desc())
 
-        per_page = min(per_page, 25)
+        if(force_limit):
+            per_page = min(per_page, 25)
 
         # Contar registros únicos
         from sqlalchemy import func
