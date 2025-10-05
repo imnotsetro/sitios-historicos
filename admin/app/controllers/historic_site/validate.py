@@ -1,4 +1,4 @@
-from flask import render_template, redirect, url_for
+from flask import render_template, redirect, url_for, flash
 from sqlalchemy import select
 
 from app.controllers.historic_site import historic_site_bp
@@ -18,6 +18,7 @@ def approve(site_id):
     if site:
         site.is_visible = True
         db.session.commit()
+    flash("El sitio ha sido aceptado.", "success")
     return redirect(url_for("historic_site.validate"))
 
 @historic_site_bp.post("/validate/<int:site_id>/reject")
@@ -26,4 +27,5 @@ def reject(site_id):
     if site:
         site.deleted = True
         db.session.commit()
+    flash("El sitio ha sido rechazado y eliminado.", "success")
     return redirect(url_for("historic_site.validate"))
