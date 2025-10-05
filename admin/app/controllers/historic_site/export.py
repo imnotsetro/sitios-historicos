@@ -51,8 +51,16 @@ def export():
     # Convertir a Dataframes
     df = pd.DataFrame(data)
 
-    # Extraer solo las columnas necesarias
-    df_subset = df[["id","name","brief_description","city","province","latitude","longitude","conservation_status","created_at","tags"]]
+    # Definir columnas esperadas
+    columns = ["id", "name", "brief_description", "city", "province",
+               "latitude", "longitude", "conservation_status", "created_at", "tags"]
+
+    # Si no hay datos, crear un DataFrame vacío con esas columnas
+    if df.empty:
+        df_subset = pd.DataFrame(columns=columns)
+    else:
+        # Solo tomar las columnas que existan (evita KeyError si cambia el modelo)
+        df_subset = df.reindex(columns=columns)
 
     # Exportar como csv para descarga
     buffer = io.StringIO()
