@@ -1326,6 +1326,17 @@ class HistoricSite(Base):
             'total': visible_count + hidden_count
         }
 
+    def delete(self):
+        """Elimina el sitio de la base de datos"""
+        self.deleted = True
+        db.session.commit()
+
+    def toggle_visible(self):
+        """Alterna el estado de visibilidad del sitio"""
+        self.is_visible = not self.is_visible
+        db.session.commit()
+        return self.is_visible
+
     def to_dict(self, include_relations: bool = False) -> dict:
         """Convierte el sitio a diccionario"""
         data = {
