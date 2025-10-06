@@ -161,7 +161,7 @@
               <option value="">Todas</option>
               {% for at in action_types %}
               <option value="{{ at.id }}" {% if current_filters.action_type_id == at.id %}selected{% endif %}>
-                {{ at.name | replace('_', ' ') | title }}
+                {{ at.description }}
               </option>
               {% endfor %}
             </select>
@@ -223,7 +223,7 @@
           <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
             <th scope="row" class="px-4 py-4 sm:px-6 font-medium text-gray-900 dark:text-white">
               <span class="inline-block px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                {{ entry.action_type | replace('_', ' ') | title }}
+                {{ entry.action_type_rel.description }}
               </span>
             </th>
             <td class="px-4 py-4 sm:px-6">

@@ -358,7 +358,9 @@ class HistoricSite(Base):
             # Resolver el user_id
             from app.database.models.user import User
             if isinstance(user, int):
-                user = User.find(user)
+                user = User.find_by_id(user)
+            elif isinstance(user, User):
+                pass
             else:
                 raise ValueError("El usuario debe ser una instancia de User o un ID entero")
 
@@ -765,9 +767,12 @@ class HistoricSite(Base):
         return action_type
 
     @classmethod
-    def find(cls, site_id: int):
+    def find(cls, site_id: int, include_deleted: bool = False) -> Optional["HistoricSite"]:
         """Busca un sitio histórico por su ID"""
-        return db.session.get(cls, site_id)
+        exec_options = {"include_deleted": True} if include_deleted else {}
+
+        return db.session.get(cls, site_id, execution_options=exec_options)
+
 
     @classmethod
     def get_updatable_fields(cls):
@@ -1028,6 +1033,7 @@ class HistoricSite(Base):
 
         from app.database.models.action_type import ActionType
         action_type = ActionType.find_by_name('delete')
+        action_type: ActionType
         self.log_modification(
             user=user_id,
             action_type_id=action_type.id,
@@ -1036,9 +1042,31 @@ class HistoricSite(Base):
         self.deleted = True
         db.session.commit()
 
-    def restore(self):
+    def restore(self, user):
         """Restaura el registro"""
+
+        from app.database.models.user import User
+        if isinstance(user, User):
+            user_id = user.id
+        elif isinstance(user, int):
+            u = User.find_by_id(user)
+            if not u:
+                raise ValueError(f"Usuario con ID {user} no encontrado")
+            user_id = u.id
+        else:
+            raise ValueError("El usuario debe ser una instancia de User o un ID entero")
+
+        from app.database.models.action_type import ActionType
+        action_type = ActionType.find_by_name('restore')
+        action_type: ActionType
+        self.log_modification(
+            user=user_id,
+            action_type_id=action_type.id,
+            description=f"Registro marcado como restaurado"
+        )
+
         self.deleted = False
+        db.session.commit()
 
     def _clear_cache(self):
         """✅ NUEVO: Limpia el cache de propiedades calculadas"""
@@ -1076,10 +1104,14 @@ class HistoricSite(Base):
                      category_id: int = None, date_from: datetime = None,
                      date_to: datetime = None, is_visible: bool = None,
                      page: int = 1, per_page: int = 25,
-                     order_by: str = 'created_at', order_direction: str = 'desc', force_limit: bool = True):
+                     order_by: str = 'created_at', order_direction: str = 'desc', force_limit: bool = True,
+                     include_deleted: bool = False):  # ← Nuevo parámetro
         """Búsqueda avanzada de sitios históricos"""
         import math
         from app.database.models.city import City
+
+        # Preparar execution_options
+        exec_options = {"include_deleted": True} if include_deleted else {}
 
         stmt = select(cls)
         conditions = []
@@ -1120,17 +1152,14 @@ class HistoricSite(Base):
             conditions.append(cls.created_at >= date_from)
 
         if date_to:
-            # Agregar un día completo para incluir el día seleccionado
             from datetime import timedelta
             date_to_end = date_to + timedelta(days=1)
             conditions.append(cls.created_at < date_to_end)
 
         if tags:
             from app.database.models.tag import Tag
-            # Si es una lista de IDs
             if all(isinstance(t, int) for t in tags):
                 stmt = stmt.join(cls.tags).where(Tag.id.in_(tags))
-            # Si es una lista de nombres
             elif all(isinstance(t, str) for t in tags):
                 stmt = stmt.join(cls.tags).where(Tag.name.in_(tags))
 
@@ -1153,14 +1182,13 @@ class HistoricSite(Base):
         else:
             stmt = stmt.order_by(order_column.desc())
 
-        if(force_limit):
+        if force_limit:
             per_page = min(per_page, 25)
 
         # Contar registros únicos
         from sqlalchemy import func
         count_stmt = select(func.count(func.distinct(cls.id)))
 
-        # Reconstruir joins para el count
         count_city_joined = False
 
         if city or province_id or order_by == 'city':
@@ -1178,14 +1206,15 @@ class HistoricSite(Base):
         if conditions:
             count_stmt = count_stmt.where(and_(*conditions))
 
-        total = db.session.execute(count_stmt).scalar()
+        # Ejecutar count con execution_options
+        total = db.session.execute(count_stmt, execution_options=exec_options).scalar()
 
         # Calcular offset
         offset = (page - 1) * per_page
 
-        # Ejecutar query
+        # Ejecutar query principal con execution_options
         stmt = stmt.limit(per_page).offset(offset)
-        items = db.session.execute(stmt).scalars().all()
+        items = db.session.execute(stmt, execution_options=exec_options).scalars().all()
 
         class SimplePagination:
             def __init__(self, items, page, per_page, total):
