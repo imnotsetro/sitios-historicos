@@ -1,12 +1,11 @@
-from flask import Blueprint, flash, url_for, redirect, request
+from flask import flash, url_for, redirect, request
 
+from app.controllers.tag import tag_bp
 from app.database.database import db
 from app.database.models.tag import Tag
 
-tag_delete_bp = Blueprint("tag_delete_controller", __name__, url_prefix="/tag")
-
-@tag_delete_bp.route("/", methods=["POST"])
-def tag_delete():
+@tag_bp.post("/")
+def delete():
     tag_id = request.form.get('tag_id')
     try:
         Tag.__delete__(tag_id)
@@ -14,4 +13,4 @@ def tag_delete():
         db.session.rollback()
         flash(str(e), "alert")
 
-    return redirect(url_for('tag_index.tag_index'))
+    return redirect(url_for('tag.index'))

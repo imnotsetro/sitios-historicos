@@ -15,7 +15,6 @@ from app.controllers.auth.login import login_bp
 from src.web.handlers.error import register_error_handlers
 from src.web.handlers.error import register_error_handlers
 from app.controllers.tag import tag_bp
-from app.controllers.tag.delete import tag_delete_bp
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -118,8 +117,6 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(feature_flags_blueprint)
     app.register_blueprint(login_bp, url_prefix="/auth")
     app.register_blueprint(reset_db_bp)
-    app.register_blueprint(tag_delete_bp, url_prefix="/tag")
-    app.register_blueprint(tag_update_blueprint, url_prefix="/tag")
 
     # Blueprints nuevos y/o ya actualizados
     app.register_blueprint(historic_site_bp)
