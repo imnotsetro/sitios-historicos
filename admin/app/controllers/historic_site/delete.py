@@ -2,9 +2,6 @@ from flask import flash, session, jsonify
 from app.database.models.historic_site import HistoricSite
 from app.controllers.historic_site import historic_site_bp
 
-
-
-
 @historic_site_bp.post("/<int:site_id>/delete")
 def delete(site_id: int):
     site = HistoricSite.find(site_id)
