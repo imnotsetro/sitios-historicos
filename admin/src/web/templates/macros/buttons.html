@@ -94,31 +94,6 @@
     {% endif %}
 {% endmacro %}
 
-{# Macro para boton Red con link para modals #}
-{% macro button_red_with_link(text="", type="button", link=None, icon_left="", icon_right="", alt="", width="", attrs="") %}
-  {% set classes -%}
-    {{ width or 'inline-flex items-center justify-center px-5 py-2.5 text-sm' }}
-    focus:outline-none text-white bg-red-700 hover:bg-red-800
-    focus:ring-4 focus:ring-red-300 font-medium rounded-lg
-    dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900
-  {%- endset %}
-
-  {% set content -%}
-    {%- if icon_left %}<i class="{{ icon_left }}"></i>{% endif -%}
-    {%- if text %}{% if icon_left %} {% endif %}{{ text }}{% if icon_right %} {% endif %}{% endif -%}
-    {%- if icon_right %}<i class="{{ icon_right }}"></i>{% endif -%}
-  {%- endset %}
-
-  {% if link %}
-    <a href="{{ link }}" {{ attrs|safe }}
-       class="{{ classes }}"{% if alt %} aria-label="{{ alt }}"{% endif %}>{{ content }}</a>
-  {% else %}
-    <button type="{{ type }}" {{ attrs|safe }}
-            class="{{ classes }}"{% if alt %} aria-label="{{ alt }}"{% endif %}>{{ content }}</button>
-  {% endif %}
-{% endmacro %}
-
-
 {# Macro para botón Yellow #}
 {% macro button_yellow(text="", type="button", link=None, icon_left="", icon_right="", alt="", width="") %}
     {% set content %}
