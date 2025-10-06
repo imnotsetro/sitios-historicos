@@ -1,7 +1,6 @@
 from flask import Blueprint, flash, url_for, redirect, request
-from sqlalchemy import select
 
-from app.database.database import db, Base
+from app.database.database import db
 from app.database.models.tag import Tag
 
 tag_delete_bp = Blueprint("tag_delete_controller", __name__, url_prefix="/tag")
