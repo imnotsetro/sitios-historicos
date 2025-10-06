@@ -84,6 +84,7 @@ def create_initial_data():
             {'name': 'create', 'description': 'Creación de un nuevo sitio histórico'},
             {'name': 'edit', 'description': 'Modificación de datos de un sitio histórico'},
             {'name': 'delete', 'description': 'Eliminación de un sitio histórico'},
+            {'name': 'restore','description': 'Restauración de un sitio histórico'},
             {'name': 'status_change', 'description': 'Cambio en el estado de conservación'},
             {'name': 'tags_change', 'description': 'Modificación de las etiquetas asociadas'},
             {'name': 'images_change', 'description': 'Modificación de las imágenes del sitio'},
@@ -118,6 +119,8 @@ def create_initial_data():
             ('user_create', 'Crear usuario'),
             ('user_update', 'Actualizar usuario'),
             ('user_destroy', 'Eliminar usuario'),
+            ('user_block', 'Bloquear Usuario'),
+            ('user_unblock', 'Desbloquear Usuario'),
 
             # Sitios históricos
             ('historic_site_index', 'Listar sitios históricos'),
@@ -202,7 +205,7 @@ def create_initial_data():
                 'tag_destroy', 'historic_site_history_index'
             ],
             'Administrador': [
-                'user_index', 'user_show', 'user_create', 'user_update', 'user_destroy',
+                'user_index', 'user_show', 'user_create', 'user_update', 'user_destroy', 'user_block', 'user_unblock',
                 'historic_site_index', 'historic_site_show', 'historic_site_create',
                 'historic_site_update', 'historic_site_destroy', 'historic_site_export',
                 'tag_index', 'tag_create', 'tag_update', 'tag_destroy',
@@ -349,13 +352,13 @@ def create_initial_data():
         dominios = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com']
 
         roles_distribucion = (
-                ['Administrador'] * 10 +
-                ['Editor'] * 20 +
-                ['Usuario público'] * 27
+                ['Administrador'] * 1 +
+                ['Editor'] * 2 +
+                ['Usuario público'] * 4
         )
 
         usuarios_creados = 0
-        for i in range(57):
+        for i in range(7):
             dominio = dominios[i % len(dominios)]
             email = f'usuario{i + 1}@{dominio}'
 
@@ -366,7 +369,7 @@ def create_initial_data():
                 rol_nombre = roles_distribucion[i]
 
                 # Contraseña segura pero memorable: NombreApellido2024!
-                password = f'{nombre}{apellido[0]}2024!Web'
+                password = f'PasswordUser'
 
                 nuevo_usuario = User(
                     email=email,
