@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from sys import exception
 
+from flask import flash
 from setuptools import errors
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Integer, DateTime, select, and_
@@ -198,6 +199,15 @@ class Tag(Base):  # ✅ Cambiar de db.Model a Base
 
         db.session.add(tag)
         db.session.commit()
+
+    @classmethod
+    def __delete__(cls, tag_id):
+        tag = cls.find(tag_id)
+        if tag.can_be_deleted():
+            db.session.delete(tag)
+            db.session.commit()
+        else:
+            raise Exception(f"El tag '{tag_id}' no puede ser eliminado porque tiene sitios asociados.")
 
     def to_dict(self) -> dict:
         """Convierte el tag a diccionario"""
