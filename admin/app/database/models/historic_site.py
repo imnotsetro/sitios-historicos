@@ -358,7 +358,9 @@ class HistoricSite(Base):
             # Resolver el user_id
             from app.database.models.user import User
             if isinstance(user, int):
-                user = User.find(user)
+                user = User.find_by_id(user)
+            elif isinstance(user, User):
+                pass
             else:
                 raise ValueError("El usuario debe ser una instancia de User o un ID entero")
 
@@ -765,9 +767,12 @@ class HistoricSite(Base):
         return action_type
 
     @classmethod
-    def find(cls, site_id: int):
+    def find(cls, site_id: int, include_deleted: bool = False) -> Optional["HistoricSite"]:
         """Busca un sitio histórico por su ID"""
-        return db.session.get(cls, site_id)
+        exec_options = {"include_deleted": True} if include_deleted else {}
+
+        return db.session.get(cls, site_id, execution_options=exec_options)
+
 
     @classmethod
     def get_updatable_fields(cls):
@@ -1028,6 +1033,7 @@ class HistoricSite(Base):
 
         from app.database.models.action_type import ActionType
         action_type = ActionType.find_by_name('delete')
+        action_type: ActionType
         self.log_modification(
             user=user_id,
             action_type_id=action_type.id,
@@ -1036,9 +1042,31 @@ class HistoricSite(Base):
         self.deleted = True
         db.session.commit()
 
-    def restore(self):
+    def restore(self, user):
         """Restaura el registro"""
+
+        from app.database.models.user import User
+        if isinstance(user, User):
+            user_id = user.id
+        elif isinstance(user, int):
+            u = User.find_by_id(user)
+            if not u:
+                raise ValueError(f"Usuario con ID {user} no encontrado")
+            user_id = u.id
+        else:
+            raise ValueError("El usuario debe ser una instancia de User o un ID entero")
+
+        from app.database.models.action_type import ActionType
+        action_type = ActionType.find_by_name('restore')
+        action_type: ActionType
+        self.log_modification(
+            user=user_id,
+            action_type_id=action_type.id,
+            description=f"Registro marcado como restaurado"
+        )
+
         self.deleted = False
+        db.session.commit()
 
     def _clear_cache(self):
         """✅ NUEVO: Limpia el cache de propiedades calculadas"""
