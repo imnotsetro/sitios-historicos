@@ -24,8 +24,7 @@ class HistoricSiteForm(FlaskForm):
     latitude = FloatField('Latitud', validators=[DataRequired("Ingresar latitud"), NumberRange(min=-90, max=90,
                                                                                                message="La latitud debe estar entre -90 y 90")])
 
-    longitude = FloatField('Longitud', validators=[DataRequired("Ingresar longitud"), NumberRange(min=-180, max=180,
-                                                                                                  message="La longitud debe estar entre -180 y 180")])
+    longitude = FloatField('Longitud', validators=[DataRequired("Ingresar longitud")])
 
     inauguration_year = IntegerField('Año de Inauguración', description='1810')
 
