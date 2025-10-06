@@ -49,6 +49,13 @@ class Tag(Base):  # ✅ Cambiar de db.Model a Base
         return slug.strip('-')
 
     @classmethod
+    def create(cls, name: str):
+        new_tag = Tag(name=name)
+        db.session.add(new_tag)
+        db.session.commit()
+        return new_tag
+
+    @classmethod
     def get_or_create(cls, name: str):
         """✅ Obtiene un tag existente o lo crea si no existe - SQLAlchemy 2.0+"""
         slug = cls.generate_slug(name)

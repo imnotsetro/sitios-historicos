@@ -15,15 +15,13 @@ def create():
         name = form.name.data
 
         # Preguntar si el tag ya existe
-        if Tag.find_by_name(form.name.data):
+        if Tag.find_by_slug(Tag.generate_slug(form.name.data)):
             form.name.errors.append('El tag ingresado ya existe.')
             return render_template('tag/create.html', form=form), 400
 
         # Intentar añadir el tag a la BD
         try:
-            new_tag = Tag(name=name)
-            db.session.add(new_tag)
-            db.session.commit()
+            Tag.create(name)
         except Exception as e:
             db.session.rollback()
             flash("No fue posible crear el tag. Error interno.", "danger")
