@@ -10,7 +10,7 @@ import unicodedata
 
 from app.database.database import db, Base  # ✅ Cambiar de ..db a ..database y agregar Base
 from app.database.models.associations import site_tags
-from forms.tag.update import TagUpdateForm
+from app.forms.tag.update import TagUpdateForm
 
 
 class TagNameNotAvailableError(Exception):

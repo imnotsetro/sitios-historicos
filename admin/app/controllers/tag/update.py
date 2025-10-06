@@ -1,11 +1,7 @@
 from flask import Blueprint, flash, url_for, redirect, request, render_template
-from setuptools import errors
-from sqlalchemy import select
 
-
-from app.database.database import db, Base
 from app.database.models.tag import Tag, TagNameNotAvailableError, TagNameUnmodifiedError
-from forms.tag.update import TagUpdateForm
+from app.forms.tag.update import TagUpdateForm
 
 tag_update_blueprint = Blueprint("tag_update_controller", __name__, url_prefix="/tag")
 
