@@ -789,15 +789,13 @@
     <div class="relative p-4 w-full max-w-md max-h-full">
         <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
             <button type="button" class="absolute top-3 end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" data-modal-hide="deleteModal">
-                <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
-                </svg>
+                <i class="fas fa-times"></i>
                 <span class="sr-only">Cerrar modal</span>
             </button>
             <div class="p-4 md:p-5 text-center">
-                <svg class="mx-auto mb-4 text-gray-400 w-12 h-12 dark:text-gray-200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
-                </svg>
+                <div class="mx-auto mb-4 w-12 h-12 flex items-center justify-center">
+                    <i class="fas fa-exclamation-circle text-5xl text-gray-400 dark:text-gray-200"></i>
+                </div>
                 <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
                     ¿Eliminar sitio histórico?
                 </h3>
@@ -805,13 +803,21 @@
                 <p class="mb-5 text-sm text-gray-500 dark:text-gray-400">
                     Esta acción marcará el sitio como eliminado. Podrás restaurarlo posteriormente.
                 </p>
-                <form id="deleteForm" method="POST" class="inline">
-                    <button type="submit" class="text-white bg-red-600 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 dark:focus:ring-red-800 font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center">
-                        <i class="fas fa-trash mr-2"></i>Sí, eliminar
-                    </button>
-                    <button data-modal-hide="deleteModal" type="button" class="py-2.5 px-5 ms-3 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700">
-                        Cancelar
-                    </button>
+                <form id="deleteForm" method="POST" data-site-id="" class="flex flex-col sm:flex-row gap-2 justify-center">
+                    {% from 'macros/buttons.html' import button_red, button_alternative %}
+                    {{ button_red(
+                        text="Sí, eliminar",
+                        type="submit",
+                        icon_left="fas fa-trash",
+                        alt="Eliminar sitio",
+                        width="!m-0"
+                    ) }}
+                    {{ button_alternative(
+                        text="Cancelar",
+                        type="button",
+                        alt="Cancelar",
+                        width="!m-0"
+                    ) }}
                 </form>
             </div>
         </div>
@@ -823,15 +829,13 @@
     <div class="relative p-4 w-full max-w-md max-h-full">
         <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
             <button type="button" class="absolute top-3 end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" data-modal-hide="restoreModal">
-                <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
-                </svg>
+                <i class="fas fa-times"></i>
                 <span class="sr-only">Cerrar modal</span>
             </button>
             <div class="p-4 md:p-5 text-center">
-                <svg class="mx-auto mb-4 text-gray-400 w-12 h-12 dark:text-gray-200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
-                </svg>
+                <div class="mx-auto mb-4 w-12 h-12 flex items-center justify-center">
+                    <i class="fas fa-exclamation-circle text-5xl text-gray-400 dark:text-gray-200"></i>
+                </div>
                 <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
                     ¿Restaurar sitio histórico?
                 </h3>
@@ -839,13 +843,21 @@
                 <p class="mb-5 text-sm text-gray-500 dark:text-gray-400">
                     El sitio volverá a estar activo en el sistema.
                 </p>
-                <form id="restoreForm" method="POST" class="inline">
-                    <button type="submit" class="text-white bg-green-600 hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-green-300 dark:focus:ring-green-800 font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center">
-                        <i class="fas fa-undo mr-2"></i>Sí, restaurar
-                    </button>
-                    <button data-modal-hide="restoreModal" type="button" class="py-2.5 px-5 ms-3 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700">
-                        Cancelar
-                    </button>
+                <form id="restoreForm" method="POST" data-site-id="" class="flex flex-col sm:flex-row gap-2 justify-center">
+                    {% from 'macros/buttons.html' import button_green, button_alternative %}
+                    {{ button_green(
+                        text="Sí, restaurar",
+                        type="submit",
+                        icon_left="fas fa-undo",
+                        alt="Restaurar sitio",
+                        width="!m-0"
+                    ) }}
+                    {{ button_alternative(
+                        text="Cancelar",
+                        type="button",
+                        alt="Cancelar",
+                        width="!m-0"
+                    ) }}
                 </form>
             </div>
         </div>
@@ -853,31 +865,79 @@
 </div>
 
 <script>
-// Instancias únicas (una por modal)
 let deleteModalInstance = null;
 let restoreModalInstance = null;
 
-// Abre modal de eliminación usando la instancia única
 function openDeleteModal(siteId, siteName) {
   const form = document.getElementById('deleteForm');
   document.getElementById('deleteModalSiteName').textContent = siteName;
-  form.action = `/historic-site/${siteId}/delete`;
+  form.dataset.siteId = siteId;
   deleteModalInstance?.show();
 }
 
-// Abre modal de restauración usando la instancia única
 function openRestoreModal(siteId, siteName) {
   const form = document.getElementById('restoreForm');
   document.getElementById('restoreModalSiteName').textContent = siteName;
-  form.action = `/historic-site/${siteId}/restore`;
+  form.dataset.siteId = siteId;
   restoreModalInstance?.show();
+}
+
+async function handleDelete(event) {
+  event.preventDefault();
+  const form = event.target;
+  const siteId = form.dataset.siteId;
+
+  try {
+    const response = await fetch(`/historic-site/${siteId}/delete`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    const data = await response.json();
+
+    if (data.success || response.ok) {
+      deleteModalInstance?.hide();
+    }
+  } catch (error) {
+    console.error('Error al eliminar:', error);
+  } finally {
+    window.location.reload()
+  }
+}
+
+async function handleRestore(event) {
+  event.preventDefault();
+  const form = event.target;
+  const siteId = form.dataset.siteId;
+
+  try {
+    const response = await fetch(`/historic-site/${siteId}/restore`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    const data = await response.json();
+
+    if (data.success || response.ok) {
+      restoreModalInstance?.hide();
+    }
+  } catch (error) {
+    console.error('Error al restaurar:', error);
+  } finally {
+    window.location.reload()
+  }
 }
 
 document.addEventListener('DOMContentLoaded', function () {
   const deleteModalElement = document.getElementById('deleteModal');
   const restoreModalElement = document.getElementById('restoreModal');
+  const deleteForm = document.getElementById('deleteForm');
+  const restoreForm = document.getElementById('restoreForm');
 
-  // 1) Crear UNA instancia por modal (y guardarla)
   if (deleteModalElement) {
     deleteModalInstance = new Modal(deleteModalElement, {
       backdrop: 'dynamic',
@@ -885,6 +945,7 @@ document.addEventListener('DOMContentLoaded', function () {
       closable: true
     });
   }
+
   if (restoreModalElement) {
     restoreModalInstance = new Modal(restoreModalElement, {
       backdrop: 'dynamic',
@@ -893,10 +954,18 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // 2) Refuerzo: cerrar explícitamente al tocar "Cancelar"
+  if (deleteForm) {
+    deleteForm.addEventListener('submit', handleDelete);
+  }
+
+  if (restoreForm) {
+    restoreForm.addEventListener('submit', handleRestore);
+  }
+
   document.querySelectorAll('[data-modal-hide="deleteModal"]').forEach(btn => {
     btn.addEventListener('click', () => deleteModalInstance?.hide());
   });
+
   document.querySelectorAll('[data-modal-hide="restoreModal"]').forEach(btn => {
     btn.addEventListener('click', () => restoreModalInstance?.hide());
   });
