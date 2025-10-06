@@ -15,7 +15,6 @@ from app.controllers.auth.login import login_bp
 from src.web.handlers.error import register_error_handlers
 from src.web.handlers.error import register_error_handlers
 from app.controllers.tag import tag_bp
-from app.controllers.tag.delete import tag_delete_bp
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
