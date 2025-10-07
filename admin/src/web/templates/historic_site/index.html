@@ -468,15 +468,25 @@
                   {% endif %}
 
                   {% if s.deleted %}
+                    {% if can_delete %}
                     <div onclick="openRestoreModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')">
                       {% from 'macros/buttons.html' import button_green %}
                       {{ button_green(text="Restaurar", type="button", icon_left="fas fa-undo", alt="Restaurar", width="px-4 py-2 text-sm whitespace-nowrap") }}
                     </div>
+                    {% else %}
+                      {% from 'macros/buttons.html' import button_disabled %}
+                      {{ button_disabled(text="Restaurar", icon_left="fas fa-undo", alt="Sin permiso", width="px-4 py-2 text-sm whitespace-nowrap") }}
+                    {% endif %}
                   {% else %}
+                    {% if can_delete %}
                     <div onclick="openDeleteModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')">
                       {% from 'macros/buttons.html' import button_red %}
                       {{ button_red(text="Eliminar", type="button", icon_left="fas fa-trash", alt="Eliminar", width="px-4 py-2 text-sm whitespace-nowrap") }}
                     </div>
+                    {% else %}
+                      {% from 'macros/buttons.html' import button_disabled %}
+                      {{ button_disabled(text="Eliminar", icon_left="fas fa-trash", alt="Sin permiso", width="px-4 py-2 text-sm whitespace-nowrap") }}
+                    {% endif %}
                   {% endif %}
                 </div>
               </div>
@@ -572,15 +582,25 @@
                   {% endif %}
 
                   {% if s.deleted %}
+                    {% if can_delete %}
                     <div onclick="openRestoreModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')">
                       {% from 'macros/buttons.html' import button_green %}
                       {{ button_green(text="Restaurar", type="button", icon_left="fas fa-undo", alt="Restaurar", width="px-3 py-2") }}
                     </div>
+                    {% else %}
+                      {% from 'macros/buttons.html' import button_disabled %}
+                      {{ button_disabled(text="Restaurar", icon_left="fas fa-undo", alt="Sin permiso", width="px-4 py-2 text-sm whitespace-nowrap") }}
+                    {% endif %}
                   {% else %}
+                    {% if can_delete %}
                     <div onclick="openDeleteModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')">
                       {% from 'macros/buttons.html' import button_red %}
                       {{ button_red(text="Eliminar", type="button", icon_left="fas fa-trash", alt="Eliminar", width="px-3 py-2") }}
                     </div>
+                    {% else %}
+                        {% from 'macros/buttons.html' import button_disabled %}
+                        {{ button_disabled(text="Eliminar", icon_left="fas fa-trash", alt="Sin permiso", width="px-4 py-2 text-sm whitespace-nowrap") }}
+                    {% endif %}
                   {% endif %}
                 </div>
               </div>
@@ -681,15 +701,25 @@
                   {% endif %}
 
                   {% if s.deleted %}
+                    {% if can_delete %}
                     <div onclick="openRestoreModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')">
                       {% from 'macros/buttons.html' import button_green %}
-                      {{ button_green(text="Restaurar", type="button", icon_left="fas fa-undo", alt="Restaurar", width="w-full justify-center !m-0") }}
+                      {{ button_green(text="Restaurar", type="button", icon_left="fas fa-undo", alt="Restaurar", width="px-3 py-2") }}
                     </div>
+                    {% else %}
+                      {% from 'macros/buttons.html' import button_disabled %}
+                      {{ button_disabled(text="Restaurar", icon_left="fas fa-undo", alt="Sin permiso", width="px-4 py-2 text-sm whitespace-nowrap") }}
+                    {% endif %}
                   {% else %}
+                    {% if can_delete %}
                     <div onclick="openDeleteModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')">
                       {% from 'macros/buttons.html' import button_red %}
                       {{ button_red(text="Eliminar", type="button", icon_left="fas fa-trash", alt="Eliminar", width="w-full justify-center !m-0") }}
                     </div>
+                    {% else %}
+                        {% from 'macros/buttons.html' import button_disabled %}
+                        {{ button_disabled(text="Eliminar", icon_left="fas fa-trash", alt="Sin permiso", width="px-4 py-2 text-sm whitespace-nowrap") }}
+                    {% endif %}
                   {% endif %}
                 </div>
               </div>
@@ -790,15 +820,25 @@
                   {% endif %}
 
                   {% if s.deleted %}
-                    <div onclick="openRestoreModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')" class="flex-1">
+                    {% if can_delete %}
+                    <div onclick="openRestoreModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')">
                       {% from 'macros/buttons.html' import button_green %}
-                      {{ button_green(text="Restaurar", type="button", icon_left="fas fa-undo", alt="Restaurar", width="w-full justify-center text-sm !m-0") }}
+                      {{ button_green(text="Restaurar", type="button", icon_left="fas fa-undo", alt="Restaurar", width="px-3 py-2") }}
                     </div>
+                    {% else %}
+                      {% from 'macros/buttons.html' import button_disabled %}
+                      {{ button_disabled(text="Restaurar", icon_left="fas fa-undo", alt="Sin permiso", width="px-4 py-2 text-sm whitespace-nowrap") }}
+                    {% endif %}
                   {% else %}
-                    <div onclick="openDeleteModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')" class="flex-1">
+                    {% if can_delete %}
+                    <div onclick="openDeleteModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')">
                       {% from 'macros/buttons.html' import button_red %}
-                      {{ button_red(text="Eliminar", type="button", icon_left="fas fa-trash", alt="Eliminar", width="w-full justify-center text-sm !m-0") }}
+                      {{ button_red(text="Eliminar", type="button", icon_left="fas fa-trash", alt="Eliminar", width="w-full justify-center !m-0") }}
                     </div>
+                    {% else %}
+                        {% from 'macros/buttons.html' import button_disabled %}
+                        {{ button_disabled(text="Eliminar", icon_left="fas fa-trash", alt="Sin permiso", width="px-4 py-2 text-sm whitespace-nowrap") }}
+                    {% endif %}
                   {% endif %}
                 </div>
               </div>
