@@ -704,7 +704,7 @@
                     {% if can_delete %}
                     <div onclick="openRestoreModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')">
                       {% from 'macros/buttons.html' import button_green %}
-                      {{ button_green(text="Restaurar", type="button", icon_left="fas fa-undo", alt="Restaurar", width="px-3 py-2") }}
+                      {{ button_green(text="Restaurar", type="button", icon_left="fas fa-undo", alt="Restaurar", width="w-full justify-center !m-0") }}
                     </div>
                     {% else %}
                       {% from 'macros/buttons.html' import button_disabled %}
@@ -821,9 +821,9 @@
 
                   {% if s.deleted %}
                     {% if can_delete %}
-                    <div onclick="openRestoreModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')">
+                    <div onclick="openRestoreModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')" class="flex-1">
                       {% from 'macros/buttons.html' import button_green %}
-                      {{ button_green(text="Restaurar", type="button", icon_left="fas fa-undo", alt="Restaurar", width="px-3 py-2") }}
+                       {{ button_green(text="Restaurar", type="button", icon_left="fas fa-undo", alt="Restaurar", width="w-full justify-center text-sm !m-0") }}
                     </div>
                     {% else %}
                       {% from 'macros/buttons.html' import button_disabled %}
@@ -831,9 +831,9 @@
                     {% endif %}
                   {% else %}
                     {% if can_delete %}
-                    <div onclick="openDeleteModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')">
+                    <div onclick="openDeleteModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')" class="flex-1">
                       {% from 'macros/buttons.html' import button_red %}
-                      {{ button_red(text="Eliminar", type="button", icon_left="fas fa-trash", alt="Eliminar", width="w-full justify-center !m-0") }}
+                      {{ button_red(text="Eliminar", type="button", icon_left="fas fa-trash", alt="Eliminar", width="w-full justify-center text-sm !m-0") }}
                     </div>
                     {% else %}
                         {% from 'macros/buttons.html' import button_disabled %}
