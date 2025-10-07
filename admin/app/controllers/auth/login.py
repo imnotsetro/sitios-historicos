@@ -28,13 +28,16 @@ def login():
         mantenimiento = maintenance_mode and maintenance_mode.is_enabled
         if mantenimiento and not usuario.is_system_admin:
             abort(503, description=maintenance_mode.maintenance_message)
-        elif mantenimiento and usuario.is_system_admin:
-            return redirect(url_for("feature_flags.list_feature_flags"))
 
         session["user_id"] = usuario.id
         session['first_name'] = usuario.first_name
         session['last_name'] = usuario.last_name
         session['email'] = usuario.email
+
+        if mantenimiento and usuario.is_system_admin:
+            return redirect(url_for("feature_flags.list_feature_flags"))
+
+        return redirect("/")
 
         return redirect("/")
 
