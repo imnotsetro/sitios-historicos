@@ -204,10 +204,11 @@ def create_initial_data():
                 'historic_site_reject', 'tag_index', 'tag_create', 'tag_update',
                 'tag_destroy', 'historic_site_history_index'
             ],
+            # Roles Admin
             'Administrador': [
                 'user_index', 'user_show', 'user_create', 'user_update', 'user_destroy', 'user_block', 'user_unblock',
                 'historic_site_index', 'historic_site_show', 'historic_site_create',
-                'historic_site_update', 'historic_site_destroy', 'historic_site_export',
+                'historic_site_update', 'historic_site_delete', 'historic_site_restore', 'historic_site_export',
                 'tag_index', 'tag_create', 'tag_update', 'tag_destroy',
                 'historic_site_history_index', 'historic_site_validate',
                 'historic_site_approve', 'historic_site_reject',
