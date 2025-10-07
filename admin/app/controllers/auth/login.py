@@ -20,6 +20,10 @@ def login():
             form.email.errors.append("Credenciales incorrectas.")
             return render_template("login.html", form=form)
 
+        if not usuario.is_active:
+            form.email.errors.append("El usuario esta bloqueado.")
+            return render_template("login.html", form=form)
+
         maintenance_mode = feature_flag.FeatureFlag.get_flag_by_name('admin_maintenance_mode')
 
         if maintenance_mode and maintenance_mode.is_enabled and not usuario.is_system_admin:
