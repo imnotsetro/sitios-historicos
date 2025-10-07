@@ -200,7 +200,7 @@ class Tag(Base):  # ✅ Cambiar de db.Model a Base
             db.session.delete(tag)
             db.session.commit()
         else:
-            raise Exception(f"El tag '{tag_id}' no puede ser eliminado porque tiene sitios asociados.")
+            raise Exception(f"El tag '{tag.name}' no puede ser eliminado porque tiene sitios asociados.")
 
     def to_dict(self) -> dict:
         """Convierte el tag a diccionario"""
