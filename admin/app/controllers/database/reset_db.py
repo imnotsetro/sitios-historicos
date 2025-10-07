@@ -5,13 +5,13 @@ import os
 reset_db_bp = Blueprint('reset_db', __name__, url_prefix='/admin')
 
 
-@reset_db_bp.route('/reset-database')
+@reset_db_bp.route('/78deb2a6-84cc-434f-9dbc-d819bc20baff')
 def reset_db_page():
     """Página para mostrar el formulario de reset de base de datos"""
     return render_template('reset_db.html')
 
 
-@reset_db_bp.route('/reset-database', methods=['POST'])
+@reset_db_bp.route('/78deb2a6-84cc-434f-9dbc-d819bc20baff', methods=['POST'])
 def reset_db():
     """Endpoint para ejecutar el reset de base de datos"""
 
@@ -167,7 +167,7 @@ def reset_db():
             return redirect(url_for('reset_db.reset_db_page'))
 
         # Obtener la clave maestra desde variable de entorno
-        master_key = "clavesupersecreta1234"
+        master_key = "bjkfeb43FDW892e45&/%4ndw"
 
         if not master_key:
             flash('Clave maestra no configurada en el servidor', 'error')
