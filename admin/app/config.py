@@ -23,6 +23,10 @@ class ProductionConfig(Config):
     DEBUG = False
     FLASK_DEBUG = 0
 
+    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = 'Lax'
+
     SQLALCHEMY_DATABASE_URI = environ.get("DATABASE_URL", Config.SQLALCHEMY_DATABASE_URI)
 
 class DevelopmentConfig(Config):

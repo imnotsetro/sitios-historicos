@@ -1,5 +1,7 @@
-from flask import Flask, render_template, flash, redirect, url_for, jsonify, request, session, abort
+from flask import Flask, render_template, redirect, url_for, request, abort, session
 from datetime import datetime
+
+from flask_session import Session
 
 from app.config import config
 from app.controllers.database.reset_db import reset_db_bp
@@ -27,6 +29,9 @@ def create_app(env="development", static_folder="../../static"):
 
     init_db(app)
 
+    s = Session()
+    s.init_app(app)
+
     @app.context_processor
     def inject_user_data():
         logged_in = 'user_id' in session
@@ -36,9 +41,17 @@ def create_app(env="development", static_folder="../../static"):
         is_system_admin = False
         user = None
         if logged_in:
-            from app.database.models import User
-            user = User.find_by_id(session['user_id'])
-            is_system_admin = bool(user and user.is_system_admin)
+            try:
+                from app.database.models import User
+                from flask import current_app
+
+                # Verificar que db esté inicializada con esta app
+                if hasattr(current_app, 'extensions') and 'sqlalchemy' in current_app.extensions:
+                    user = User.find_by_id(session['user_id'])
+                    is_system_admin = bool(user and user.is_system_admin)
+            except RuntimeError:
+                # Si hay error de contexto de app o db no inicializada, simplemente ignorar
+                pass
 
         return {
             'is_authenticated': logged_in,
@@ -78,7 +91,7 @@ def create_app(env="development", static_folder="../../static"):
         # En caso de no estar logueado
         if 'user_id' not in session:
             # Permitir acceso a rutas exentas
-            if request.endpoint in ['loginController.login', 'setup_db', 'test_db', 'reset_db.reset_db_page', 'reset_db.reset_db', 'feature_flags.list_feature_flags', 'feature_flags.toggle_feature_flag']:
+            if request.endpoint in ['loginController.login']:
                 return None
             # Otras rutas, a casa pete
             else:
@@ -91,6 +104,16 @@ def create_app(env="development", static_folder="../../static"):
             session.clear()
             abort(401)
 
+        maintenance_mode = feature_flag.get_flag_by_name('admin_maintenance_mode')
+
+        if maintenance_mode and maintenance_mode.is_enabled \
+        and request.endpoint not in ['feature_flags.list_feature_flags', 'feature_flags.toggle_feature_flag', 'loginController.logout']:
+            if not user.is_system_admin:
+                session.clear()
+                abort(503, description=maintenance_mode.maintenance_message or "El sistema está en mantenimiento.")
+            else:
+                return redirect(url_for('feature_flags.list_feature_flags'))
+
         # Si ya inició sesión, su cuenta está activa y quiere acceder al login,
         # o es medio marmota o quiere hacer cosas que no debe. Al home directo.
         if request.endpoint == 'loginController.login':
@@ -102,11 +125,6 @@ def create_app(env="development", static_folder="../../static"):
         # Si no tiene permisos, a casa pete.
         if not user.has_permission(request.endpoint.replace(".", "_")):
             abort(403)
-
-        maintenance_mode = feature_flag.get_flag_by_name('admin_maintenance_mode')
-
-        if maintenance_mode and maintenance_mode.is_enabled:
-            abort(503, description=feature_flag.get_maintenance_message('admin_maintenance_mode'))
 
         return None
 
