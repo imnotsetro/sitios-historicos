@@ -127,7 +127,8 @@ def create_initial_data():
             ('historic_site_show', 'Ver detalle de sitio histórico'),
             ('historic_site_create', 'Crear sitio histórico'),
             ('historic_site_update', 'Actualizar sitio histórico'),
-            ('historic_site_destroy', 'Eliminar sitio histórico'),
+            ('historic_site_delete', 'Eliminar sitio histórico'),
+            ('historic_site_restore', 'Restaurar un sitio historico eliminado'),
             ('historic_site_export', 'Exportar sitios históricos'),
             ('historic_site_history_index', 'Ver historial de sitios históricos'),
             ('historic_site_validate', 'Ver los sitios históricos pendientes de validación'),
@@ -204,7 +205,6 @@ def create_initial_data():
                 'historic_site_reject', 'tag_index', 'tag_create', 'tag_update',
                 'tag_destroy', 'historic_site_history_index'
             ],
-            # Roles Admin
             'Administrador': [
                 'user_index', 'user_show', 'user_create', 'user_update', 'user_destroy', 'user_block', 'user_unblock',
                 'historic_site_index', 'historic_site_show', 'historic_site_create',
