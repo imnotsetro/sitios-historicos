@@ -887,7 +887,7 @@
                     Esta acción marcará el sitio como eliminado. Podrás restaurarlo posteriormente.
                 </p>
                 <form id="deleteForm" method="POST" data-site-id="" class="flex flex-col sm:flex-row gap-2 justify-center">
-                    {% from 'macros/buttons.html' import button_red, button_alternative %}
+                    {% from 'macros/buttons.html' import button_red %}
                     {{ button_red(
                         text="Sí, eliminar",
                         type="submit",
@@ -895,12 +895,12 @@
                         alt="Eliminar sitio",
                         width="!m-0"
                     ) }}
-                    {{ button_alternative(
-                        text="Cancelar",
-                        type="button",
-                        alt="Cancelar",
-                        width="!m-0"
-                    ) }}
+                    <!-- Botón Cancelar con data-modal-hide -->
+                    <button type="button"
+                            data-modal-hide="deleteModal"
+                            class="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-gray-200 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600 !m-0">
+                        Cancelar
+                    </button>
                 </form>
             </div>
         </div>
@@ -927,7 +927,7 @@
                     El sitio volverá a estar activo en el sistema.
                 </p>
                 <form id="restoreForm" method="POST" data-site-id="" class="flex flex-col sm:flex-row gap-2 justify-center">
-                    {% from 'macros/buttons.html' import button_green, button_alternative %}
+                    {% from 'macros/buttons.html' import button_green %}
                     {{ button_green(
                         text="Sí, restaurar",
                         type="submit",
@@ -935,12 +935,12 @@
                         alt="Restaurar sitio",
                         width="!m-0"
                     ) }}
-                    {{ button_alternative(
-                        text="Cancelar",
-                        type="button",
-                        alt="Cancelar",
-                        width="!m-0"
-                    ) }}
+                    <!-- Botón Cancelar con data-modal-hide -->
+                    <button type="button"
+                            data-modal-hide="restoreModal"
+                            class="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-gray-200 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600 !m-0">
+                        Cancelar
+                    </button>
                 </form>
             </div>
         </div>
@@ -1044,14 +1044,6 @@ document.addEventListener('DOMContentLoaded', function () {
   if (restoreForm) {
     restoreForm.addEventListener('submit', handleRestore);
   }
-
-  document.querySelectorAll('[data-modal-hide="deleteModal"]').forEach(btn => {
-    btn.addEventListener('click', () => deleteModalInstance?.hide());
-  });
-
-  document.querySelectorAll('[data-modal-hide="restoreModal"]').forEach(btn => {
-    btn.addEventListener('click', () => restoreModalInstance?.hide());
-  });
 });
 </script>
 {% endblock %}
