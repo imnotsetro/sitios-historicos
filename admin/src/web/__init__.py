@@ -41,9 +41,17 @@ def create_app(env="development", static_folder="../../static"):
         is_system_admin = False
         user = None
         if logged_in:
-            from app.database.models import User
-            user = User.find_by_id(session['user_id'])
-            is_system_admin = bool(user and user.is_system_admin)
+            try:
+                from app.database.models import User
+                from flask import current_app
+
+                # Verificar que db esté inicializada con esta app
+                if hasattr(current_app, 'extensions') and 'sqlalchemy' in current_app.extensions:
+                    user = User.find_by_id(session['user_id'])
+                    is_system_admin = bool(user and user.is_system_admin)
+            except RuntimeError:
+                # Si hay error de contexto de app o db no inicializada, simplemente ignorar
+                pass
 
         return {
             'is_authenticated': logged_in,
