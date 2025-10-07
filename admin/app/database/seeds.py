@@ -583,16 +583,17 @@ def create_argentina_provinces_and_cities():
 
 
 def create_historic_sites_with_history():
-    """Crea sitios históricos con fechas variadas y registros de historial"""
+    """Crea sitios históricos con fechas variadas y registros de historial predefinidos"""
     try:
         from app.database.models.historic_site import HistoricSite
         from app.database.models.user import User
         from app.database.models.tag import Tag
         from app.database.models.action_type import ActionType
+        from app.database.models.site_history import SiteHistory
 
         print("\n🏛️ Creando sitios históricos con historial...")
 
-        # Obtener usuarios para asignar como creadores y modificadores
+        # Obtener usuarios para asignar como creadores
         users = db.session.execute(select(User)).scalars().all()
         if not users:
             print("❌ No hay usuarios disponibles")
@@ -602,7 +603,7 @@ def create_historic_sites_with_history():
         tags = db.session.execute(select(Tag)).scalars().all()
         tag_ids = [tag.id for tag in tags]
 
-        # Obtener action types
+        # Cargar todos los action types existentes al inicio
         action_types_dict = {}
         all_action_types = db.session.execute(select(ActionType)).scalars().all()
         for at in all_action_types:
@@ -819,21 +820,6 @@ def create_historic_sites_with_history():
                 'is_visible': True,
                 'tag_names': ['Inmigración', 'Italiano', 'Patrimonio cultural'],
                 'days_ago': 3
-            },
-            {
-                'name': 'Palacio Barolo',
-                'brief_description': 'Edificio inspirado en la Divina Comedia de Dante',
-                'full_description': 'El Palacio Barolo fue diseñado por el arquitecto italiano Mario Palanti inspirándose en la Divina Comedia. Con 100 metros de altura, fue el edificio más alto de Sudamérica en su época.',
-                'city': 'Monserrat',
-                'province': 'Ciudad Autónoma de Buenos Aires',
-                'latitude': -34.6095,
-                'longitude': -58.3859,
-                'conservation_status': 'Bueno',
-                'category': 'Arquitectura',
-                'inauguration_year': 1923,
-                'is_visible': False,  # Pendiente de validación
-                'tag_names': ['Italiano', 'Siglo XX', 'Patrimonio cultural'],
-                'days_ago': 1
             },
             {
                 'name': 'Obelisco de Buenos Aires',
@@ -1328,25 +1314,37 @@ def create_historic_sites_with_history():
                 site.created_at = creation_date
                 site.updated_at = creation_date
 
-                # También modificar la fecha del registro de historial de creación
-                if site.history:
-                    site.history[0].created_at = creation_date
+                # Modificar la fecha del registro de historial de creación
+                creation_history = db.session.execute(
+                    select(SiteHistory)
+                    .join(ActionType, SiteHistory.action_type_id == ActionType.id)
+                    .where(
+                        SiteHistory.site_id == site.id,
+                        ActionType.name == 'create'
+                    )
+                    .order_by(SiteHistory.created_at.asc())
+                    .limit(1)
+                ).scalar_one_or_none()
+
+                if creation_history:
+                    creation_history.created_at = creation_date
 
                 db.session.flush()
 
-                # Agregar modificaciones al historial (mismo usuario creador)
+                # Agregar modificaciones predefinidas al historial
                 modifications = generate_modifications_for_site(
                     site, creator, creation_date, action_types_dict, tag_ids
                 )
 
-                for mod in modifications:
-                    db.session.flush()
+                if modifications:
+                    print(f"  ✅ Sitio creado con {len(modifications)} modificaciones: {site.name}")
+                else:
+                    print(f"  ✅ Sitio creado: {site.name}")
 
                 sites_created += 1
-                print(f"  ✅ Sitio creado con historial: {site_data['name']}")
 
             except Exception as e:
-                print(f"  ❌ Error al crear {site_data['name']}: {str(e)}")
+                print(f"  ❌ Error al crear {site_data.get('name', 'desconocido')}: {str(e)}")
                 db.session.rollback()
                 continue
 
@@ -1365,103 +1363,91 @@ def create_historic_sites_with_history():
         db.session.rollback()
         return False
 
-
 def generate_modifications_for_site(site, creator_user, creation_date, action_types_dict, all_tag_ids):
-    """Genera modificaciones aleatorias para un sitio histórico realizadas por el mismo usuario creador"""
+    """
+    Genera 4 modificaciones predefinidas para cada sitio histórico:
+    - 2 registros de 'edit'
+    - 1 registro de 'status_change'
+    - 1 registro de 'edit'
+
+    Todos realizados por el mismo usuario que creó el sitio.
+    """
     from app.database.models.site_history import SiteHistory
+    from app.database.models.action_type import ActionType
 
     modifications = []
     current_date = creation_date
 
-    # Número aleatorio de modificaciones (1 a 5)
-    num_modifications = random.randint(1, 5)
-
-    modification_types = [
-        'name_changed',
-        'brief_description_changed',
-        'conservation_status_changed',
-        'tags_changed',
-        'is_visible_changed'
+    # Definir las 4 modificaciones en orden
+    modification_sequence = [
+        {
+            'action_type_name': 'edit',
+            'description': 'Actualización de descripción breve',
+            'days_after': 7
+        },
+        {
+            'action_type_name': 'edit',
+            'description': 'Corrección de datos históricos',
+            'days_after': 7  # 14 días desde la creación
+        },
+        {
+            'action_type_name': 'status_change',
+            'description': 'Actualización del estado de conservación',
+            'days_after': 7  # 21 días desde la creación
+        },
+        {
+            'action_type_name': 'edit',
+            'description': 'Mejora en la información del sitio',
+            'days_after': 7  # 28 días desde la creación
+        }
     ]
 
-    for i in range(num_modifications):
-        # Avanzar entre 3 y 30 días
-        days_forward = random.randint(3, 30)
-        current_date = current_date + timedelta(days=days_forward)
+    for modification_data in modification_sequence:
+        # Calcular nueva fecha (incrementar desde la última fecha)
+        current_date = current_date + timedelta(days=modification_data['days_after'])
 
         # No superar la fecha actual
         if current_date > datetime.now(timezone.utc):
             break
 
-        # Usar el mismo usuario creador para las modificaciones
-        modifier = creator_user
+        # Obtener o buscar el ActionType
+        action_type_name = modification_data['action_type_name']
 
-        # Seleccionar tipo de modificación
-        mod_type = random.choice(modification_types)
-
-        # Crear o buscar el action type
-        if mod_type not in action_types_dict:
-            from app.database.models.action_type import ActionType
-            action_type = ActionType.create(
-                name=mod_type,
-                description=f"Cambio en {mod_type.replace('_', ' ')}"
-            )
-            action_types_dict[mod_type] = action_type
+        if action_type_name not in action_types_dict:
+            # Buscar en BD
+            action_type = ActionType.find_by_name(action_type_name)
+            if action_type:
+                action_types_dict[action_type_name] = action_type
+            else:
+                # Si no existe, crearlo
+                action_type = ActionType.create(
+                    name=action_type_name,
+                    description=f"Modificación de tipo {action_type_name}"
+                )
+                action_types_dict[action_type_name] = action_type
         else:
-            action_type = action_types_dict[mod_type]
+            action_type = action_types_dict[action_type_name]
 
-        # Generar descripción según el tipo
-        description = generate_modification_description(mod_type, site)
+        # Crear entrada de historial usando el método del modelo
+        try:
+            history_entry = SiteHistory.create(
+                site_id=site.id,
+                user_id=creator_user.id,
+                action_type_id=action_type.id,
+                description=modification_data['description']
+            )
 
-        # Crear entrada de historial
-        history_entry = SiteHistory.create(
-            site_id=site.id,
-            user_id=modifier.id,
-            action_type_id=action_type.id,
-            description=description
-        )
+            # Modificar la fecha manualmente
+            history_entry.created_at = current_date
+            db.session.flush()
 
-        # Modificar la fecha
-        history_entry.created_at = current_date
+            modifications.append(history_entry)
 
-        modifications.append(history_entry)
+        except Exception as e:
+            print(f"    ⚠️  Error al crear historial para {site.name}: {str(e)}")
+            continue
 
     return modifications
-
-
-def generate_modification_description(mod_type, site):
-    """Genera descripciones realistas para cada tipo de modificación"""
-
-    descriptions = {
-        'name_changed': [
-            f"'{site.name}' → '{site.name} (actualizado)'",
-            f"Corrección ortográfica en el nombre",
-            f"Actualización del nombre oficial"
-        ],
-        'brief_description_changed': [
-            f"Descripción actualizada con mayor detalle",
-            f"Corrección de información histórica",
-            f"Mejora en la redacción"
-        ],
-        'conservation_status_changed': [
-            f"'Bueno' → 'Regular'",
-            f"'Regular' → 'Bueno'",
-            f"'Malo' → 'Regular'"
-        ],
-        'tags_changed': [
-            f"Se agregaron tags: Colonial, Arquitectura religiosa",
-            f"Se removió tag: Industrial",
-            f"Actualización de categorización"
-        ],
-        'is_visible_changed': [
-            f"False → True",
-            f"True → False",
-            f"Publicación aprobada"
-        ]
-    }
-
-    return random.choice(descriptions.get(mod_type, ["Modificación realizada"]))
-
 
 def _get_random_tags(tag_ids, preferred_tag_names):
     """Helper para obtener IDs de tags, priorizando los nombres preferidos"""
