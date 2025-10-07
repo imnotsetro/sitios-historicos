@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort
 
 from app.database.models import feature_flag
 from app.database.models.user import User
@@ -21,14 +21,15 @@ def login():
             return render_template("login.html", form=form)
 
         if not usuario.is_active:
-            form.email.errors.append("El usuario esta bloqueado.")
-            return render_template("login.html", form=form)
+            abort(403,"Tu cuenta se encuentra temporalmente bloqueada. Por favor, contactá al administrador para resolver el problema.")
 
         maintenance_mode = feature_flag.FeatureFlag.get_flag_by_name('admin_maintenance_mode')
 
-        if maintenance_mode and maintenance_mode.is_enabled and not usuario.is_system_admin:
-            flash("El sistema esta en mantenimiento.", "warning")
-            return redirect("/")
+        mantenimiento = maintenance_mode and maintenance_mode.is_enabled
+        if mantenimiento and not usuario.is_system_admin:
+            abort(503, description=maintenance_mode.maintenance_message)
+        elif mantenimiento and usuario.is_system_admin:
+            return redirect(url_for("feature_flags.list_feature_flags"))
 
         session["user_id"] = usuario.id
         session['first_name'] = usuario.first_name
