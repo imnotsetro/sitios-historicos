@@ -27,7 +27,7 @@ def login():
 
         mantenimiento = maintenance_mode and maintenance_mode.is_enabled
         if mantenimiento and not usuario.is_system_admin:
-            abort(503,"Modo mantenimiento activado. Las funciones habituales están inhabilitadas. Sepa disculpar las molestias.")
+            abort(503, description=maintenance_mode.maintenance_message)
         elif mantenimiento and usuario.is_system_admin:
             return redirect(url_for("feature_flags.list_feature_flags"))
 
