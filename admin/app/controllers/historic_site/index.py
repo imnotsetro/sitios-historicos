@@ -1,5 +1,6 @@
-from flask import render_template, request, url_for
+from flask import render_template, request, session
 from app.controllers.historic_site import historic_site_bp
+from app.database.models import User
 from app.database.models.historic_site import HistoricSite
 from app.database.models.conservation_status import ConservationStatus
 from app.database.models.site_category import SiteCategory
@@ -18,6 +19,10 @@ def index():
     conservation_status_id = request.args.get('conservation_status_id', type=int, default=None)
     category_id = request.args.get('category_id', type=int, default=None)
     tag_ids = request.args.getlist('tag_ids', type=int)
+
+    # Permiso de delete del usuario
+    user = User.find_by_id(session['user_id'])
+    can_delete = user.has_permission('historic_site_delete')
 
     # Filtros de fecha
     date_from = request.args.get('date_from', type=str, default=None)
@@ -100,5 +105,6 @@ def index():
         conservation_statuses=conservation_statuses,
         categories=categories,
         tags=tags,
-        active_filters=active_filters
+        active_filters=active_filters,
+        can_delete=can_delete
     )
