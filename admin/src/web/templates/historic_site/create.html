@@ -73,7 +73,7 @@
                 <div class="md:col-span-2">{{ render_field(form.conservation_status_id) }}</div>
                 <div class="md:col-span-2">{{ render_field(form.tag_ids) }}</div>
                 <!-- Esto se muestra solo si el usuario tiene permisos para gestionar tags -->
-                {% if user.has_permission('tags_index') %}
+                {% if user.has_permission('tag_index') %}
                   <div class="md:col-span-2 text-sm text-gray-600 dark:text-gray-400">
                     <i class="fas fa-tags mr-1"></i>
                     ¿No encuentra el tag que busca?
