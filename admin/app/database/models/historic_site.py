@@ -174,6 +174,7 @@ class HistoricSite(Base):
                 select(SiteHistory)
                 .where(SiteHistory.site_id == self.id)
                 .order_by(SiteHistory.created_at.desc())
+                .limit(1)
             ).scalar_one_or_none()
 
             self._last_modified_by_cache = last_entry.user if last_entry else None
@@ -196,6 +197,7 @@ class HistoricSite(Base):
                 select(SiteHistory)
                 .where(SiteHistory.site_id == self.id)
                 .order_by(SiteHistory.created_at.desc())
+                .limit(1)
             ).scalar_one_or_none()
 
             self._last_modified_at_cache = last_entry.created_at if last_entry else self.created_at
