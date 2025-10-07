@@ -52,6 +52,7 @@ class FeatureFlag(Base):
             self.maintenance_message = maintenance_message
         self.last_modified_by_id = user.id
         self.last_modified_at = datetime.now(timezone.utc)
+        db.session.commit()
 
     @classmethod
     def find(cls, id: int):

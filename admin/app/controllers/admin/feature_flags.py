@@ -54,7 +54,6 @@ def toggle_feature_flag(flag_id: int):
             return redirect(url_for('feature_flags.list_feature_flags'))
 
     flag.toggle(current_user, maintenance_message=maintenance_message)
-    db.session.commit()
 
     flash(f'Flag "{flag.title}" actualizado a {"ON" if flag.is_enabled else "OFF"}', 'success')
     return redirect(url_for('feature_flags.list_feature_flags'))
