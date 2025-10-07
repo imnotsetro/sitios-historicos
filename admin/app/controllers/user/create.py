@@ -1,22 +1,17 @@
-from flask import Blueprint, render_template, flash, redirect, url_for, current_app
-from sqlalchemy.exc import IntegrityError
+from flask import render_template, flash
 
+from app.controllers.user import user_bp
 from app.database.database import db
 from app.database.models.user import User
 from app.database.models.role import Role
 from app.forms.user.create import UserCreateForm
 
-user_create_blueprint = Blueprint("user", __name__, url_prefix="/user")
-
-
 def _get_role_choices():
     roles = Role.all()
     return [(r.id, r.name) for r in roles]
 
-#JUNTAR GET Y POST
-# LOGGER FUERA
-@user_create_blueprint.route('/create', methods=['GET', 'POST'])
-def create_post():
+@user_bp.route('/create', methods=['GET', 'POST'])
+def create():
     form = UserCreateForm()
     form.role_id.choices = _get_role_choices()
 
@@ -35,11 +30,11 @@ def create_post():
 
         if User.find_by_email(email):
             form.email.errors.append("El email ya está registrado.")
-            return render_template('user/create_user_form.html', form=form), 400
+            return render_template('user/create.html', form=form), 400
 
         if not Role.find(role_id):
             form.role_id.errors.append("Rol inválido.")
-            return render_template('user/create_user_form.html', form=form), 400
+            return render_template('user/create.html', form=form), 400
 
         # crear usuario y manejo de errores
         try:
@@ -56,12 +51,12 @@ def create_post():
         except Exception as e:
             db.session.rollback()
             flash("No fue posible crear el usuario. Error interno.", "danger")
-            return render_template('user/create_user_form.html', form=form), 400
+            return render_template('user/create.html', form=form), 400
 
         flash("Usuario creado correctamente.", "success")
 
         form = UserCreateForm(formdata=None)
         form.role_id.choices = _get_role_choices()
-        return render_template('user/create_user_form.html', form=form)
+        return render_template('user/create.html', form=form)
 
-    return render_template('user/create_user_form.html', form=form)
+    return render_template('user/create.html', form=form)

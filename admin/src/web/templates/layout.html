@@ -9,13 +9,13 @@
     {% block head %}{% endblock %}
 </head>
 
-<body class="m-0 p-0 text-[#222] bg-linear-90 from-[#D3E7E9] to-[#e0e7ef] font-['Segoe_UI',Arial,sans-serif]">
+<body class="m-0 p-0 min-h-screen pt-20 text-[#222] dark:text-gray-200 bg-gradient-to-br from-[#D3E7E9] to-[#e0e7ef] dark:bg-gradient-to-br dark:from-gray-900 dark:to-gray-800 font-['Segoe_UI',Arial,sans-serif] transition-all duration-200">
     <!-- Navbar principal -->
     {% include 'blocks/navbar.html' %}
 
     <!-- Contenido principal -->
     <main class="lg:ml-64 px-4">
-        <div class="w-full max-w-5xl mx-auto my-8 bg-white rounded-[12px] px-8 py-10 shadow-[0_4px_24px_rgba(44,108,223,0.07)]">
+        <div class="w-full max-w-5xl mx-auto my-8 bg-white bg-gradient-to-br dark:from-gray-900 dark:to-gray-800 rounded-[12px] px-8 py-10 shadow-[0_4px_24px_rgba(44,108,223,0.07)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.3)] border border-gray-200/50 dark:border-gray-700 transition-colors duration-200">
             {% block content %}
             <!-- Contenido principal -->
             {% endblock %}
@@ -26,7 +26,6 @@
     <footer class="lg:ml-64">
         <div class="max-w-[400px] mx-auto my-4 flex">
             {% block footer %}
-            <p>&copy; {{ current_year }} Aplicación Grupo 04</p>
             {% endblock %}
         </div>
     </footer>

@@ -3,6 +3,9 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Integer, Boolean, DateTime, Text, Float, ForeignKey, and_, or_, select
 from sqlalchemy.ext.hybrid import hybrid_property
+from geoalchemy2 import Geometry, WKTElement
+from geoalchemy2.shape import to_shape
+from shapely.geometry import Point
 from typing import Optional, TYPE_CHECKING
 
 from app.database.database import db, Base
@@ -28,8 +31,11 @@ class HistoricSite(Base):
 
     city_id: Mapped[int] = mapped_column(Integer, ForeignKey('cities.id'), index=True)
 
-    latitude: Mapped[float] = mapped_column(Float)
-    longitude: Mapped[float] = mapped_column(Float)
+    location = mapped_column(
+        Geometry(geometry_type='POINT', srid=4326),
+        nullable=False,
+        index=True
+    )
 
     conservation_status_id: Mapped[int] = mapped_column(
         Integer,
@@ -105,10 +111,31 @@ class HistoricSite(Base):
         """Compatibilidad: retorna el nombre de la categoría"""
         return self.category_rel.name if self.category_rel else None
 
-    @hybrid_property
+    @property
+    def latitude(self) -> float:
+        """Obtiene la latitud desde el punto geométrico"""
+        if self.location:
+            point = to_shape(self.location)
+            return point.y
+        return None
+
+    @property
+    def longitude(self) -> float:
+        """Obtiene la longitud desde el punto geométrico"""
+        if self.location:
+            point = to_shape(self.location)
+            return point.x
+        return None
+
+    @property
     def coordinates(self) -> tuple:
         """Retorna las coordenadas como tupla (lat, lng)"""
-        return self.latitude, self.longitude
+        return (self.latitude, self.longitude)
+
+    def set_coordinates(self, latitude: float, longitude: float):
+        """Establece las coordenadas creando un punto geométrico"""
+        from geoalchemy2.elements import WKTElement
+        self.location = WKTElement(f'POINT({longitude} {latitude})', srid=4326)
 
     @property
     def created_by(self):
@@ -147,6 +174,7 @@ class HistoricSite(Base):
                 select(SiteHistory)
                 .where(SiteHistory.site_id == self.id)
                 .order_by(SiteHistory.created_at.desc())
+                .limit(1)
             ).scalar_one_or_none()
 
             self._last_modified_by_cache = last_entry.user if last_entry else None
@@ -169,6 +197,7 @@ class HistoricSite(Base):
                 select(SiteHistory)
                 .where(SiteHistory.site_id == self.id)
                 .order_by(SiteHistory.created_at.desc())
+                .limit(1)
             ).scalar_one_or_none()
 
             self._last_modified_at_cache = last_entry.created_at if last_entry else self.created_at
@@ -246,14 +275,17 @@ class HistoricSite(Base):
             category_id = SiteCategory.get_or_create(category).id
 
         try:
+
+            # Crear punto geométrico
+            point = WKTElement(f'POINT({float(longitude)} {float(latitude)})', srid=4326)
+
             # Crear la instancia
             site = cls(
                 name=name.strip(),
                 brief_description=brief_description.strip(),
                 full_description=full_description.strip(),
                 city_id=city_id,
-                latitude=float(latitude),
-                longitude=float(longitude),
+                location=point,
                 conservation_status_id=conservation_status_id,
                 category_id=category_id,
                 inauguration_year=inauguration_year,
@@ -328,7 +360,9 @@ class HistoricSite(Base):
             # Resolver el user_id
             from app.database.models.user import User
             if isinstance(user, int):
-                user = User.find(user)
+                user = User.find_by_id(user)
+            elif isinstance(user, User):
+                pass
             else:
                 raise ValueError("El usuario debe ser una instancia de User o un ID entero")
 
@@ -414,61 +448,38 @@ class HistoricSite(Base):
                     )
 
             # ========================================
-            # 4. ACTUALIZAR LATITUD
+            # 4. ACTUALIZAR COORDENADAS
             # ========================================
-            if latitude is not None:
-                old_value = self.latitude
-                new_value = float(latitude)
+            if latitude is not None or longitude is not None:
+                old_lat = self.latitude
+                old_lng = self.longitude
 
-                if old_value != new_value:
-                    self.latitude = new_value
+                new_lat = float(latitude) if latitude is not None else old_lat
+                new_lng = float(longitude) if longitude is not None else old_lng
+
+                if old_lat != new_lat or old_lng != new_lng:
+                    # Crear nuevo punto geométrico
+                    new_point = WKTElement(f'POINT({new_lng} {new_lat})', srid=4326)
+                    self.location = new_point
                     db.session.commit()
 
-                    # Buscar o crear ActionType
-                    action_type = ActionType.find_by_name('latitude_changed')
+                    # Registrar cambio
+                    action_type = ActionType.find_by_name('location_changed')
                     if not action_type:
                         action_type = ActionType.create(
-                            name='latitude_changed',
-                            description=f"Cambio de latitud"
+                            name='location_changed',
+                            description=f"Cambio de ubicación"
                         )
 
-                    # Crear SiteHistory
                     SiteHistory.create(
                         site_id=self.id,
                         user_id=user.id,
                         action_type_id=action_type.id,
-                        description=f"{old_value} → {new_value}"
+                        description=f"({old_lat}, {old_lng}) → ({new_lat}, {new_lng})"
                     )
 
             # ========================================
-            # 5. ACTUALIZAR LONGITUD
-            # ========================================
-            if longitude is not None:
-                old_value = self.longitude
-                new_value = float(longitude)
-
-                if old_value != new_value:
-                    self.longitude = new_value
-                    db.session.commit()
-
-                    # Buscar o crear ActionType
-                    action_type = ActionType.find_by_name('longitude_changed')
-                    if not action_type:
-                        action_type = ActionType.create(
-                            name='longitude_changed',
-                            description=f"Cambio de longitud"
-                        )
-
-                    # Crear SiteHistory
-                    SiteHistory.create(
-                        site_id=self.id,
-                        user_id=user.id,
-                        action_type_id=action_type.id,
-                        description=f"{old_value} → {new_value}"
-                    )
-
-            # ========================================
-            # 6. ACTUALIZAR AÑO DE INAUGURACIÓN
+            # 5. ACTUALIZAR AÑO DE INAUGURACIÓN
             # ========================================
             if inauguration_year is not None:
                 old_value = self.inauguration_year
@@ -495,7 +506,7 @@ class HistoricSite(Base):
                     )
 
             # ========================================
-            # 7. ACTUALIZAR VISIBILIDAD
+            # 6. ACTUALIZAR VISIBILIDAD
             # ========================================
             if is_visible is not None:
                 old_value = self.is_visible
@@ -522,7 +533,7 @@ class HistoricSite(Base):
                     )
 
             # ========================================
-            # 8. ACTUALIZAR CIUDAD
+            # 7. ACTUALIZAR CIUDAD
             # ========================================
             if city is not None:
                 old_city_id = self.city_id
@@ -574,7 +585,7 @@ class HistoricSite(Base):
                     )
 
             # ========================================
-            # 9. ACTUALIZAR ESTADO DE CONSERVACIÓN
+            # 8. ACTUALIZAR ESTADO DE CONSERVACIÓN
             # ========================================
             if conservation_status is not None:
                 old_status_id = self.conservation_status_id
@@ -615,7 +626,7 @@ class HistoricSite(Base):
                     )
 
             # ========================================
-            # 10. ACTUALIZAR CATEGORÍA
+            # 9. ACTUALIZAR CATEGORÍA
             # ========================================
             if category is not None:
                 old_category_id = self.category_id
@@ -656,7 +667,7 @@ class HistoricSite(Base):
                     )
 
             # ========================================
-            # 11. ACTUALIZAR TAGS
+            # 10. ACTUALIZAR TAGS
             # ========================================
             if tag_ids is not None:
                 old_tag_ids = sorted([tag.id for tag in self.tags]) if hasattr(self, 'tags') and self.tags else []
@@ -756,6 +767,14 @@ class HistoricSite(Base):
             db.session.flush()  # Para obtener el ID
 
         return action_type
+
+    @classmethod
+    def find(cls, site_id: int, include_deleted: bool = False) -> Optional["HistoricSite"]:
+        """Busca un sitio histórico por su ID"""
+        exec_options = {"include_deleted": True} if include_deleted else {}
+
+        return db.session.get(cls, site_id, execution_options=exec_options)
+
 
     @classmethod
     def get_updatable_fields(cls):
@@ -1000,13 +1019,56 @@ class HistoricSite(Base):
         # ✅ Limpiar cache después de agregar nueva entrada
         self._clear_cache()
 
-    def soft_delete(self):
+    def soft_delete(self, user):
         """Marca como borrado"""
-        self.deleted = True
 
-    def restore(self):
+        from app.database.models.user import User
+        if isinstance(user, User):
+            user_id = user.id
+        elif isinstance(user, int):
+            u = User.find_by_id(user)
+            if not u:
+                raise ValueError(f"Usuario con ID {user} no encontrado")
+            user_id = u.id
+        else:
+            raise ValueError("El usuario debe ser una instancia de User o un ID entero")
+
+        from app.database.models.action_type import ActionType
+        action_type = ActionType.find_by_name('delete')
+        action_type: ActionType
+        self.log_modification(
+            user=user_id,
+            action_type_id=action_type.id,
+            description=f"Registro marcado como eliminado"
+        )
+        self.deleted = True
+        db.session.commit()
+
+    def restore(self, user):
         """Restaura el registro"""
+
+        from app.database.models.user import User
+        if isinstance(user, User):
+            user_id = user.id
+        elif isinstance(user, int):
+            u = User.find_by_id(user)
+            if not u:
+                raise ValueError(f"Usuario con ID {user} no encontrado")
+            user_id = u.id
+        else:
+            raise ValueError("El usuario debe ser una instancia de User o un ID entero")
+
+        from app.database.models.action_type import ActionType
+        action_type = ActionType.find_by_name('restore')
+        action_type: ActionType
+        self.log_modification(
+            user=user_id,
+            action_type_id=action_type.id,
+            description=f"Registro marcado como restaurado"
+        )
+
         self.deleted = False
+        db.session.commit()
 
     def _clear_cache(self):
         """✅ NUEVO: Limpia el cache de propiedades calculadas"""
@@ -1039,16 +1101,25 @@ class HistoricSite(Base):
             raise ValueError(f"Categoría no encontrada: {category_name}")
 
     @classmethod
-    def search_sites(cls, text: str = None, city: str = None, province: str = None,
+    def search_sites(cls, text: str = None, city: str = None, province_id: int = None,
                      tags: list = None, conservation_status_id: int = None,
                      category_id: int = None, date_from: datetime = None,
                      date_to: datetime = None, is_visible: bool = None,
                      page: int = 1, per_page: int = 25,
-                     order_by: str = 'created_at', order_direction: str = 'desc'):
+                     order_by: str = 'created_at', order_direction: str = 'desc', force_limit: bool = True,
+                     include_deleted: bool = False):  # ← Nuevo parámetro
         """Búsqueda avanzada de sitios históricos"""
+        import math
+        from app.database.models.city import City
+
+        # Preparar execution_options
+        exec_options = {"include_deleted": True} if include_deleted else {}
 
         stmt = select(cls)
         conditions = []
+
+        # Flag para saber si ya hicimos join con City
+        city_joined = False
 
         if text:
             text_filter = f'%{text.strip()}%'
@@ -1060,10 +1131,15 @@ class HistoricSite(Base):
             )
 
         if city:
-            conditions.append(cls.city.ilike(f'%{city.strip()}%'))
+            stmt = stmt.join(City, cls.city_id == City.id)
+            city_joined = True
+            conditions.append(City.name.ilike(f'%{city.strip()}%'))
 
-        if province:
-            conditions.append(cls.province.ilike(f'%{province.strip()}%'))
+        if province_id:
+            if not city_joined:
+                stmt = stmt.join(City, cls.city_id == City.id)
+                city_joined = True
+            conditions.append(City.province_id == province_id)
 
         if conservation_status_id:
             conditions.append(cls.conservation_status_id == conservation_status_id)
@@ -1078,33 +1154,97 @@ class HistoricSite(Base):
             conditions.append(cls.created_at >= date_from)
 
         if date_to:
-            conditions.append(cls.created_at <= date_to)
+            from datetime import timedelta
+            date_to_end = date_to + timedelta(days=1)
+            conditions.append(cls.created_at < date_to_end)
 
         if tags:
             from app.database.models.tag import Tag
-            for tag in tags:
-                if isinstance(tag, str):
-                    stmt = stmt.join(cls.tags).where(Tag.name == tag)
-                else:
-                    conditions.append(cls.tags.contains(tag))
+            if all(isinstance(t, int) for t in tags):
+                stmt = stmt.join(cls.tags).where(Tag.id.in_(tags))
+            elif all(isinstance(t, str) for t in tags):
+                stmt = stmt.join(cls.tags).where(Tag.name.in_(tags))
 
         if conditions:
             stmt = stmt.where(and_(*conditions))
 
-        order_column = getattr(cls, order_by, cls.created_at)
+        stmt = stmt.distinct()
+
+        # Ordenamiento
+        if order_by == 'city':
+            if not city_joined:
+                stmt = stmt.join(City, cls.city_id == City.id)
+                city_joined = True
+            order_column = City.name
+        else:
+            order_column = getattr(cls, order_by, cls.created_at)
+
         if order_direction.lower() == 'asc':
             stmt = stmt.order_by(order_column.asc())
         else:
             stmt = stmt.order_by(order_column.desc())
 
-        per_page = min(per_page, 25)
+        if force_limit:
+            per_page = min(per_page, 25)
 
-        return db.paginate(
-            stmt,
-            page=page,
-            per_page=per_page,
-            error_out=False
-        )
+        # Contar registros únicos
+        from sqlalchemy import func
+        count_stmt = select(func.count(func.distinct(cls.id)))
+
+        count_city_joined = False
+
+        if city or province_id or order_by == 'city':
+            count_stmt = count_stmt.select_from(cls).join(City, cls.city_id == City.id)
+            count_city_joined = True
+
+        if tags:
+            from app.database.models.tag import Tag
+            count_stmt = count_stmt.join(cls.tags)
+            if all(isinstance(t, int) for t in tags):
+                count_stmt = count_stmt.where(Tag.id.in_(tags))
+            elif all(isinstance(t, str) for t in tags):
+                count_stmt = count_stmt.where(Tag.name.in_(tags))
+
+        if conditions:
+            count_stmt = count_stmt.where(and_(*conditions))
+
+        # Ejecutar count con execution_options
+        total = db.session.execute(count_stmt, execution_options=exec_options).scalar()
+
+        # Calcular offset
+        offset = (page - 1) * per_page
+
+        # Ejecutar query principal con execution_options
+        stmt = stmt.limit(per_page).offset(offset)
+        items = db.session.execute(stmt, execution_options=exec_options).scalars().all()
+
+        class SimplePagination:
+            def __init__(self, items, page, per_page, total):
+                self.items = items
+                self.page = page
+                self.per_page = per_page
+                self.total = total
+                self.pages = math.ceil(total / per_page) if per_page > 0 else 0
+                self.has_prev = page > 1
+                self.has_next = page < self.pages
+                self.prev_num = page - 1 if self.has_prev else None
+                self.next_num = page + 1 if self.has_next else None
+                self.first = (page - 1) * per_page + 1 if total > 0 else 0
+                self.last = min(page * per_page, total)
+
+            def iter_pages(self, left_edge=2, left_current=2, right_current=3, right_edge=2):
+                """Genera números de página para la paginación"""
+                last = 0
+                for num in range(1, self.pages + 1):
+                    if (num <= left_edge or
+                            (num >= self.page - left_current and num <= self.page + right_current) or
+                            num > self.pages - right_edge):
+                        if last + 1 != num:
+                            yield None
+                        yield num
+                        last = num
+
+        return SimplePagination(items, page, per_page, total)
 
     @classmethod
     def get_sites_by_conservation_status_id(cls, status_id: int):
@@ -1174,15 +1314,19 @@ class HistoricSite(Base):
 
     @classmethod
     def get_sites_in_area(cls, min_lat: float, max_lat: float, min_lng: float, max_lng: float):
-        """Obtiene sitios en un área geográfica específica"""
+        """ Obtiene sitios en un área geográfica usando funciones espaciales"""
+        from geoalchemy2 import func
+
+        # Crear un polígono del área
+        polygon_wkt = f'POLYGON(({min_lng} {min_lat}, {max_lng} {min_lat}, {max_lng} {max_lat}, {min_lng} {max_lat}, {min_lng} {min_lat}))'
+
         stmt = select(cls).where(
-            and_(
-                cls.latitude >= min_lat,
-                cls.latitude <= max_lat,
-                cls.longitude >= min_lng,
-                cls.longitude <= max_lng
+            func.ST_Within(
+                cls.location,
+                func.ST_GeomFromText(polygon_wkt, 4326)
             )
         ).order_by(cls.name.asc())
+
         return db.session.execute(stmt).scalars().all()
 
     @classmethod
@@ -1213,6 +1357,17 @@ class HistoricSite(Base):
             'total': visible_count + hidden_count
         }
 
+    def delete(self):
+        """Elimina el sitio de la base de datos"""
+        self.deleted = True
+        db.session.commit()
+
+    def toggle_visible(self):
+        """Alterna el estado de visibilidad del sitio"""
+        self.is_visible = not self.is_visible
+        db.session.commit()
+        return self.is_visible
+
     def to_dict(self, include_relations: bool = False) -> dict:
         """Convierte el sitio a diccionario"""
         data = {
@@ -1222,8 +1377,8 @@ class HistoricSite(Base):
             'full_description': self.full_description,
             'city': self.city,
             'province': self.province,
-            'latitude': self.latitude,
-            'longitude': self.longitude,
+            'latitude': self.latitude,  # ✅ Usa la property
+            'longitude': self.longitude,  # ✅ Usa la property
             'conservation_status_id': self.conservation_status_id,
             'conservation_status': self.conservation_status,
             'category_id': self.category_id,
@@ -1242,14 +1397,12 @@ class HistoricSite(Base):
 
             data['conservation_status_full'] = {
                 'id': self.conservation_status_rel.id,
-                'name': self.conservation_status_rel.name,
-                'description': self.conservation_status_rel.description
+                'name': self.conservation_status_rel.name
             } if self.conservation_status_rel else None
 
             data['category_full'] = {
                 'id': self.category_rel.id,
-                'name': self.category_rel.name,
-                'description': self.category_rel.description
+                'name': self.category_rel.name
             } if self.category_rel else None
 
         return data

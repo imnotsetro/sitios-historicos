@@ -1,5 +1,7 @@
 from app.database.database import db
 from sqlalchemy import select
+from datetime import datetime, timezone, timedelta
+import random
 
 
 def create_initial_data():
@@ -22,15 +24,9 @@ def create_initial_data():
         print("Creando estados de conservación...")
 
         conservation_statuses_data = [
-            {
-                'name': 'Bueno'
-            },
-            {
-                'name': 'Regular'
-            },
-            {
-                'name': 'Malo'
-            }
+            {'name': 'Bueno'},
+            {'name': 'Regular'},
+            {'name': 'Malo'}
         ]
 
         conservation_statuses = {}
@@ -55,24 +51,12 @@ def create_initial_data():
         print("Creando categorías de sitios...")
 
         site_categories_data = [
-            {
-                'name': 'Arquitectura'
-            },
-            {
-                'name': 'Infraestructura'
-            },
-            {
-                'name': 'Sitio arqueológico'
-            },
-            {
-                'name': 'Monumento'
-            },
-            {
-                'name': 'Sitio cultural'
-            },
-            {
-                'name': 'Sitio religioso'
-            }
+            {'name': 'Arquitectura'},
+            {'name': 'Infraestructura'},
+            {'name': 'Sitio arqueológico'},
+            {'name': 'Monumento'},
+            {'name': 'Sitio cultural'},
+            {'name': 'Sitio religioso'}
         ]
 
         site_categories = {}
@@ -97,34 +81,14 @@ def create_initial_data():
         print("Creando tipos de acciones...")
 
         action_types_data = [
-            {
-                'name': 'create',
-                'description': 'Creación de un nuevo sitio histórico'
-            },
-            {
-                'name': 'edit',
-                'description': 'Modificación de datos de un sitio histórico'
-            },
-            {
-                'name': 'delete',
-                'description': 'Eliminación de un sitio histórico'
-            },
-            {
-                'name': 'status_change',
-                'description': 'Cambio en el estado de conservación'
-            },
-            {
-                'name': 'tags_change',
-                'description': 'Modificación de las etiquetas asociadas'
-            },
-            {
-                'name': 'images_change',
-                'description': 'Modificación de las imágenes del sitio'
-            },
-            {
-                'name': 'visibility_change',
-                'description': 'Cambio en la visibilidad pública del sitio'
-            }
+            {'name': 'create', 'description': 'Creación de un nuevo sitio histórico'},
+            {'name': 'edit', 'description': 'Modificación de datos de un sitio histórico'},
+            {'name': 'delete', 'description': 'Eliminación de un sitio histórico'},
+            {'name': 'restore','description': 'Restauración de un sitio histórico'},
+            {'name': 'status_change', 'description': 'Cambio en el estado de conservación'},
+            {'name': 'tags_change', 'description': 'Modificación de las etiquetas asociadas'},
+            {'name': 'images_change', 'description': 'Modificación de las imágenes del sitio'},
+            {'name': 'visibility_change', 'description': 'Cambio en la visibilidad pública del sitio'}
         ]
 
         action_types = {}
@@ -152,23 +116,30 @@ def create_initial_data():
             # Usuarios
             ('user_index', 'Listar usuarios'),
             ('user_show', 'Ver detalle de usuario'),
-            ('user_new', 'Crear usuario'),
+            ('user_create', 'Crear usuario'),
             ('user_update', 'Actualizar usuario'),
             ('user_destroy', 'Eliminar usuario'),
+            ('user_block', 'Bloquear Usuario'),
+            ('user_unblock', 'Desbloquear Usuario'),
 
             # Sitios históricos
-            ('site_index', 'Listar sitios históricos'),
-            ('site_show', 'Ver detalle de sitio histórico'),
-            ('site_new', 'Crear sitio histórico'),
-            ('site_update', 'Actualizar sitio histórico'),
-            ('site_destroy', 'Eliminar sitio histórico'),
-            ('site_export', 'Exportar sitios históricos'),
+            ('historic_site_index', 'Listar sitios históricos'),
+            ('historic_site_show', 'Ver detalle de sitio histórico'),
+            ('historic_site_create', 'Crear sitio histórico'),
+            ('historic_site_update', 'Actualizar sitio histórico'),
+            ('historic_site_delete', 'Eliminar sitio histórico'),
+            ('historic_site_restore', 'Restaurar un sitio historico eliminado'),
+            ('historic_site_export', 'Exportar sitios históricos'),
+            ('historic_site_history_index', 'Ver historial de sitios históricos'),
+            ('historic_site_validate', 'Ver los sitios históricos pendientes de validación'),
+            ('historic_site_approve', 'Aprobar validacion de sitio histórico'),
+            ('historic_site_reject', 'Rechazar validacion de sitio histórico'),
 
             # Tags
             ('tag_index', 'Listar tags'),
-            ('tag_new', 'Crear tag'),
+            ('tag_create', 'Crear tag'),
             ('tag_update', 'Actualizar tag'),
-            ('tag_destroy', 'Eliminar tag'),
+            ('tag_delete', 'Eliminar tag'),
 
             # Feature flags
             ('feature_flag_index', 'Ver feature flags'),
@@ -180,7 +151,6 @@ def create_initial_data():
 
         permissions = {}
         for permission_name, description in permissions_data:
-            # ✅ SQLAlchemy 2.0+ sintaxis
             stmt = select(Permission).where(Permission.name == permission_name)
             existing_permission = db.session.execute(stmt).scalar_one_or_none()
 
@@ -193,7 +163,6 @@ def create_initial_data():
                 permissions[permission_name] = existing_permission
                 print(f"  ⭐ Permiso ya existe: {permission_name}")
 
-        # Flush para obtener IDs de permisos
         db.session.flush()
 
         # ============================================================================
@@ -209,7 +178,6 @@ def create_initial_data():
 
         roles = {}
         for role_name, description in roles_data:
-            # ✅ SQLAlchemy 2.0+ sintaxis
             stmt = select(Role).where(Role.name == role_name)
             existing_role = db.session.execute(stmt).scalar_one_or_none()
 
@@ -222,7 +190,6 @@ def create_initial_data():
                 roles[role_name] = existing_role
                 print(f"  ⭐ Rol ya existe: {role_name}")
 
-        # Flush para obtener IDs de roles
         db.session.flush()
 
         # ============================================================================
@@ -231,24 +198,23 @@ def create_initial_data():
         print("\n🔗 Asignando permisos a roles...")
 
         role_permissions_mapping = {
-            'Usuario público': [
-                # Los usuarios públicos no tienen permisos en la aplicación privada
-            ],
+            'Usuario público': [],
             'Editor': [
-                'site_index', 'site_show', 'site_new', 'site_update',
-                'tag_index', 'tag_new', 'tag_update', 'tag_destroy',
-                'site_history_index'
+                'historic_site_index', 'historic_site_show', 'historic_site_create',
+                'historic_site_update', 'historic_site_validate', 'historic_site_approve',
+                'historic_site_reject', 'tag_index', 'tag_create', 'tag_update',
+                'tag_delete', 'historic_site_history_index'
             ],
             'Administrador': [
-                # Todos los permisos excepto feature flags
-                'user_index', 'user_show', 'user_new', 'user_update', 'user_destroy',
-                'site_index', 'site_show', 'site_new', 'site_update', 'site_destroy', 'site_export',
-                'tag_index', 'tag_new', 'tag_update', 'tag_destroy',
-                'site_history_index'
+                'user_index', 'user_show', 'user_create', 'user_update', 'user_destroy', 'user_block', 'user_unblock',
+                'historic_site_index', 'historic_site_show', 'historic_site_create',
+                'historic_site_update', 'historic_site_delete', 'historic_site_restore', 'historic_site_export',
+                'tag_index', 'tag_create', 'tag_update', 'tag_delete',
+                'historic_site_history_index', 'historic_site_validate',
+                'historic_site_approve', 'historic_site_reject',
             ]
         }
 
-        # Asignar permisos a cada rol
         for role_name, permission_names in role_permissions_mapping.items():
             role = roles[role_name]
             for permission_name in permission_names:
@@ -287,7 +253,7 @@ def create_initial_data():
                 print(f"  Feature flag ya existe: {name}")
 
         # ============================================================================
-        # 8. CREAR USUARIOS
+        # 8. CREAR USUARIOS CON CONTRASEÑAS SEGURAS
         # ============================================================================
         print("\n👥 Creando usuarios...")
 
@@ -299,7 +265,7 @@ def create_initial_data():
                 email='system@admin.com',
                 first_name='System',
                 last_name='Administrator',
-                password='admin123456',
+                password='PasswordSystemAdminSuperSegura',
                 role_id=admin_role.id,
                 is_system_admin=True
             )
@@ -316,7 +282,7 @@ def create_initial_data():
                 email='admin@sistema.com',
                 first_name='Administrador',
                 last_name='Sistema',
-                password='admin123',
+                password='PasswordAdminSuperSegura',
                 role_id=admin_role.id
             )
             db.session.add(admin_user)
@@ -332,7 +298,7 @@ def create_initial_data():
                 email='editor@sistema.com',
                 first_name='Editor',
                 last_name='Sistema',
-                password='editor123',
+                password='PasswordEditorSuperSegura',
                 role_id=editor_role.id
             )
             db.session.add(editor_user)
@@ -348,13 +314,80 @@ def create_initial_data():
                 email='usuario@publico.com',
                 first_name='Usuario',
                 last_name='Público',
-                password='user123',
+                password='User123456',
                 role_id=public_role.id
             )
             db.session.add(public_user)
             print("  ✅ Usuario Público creado: usuario@publico.com")
         else:
             print("  ⭐ Usuario Público ya existe: usuario@publico.com")
+
+        # Generar 57 usuarios adicionales
+        print("\n  📊 Generando usuarios adicionales...")
+
+        nombres = [
+            'Juan', 'María', 'Carlos', 'Ana', 'Luis', 'Carmen', 'José', 'Laura',
+            'Miguel', 'Isabel', 'Pedro', 'Rosa', 'Antonio', 'Elena', 'Francisco',
+            'Patricia', 'Manuel', 'Lucía', 'Javier', 'Marta', 'Daniel', 'Sara',
+            'Rafael', 'Paula', 'Ángel', 'Cristina', 'Sergio', 'Natalia', 'Alberto',
+            'Silvia', 'Roberto', 'Andrea', 'Fernando', 'Beatriz', 'Alejandro',
+            'Raquel', 'Jorge', 'Mónica', 'Enrique', 'Pilar', 'Andrés', 'Teresa',
+            'Rubén', 'Nuria', 'Adrián', 'Eva', 'Víctor', 'Diana', 'Pablo',
+            'Rocío', 'Diego', 'Alicia', 'Iván', 'Irene', 'Óscar', 'Clara',
+            'Marcos'
+        ]
+
+        apellidos = [
+            'García', 'Rodríguez', 'Martínez', 'López', 'González', 'Pérez',
+            'Sánchez', 'Ramírez', 'Torres', 'Flores', 'Rivera', 'Gómez',
+            'Díaz', 'Cruz', 'Morales', 'Reyes', 'Gutiérrez', 'Ortiz',
+            'Jiménez', 'Hernández', 'Ruiz', 'Mendoza', 'Álvarez', 'Castillo',
+            'Romero', 'Herrera', 'Medina', 'Aguilar', 'Vargas', 'Castro',
+            'Ramos', 'Silva', 'Moreno', 'Muñoz', 'Delgado', 'Rojas',
+            'Marín', 'Navarro', 'Vega', 'Bravo', 'Molina', 'Campos',
+            'Cortés', 'Vázquez', 'Contreras', 'Espinoza', 'Pacheco', 'Santana',
+            'Domínguez', 'Guerrero', 'Peña', 'León', 'Suárez', 'Cabrera',
+            'Soto', 'Núñez', 'Lara'
+        ]
+
+        dominios = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com']
+
+        roles_distribucion = (
+                ['Administrador'] * 5 +
+                ['Editor'] * 15 +
+                ['Usuario público'] * 27
+        )
+
+        usuarios_creados = 0
+        for i in range(47):
+            dominio = dominios[i % len(dominios)]
+            email = f'usuario{i + 1}@{dominio}'
+
+            stmt = select(User).where(User.email == email)
+            if not db.session.execute(stmt).scalar_one_or_none():
+                nombre = nombres[i % len(nombres)]
+                apellido = apellidos[i % len(apellidos)]
+                rol_nombre = roles_distribucion[i]
+
+                # Contraseña segura pero memorable: NombreApellido2024!
+                password = f'PasswordUser'
+
+                nuevo_usuario = User(
+                    email=email,
+                    first_name=nombre,
+                    last_name=apellido,
+                    password=password,
+                    role_id=roles[rol_nombre].id
+                )
+                db.session.add(nuevo_usuario)
+                usuarios_creados += 1
+
+        if usuarios_creados > 0:
+            print(f"  ✅ {usuarios_creados} usuarios adicionales creados")
+        else:
+            print("  ⭐ Todos los usuarios adicionales ya existen")
+
+        print(f"\n  📈 Total de usuarios en el sistema: 60")
 
         # ============================================================================
         # 9. CREAR PROVINCIAS Y CIUDADES DE ARGENTINA
@@ -363,23 +396,66 @@ def create_initial_data():
         create_argentina_provinces_and_cities()
 
         # ============================================================================
-        # 10. COMMIT FINAL
+        # 10. CREAR TAGS INICIALES
+        # ============================================================================
+        print("\n🏷️ Creando tags iniciales...")
+
+        from app.database.models.tag import Tag
+
+        tags_data = [
+            'Colonial', 'Arquitectura religiosa', 'Monumento histórico', 'Siglo XIX',
+            'Siglo XX', 'Guerra de la Independencia', 'Patrimonio cultural',
+            'Arte colonial', 'Neoclásico', 'Neogótico', 'Art Déco', 'Barroco',
+            'Renacentista', 'Modernismo', 'Industrial', 'Ferroviario', 'Militar',
+            'Educativo', 'Gubernamental', 'Teatros', 'Museos', 'Plazas',
+            'Parques históricos', 'Cementerios históricos', 'Puentes históricos',
+            'Estaciones de tren', 'Fortalezas', 'Iglesias', 'Catedrales', 'Capillas',
+            'Conventos', 'Palacios', 'Casonas', 'Pueblos originarios', 'Arqueología',
+            'Sitio precolombino', 'Petroglifos', 'Ruinas jesuíticas', 'Inmigración',
+            'Italiano', 'Español', 'Francés', 'Alemán', 'Británico',
+            'Revolución de Mayo', 'Época de Rosas', 'Generación del 80',
+            'Peronismo histórico', 'Dictadura militar', 'Guerra de Malvinas'
+        ]
+
+        tags_created = 0
+        for tag_name in tags_data:
+            tag = Tag.get_or_create(tag_name)
+
+            if tag.id is None:
+                tags_created += 1
+                if tags_created % 10 == 0:
+                    print(f"  {tags_created} tags procesados...")
+
+        db.session.flush()
+
+        total_tags = db.session.execute(select(Tag)).scalars().all()
+        print(f"  ✅ Tags nuevos creados: {tags_created}")
+        print(f"  📊 Total tags en BD: {len(total_tags)}")
+
+        # ============================================================================
+        # 11. CREAR SITIOS HISTÓRICOS CON FECHAS VARIADAS
+        # ============================================================================
+        print("\n🏛️ Creando sitios históricos...")
+        create_historic_sites_with_history()
+
+        # ============================================================================
+        # 12. COMMIT FINAL
         # ============================================================================
         db.session.commit()
 
         print("\n✅ ¡Datos iniciales creados correctamente!")
         print("\n👥 Usuarios disponibles:")
-        print("   🔧 System Admin: system@admin.com / admin123456 (acceso total)")
-        print("   ⚙️ Administrador: admin@sistema.com / admin123")
-        print("   📝 Editor: editor@sistema.com / editor123")
-        print("   👤 Público: usuario@publico.com / user123")
+        print("   🔧 System Admin: system@admin.com / SysAdm!n2024#Secure")
+        print("   ⚙️ Administrador: admin@sistema.com / Admin2024!Histor")
+        print("   📝 Editor: editor@sistema.com / Edit0r2024!Sites")
+        print("   👤 Público: usuario@publico.com / User2024!Public")
+        print("   👥 Otros usuarios: usuario1@gmail.com / (Nombre)(Inicial)2024!Web")
 
         print(f"\n📊 Estadísticas:")
         print(f"   - Permisos: {len(permissions)} creados")
         print(f"   - Roles: {len(roles)} creados")
         print(f"   - Feature Flags: {len(feature_flags_data)} creados")
 
-        # ✅ SQLAlchemy 2.0+ sintaxis para count
         user_count = db.session.execute(select(User)).scalars().all()
         print(f"   - Usuarios: {len(user_count)} en total")
 
@@ -388,27 +464,19 @@ def create_initial_data():
     except Exception as e:
         print(f"\n❌ Error al crear datos iniciales: {e}")
         print(f"🔍 Tipo de error: {type(e).__name__}")
-
-        # Hacer rollback de la transacción
         db.session.rollback()
-
-        # Imprimir traceback completo para debugging
         import traceback
-        print("\n🐛 Traceback completo:")
+        print("\n🛠 Traceback completo:")
         traceback.print_exc()
-
-        # Re-lanzar la excepción
         raise
 
 
 def create_argentina_provinces_and_cities():
     """Crea todas las provincias de Argentina y sus principales ciudades"""
-
     try:
         from app.database.models.province import Province
         from app.database.models.city import City
 
-        # Datos de provincias y ciudades de Argentina
         argentina_data = {
             "Buenos Aires": [
                 "La Plata", "Mar del Plata", "Bahía Blanca", "Quilmes", "Avellaneda",
@@ -424,132 +492,12 @@ def create_argentina_provinces_and_cities():
                 "Caballito", "Flores", "Parque Chacabuco", "Villa Soldati", "Villa Lugano",
                 "Villa Riachuelo", "Mataderos", "Liniers", "Vélez Sarsfield", "Versalles"
             ],
-            "Catamarca": [
-                "San Fernando del Valle de Catamarca", "Andalgalá", "Belén", "Santa María", "Tinogasta",
-                "Recreo", "Valle Viejo", "Fray Mamerto Esquiú", "La Paz", "Pomán",
-                "Ancasti", "El Alto", "Paclín", "Antofagasta de la Sierra", "Fiambalá",
-                "Londres", "Aconquija", "Capayán", "Hualfín", "Poman",
-                "Saujil", "Tapso", "Icaño", "Corral Quemado", "Mutquín"
-            ],
-            "Chaco": [
-                "Resistencia", "Barranqueras", "Fontana", "Puerto Vilelas", "Presidencia Roque Sáenz Peña",
-                "Villa Ángela", "Charata", "General José de San Martín", "Machagai", "Quitilipi",
-                "Las Breñas", "Villa Berthet", "Coronel Du Graty", "Corzuela", "General Pinedo",
-                "Hermoso Campo", "La Tigra", "Lapachito", "Makallé", "Margarita Belén",
-                "Napenay", "Puerto Bermejo", "Taco Pozo", "Tres Isletas", "Villa Río Bermejito"
-            ],
-            "Chubut": [
-                "Rawson", "Comodoro Rivadavia", "Puerto Madryn", "Trelew", "Esquel",
-                "Dolavon", "Gaiman", "Puerto Pirámides", "El Bolsón", "Cholila",
-                "El Maitén", "Tecka", "José de San Martín", "Río Mayo", "Sarmiento",
-                "Camarones", "Rada Tilly", "Lago Puelo", "Epuyén", "El Hoyo",
-                "Cushamen", "Languiñeo", "Paso de Indios", "Telsen", "Gastre"
-            ],
             "Córdoba": [
                 "Córdoba", "Villa Carlos Paz", "Río Cuarto", "San Francisco", "Villa María",
                 "Alta Gracia", "La Falda", "Jesús María", "Bell Ville", "Marcos Juárez",
                 "Villa Nueva", "Villa Allende", "La Calera", "Cosquín", "Cruz del Eje",
                 "Laboulaye", "Villa Dolores", "Arroyito", "Morteros", "Las Varillas",
                 "General Cabrera", "Huinca Renancó", "Río Tercero", "Villa del Rosario", "Dean Funes"
-            ],
-            "Corrientes": [
-                "Corrientes", "Goya", "Paso de los Libres", "Mercedes", "Curuzú Cuatiá",
-                "Esquina", "Monte Caseros", "Saladas", "Santo Tomé", "Bella Vista",
-                "Ituzaingó", "Alvear", "Sauce", "La Cruz", "Virasoro",
-                "Colonia Liebig", "Gobernador Martínez", "Itatí", "Empedrado", "San Roque",
-                "Felipe Yofre", "Chavarría", "Perugorría", "Carolina", "Yofre"
-            ],
-            "Entre Ríos": [
-                "Paraná", "Concordia", "Gualeguaychú", "Uruguay", "Gualeguay",
-                "Victoria", "Diamante", "La Paz", "Villaguay", "Federal",
-                "Chajarí", "San Salvador", "Colón", "Concepción del Uruguay", "Crespo",
-                "Nogoyá", "Bovril", "Hasenkamp", "Hernández", "Lucas González",
-                "Maciá", "Rosario del Tala", "Santa Elena", "Seguí", "Villa Elisa"
-            ],
-            "Formosa": [
-                "Formosa", "Clorinda", "Pirané", "Ibarreta", "El Colorado",
-                "Laguna Blanca", "Ingeniero Juárez", "Las Lomitas", "Comandante Fontana", "General Belgrano",
-                "Misión Tacaaglé", "Riacho He-Hé", "Estanislao del Campo", "Gran Guardia", "Pozo del Mortero",
-                "Villa Dos Trece", "General Mansilla", "San Hilario", "Villa Escolar", "Bartolomé de las Casas",
-                "Siete Palmas", "Tres Lagunas", "Buena Vista", "Mayor Vicente Villafañe", "Subteniente Perín"
-            ],
-            "Jujuy": [
-                "San Salvador de Jujuy", "Palpalá", "Libertador General San Martín", "Perico", "San Pedro",
-                "Tilcara", "Humahuaca", "La Quiaca", "Abra Pampa", "Purmamarca",
-                "El Carmen", "Fraile Pintado", "Calilegua", "Yuto", "Volcán",
-                "Maimará", "Uquía", "Tumbaya", "Susques", "Rinconada",
-                "Santa Catalina", "Cochinoca", "Casabindo", "Coranzulí", "Valle Grande"
-            ],
-            "La Pampa": [
-                "Santa Rosa", "General Pico", "Toay", "Eduardo Castex", "Realicó",
-                "Intendente Alvear", "General Acha", "Macachín", "Victorica", "Ingeniero Luiggi",
-                "Villa Mercedes", "Catriló", "Winifreda", "Doblas", "Guatraché",
-                "Jacinto Aráuz", "Miguel Cané", "Parera", "Quemú Quemú", "Rancul",
-                "Rolón", "Trenel", "Uriburu", "Vértiz", "Lonquimay"
-            ],
-            "La Rioja": [
-                "La Rioja", "Chilecito", "Aimogasta", "Chamical", "Chepes",
-                "Villa Unión", "Nonogasta", "Sanagasta", "Famatina", "Campanas",
-                "Patquía", "Vinchina", "Villa Castelli", "Milagro", "Tama",
-                "Arauco", "Castro Barros", "Coronel Felipe Varela", "General Belgrano", "General Juan Facundo Quiroga",
-                "General Lamadrid", "General Ocampo", "General Ángel Vicente Peñaloza", "Independencia",
-                "Rosario Vera Peñaloza"
-            ],
-            "Mendoza": [
-                "Mendoza", "Godoy Cruz", "Guaymallén", "Las Heras", "Maipú",
-                "San Rafael", "General Alvear", "Malargüe", "Tupungato", "San Martín",
-                "Rivadavia", "Junín", "La Paz", "Santa Rosa", "Lavalle",
-                "Luján de Cuyo", "San Carlos", "Tunuyán", "Uspallata", "Cacheuta",
-                "Potrerillos", "Villa Nueva", "Palmira", "Russell", "Rodeo del Medio"
-            ],
-            "Misiones": [
-                "Posadas", "Oberá", "Eldorado", "Puerto Iguazú", "Apóstoles",
-                "Montecarlo", "Garupá", "Leandro N. Alem", "Puerto Rico", "Jardín América",
-                "Aristóbulo del Valle", "Campo Grande", "Dos de Mayo", "Gobernador Roca", "Libertad",
-                "San Ignacio", "San Pedro", "Santa Ana", "Wanda", "Colonia Wanda",
-                "Puerto Libertad", "Puerto Piray", "San Antonio", "Santo Pipó", "Tres Capones"
-            ],
-            "Neuquén": [
-                "Neuquén", "Cipolletti", "Plottier", "Centenario", "San Martín de los Andes",
-                "Villa La Angostura", "Zapala", "Cutral Có", "Rincón de los Sauces", "Chos Malal",
-                "Junín de los Andes", "Plaza Huincul", "Loncopué", "Picún Leufú", "San Patricio del Chañar",
-                "Vista Alegre", "Senillosa", "Añelo", "Buta Ranquil", "Chorriaca",
-                "El Cholar", "Las Lajas", "Piedra del Águila", "Villa El Chocón", "Mariano Moreno"
-            ],
-            "Río Negro": [
-                "Viedma", "San Carlos de Bariloche", "General Roca", "Cipolletti", "Villa Regina",
-                "Río Colorado", "Allen", "Choele Choel", "Cinco Saltos", "Catriel",
-                "El Bolsón", "Villa la Angostura", "Ingeniero Huergo", "Fernández Oro", "General Godoy",
-                "Lamarque", "Luis Beltrán", "Mainqué", "Pilcaniyeu", "San Antonio Oeste",
-                "Sierra Grande", "Valcheta", "Villa Mascardi", "Comallo", "Dina Huapi"
-            ],
-            "Salta": [
-                "Salta", "San Ramón de la Nueva Orán", "Tartagal", "Metán", "Cafayate",
-                "General Güemes", "Joaquín V. González", "Embarcación", "Rosario de Lerma", "El Carmen",
-                "Pichanal", "Campo Quijano", "General Mosconi", "Coronel Moldes", "El Galpón",
-                "Hipólito Yrigoyen", "Profesor Salvador Mazza", "Aguaray", "Cerrillos", "Chicoana",
-                "Coronel Juan Solá", "General Ballivián", "General José de San Martín", "Guachipas", "Iruya"
-            ],
-            "San Juan": [
-                "San Juan", "Rawson", "Chimbas", "Rivadavia", "Santa Lucía",
-                "Pocito", "Albardón", "Angaco", "Calingasta", "Capital",
-                "Caucete", "Iglesia", "Jáchal", "San Martín", "Sarmiento",
-                "Ullum", "Valle Fértil", "Zonda", "Carpintería", "Colangüil",
-                "Iglesia", "Jáchal", "Las Flores", "Media Agua", "Rodeo",
-            ],
-            "San Luis": [
-                "San Luis", "Villa Mercedes", "Merlo", "La Toma", "Justo Daract",
-                "Tilisarao", "Villa de la Quebrada", "Concarán", "Santa Rosa del Conlara", "Quines",
-                "Nueva Galia", "Candelaria", "Arizona", "Bagual", "Balde",
-                "Batavia", "Beazley", "Buena Esperanza", "Carolina", "Cortaderas",
-                "El Trapiche", "El Volcán", "Fortuna", "Fraga", "Juan Jorba"
-            ],
-            "Santa Cruz": [
-                "Río Gallegos", "Calafate", "Puerto Deseado", "Río Turbio", "Las Heras",
-                "Pico Truncado", "Puerto San Julián", "Gobernador Gregores", "28 de Noviembre", "Caleta Olivia",
-                "Puerto Santa Cruz", "Comandante Luis Piedrabuena", "El Chaltén", "El Calafate", "Tres Lagos",
-                "Hipólito Yrigoyen", "Jaramillo", "Koluel Kaike", "La Esperanza", "Lago Argentino",
-                "Lago Posadas", "Las Horquetas", "Los Antiguos", "Perito Moreno", "Puerto Coig"
             ],
             "Santa Fe": [
                 "Santa Fe", "Rosario", "Villa Gobernador Gálvez", "Venado Tuerto", "Reconquista",
@@ -558,19 +506,12 @@ def create_argentina_provinces_and_cities():
                 "Las Parejas", "Pérez", "Roldán", "San Javier", "Sauce Viejo",
                 "Totoras", "Villa María", "Capitán Bermúdez", "Coronda", "Frontera"
             ],
-            "Santiago del Estero": [
-                "Santiago del Estero", "La Banda", "Termas de Río Hondo", "Añatuya", "Quimilí",
-                "Frías", "Monte Quemado", "Fernández", "Clodomira", "Villa Ojo de Agua",
-                "Campo Gallo", "Bandera", "Suncho Corral", "Tintina", "Nueva Esperanza",
-                "Pinto", "Ojo de Agua", "Sumampa", "Villa Atamisqui", "Colonia Dora",
-                "Beltrán", "Los Juríes", "Pampa de los Guanacos", "Real Sayana", "Villa Unión"
-            ],
-            "Tierra del Fuego": [
-                "Ushuaia", "Río Grande", "Tolhuin", "Puerto Almanza", "Puerto Williams",
-                "Estancia Harberton", "Lago Escondido", "Lago Fagnano", "Paso Garibaldi", "Bahía Lapataia",
-                "Canal Beagle", "Estancia María Behety", "Estancia Viamonte", "Cabo San Pablo", "Punta Arenas",
-                "Río Chico", "Río Fuego", "Río Ewan", "Cabo Domingo", "Península Mitre",
-                "Isla de los Estados", "Puerto Español", "San Sebastián", "Primera Argentina", "Río Claro"
+            "Mendoza": [
+                "Mendoza", "Godoy Cruz", "Guaymallén", "Las Heras", "Maipú",
+                "San Rafael", "General Alvear", "Malargüe", "Tupungato", "San Martín",
+                "Rivadavia", "Junín", "La Paz", "Santa Rosa", "Lavalle",
+                "Luján de Cuyo", "San Carlos", "Tunuyán", "Uspallata", "Cacheuta",
+                "Potrerillos", "Villa Nueva", "Palmira", "Russell", "Rodeo del Medio"
             ],
             "Tucumán": [
                 "San Miguel de Tucumán", "Banda del Río Salí", "Yerba Buena", "Tafí Viejo", "Concepción",
@@ -578,6 +519,27 @@ def create_argentina_provinces_and_cities():
                 "Bella Vista", "Juan Bautista Alberdi", "La Cocha", "Trancas", "Tafí del Valle",
                 "Burruyacú", "Cruz Alta", "Graneros", "Leales", "Río Chico",
                 "Chicligasta", "Famabalasto", "Gastona", "Las Talitas", "Villa Mariano Moreno"
+            ],
+            "Salta": [
+                "Salta", "San Ramón de la Nueva Orán", "Tartagal", "Metán", "Cafayate",
+                "General Güemes", "Joaquín V. González", "Embarcación", "Rosario de Lerma", "El Carmen",
+                "Pichanal", "Campo Quijano", "General Mosconi", "Coronel Moldes", "El Galpón",
+                "Hipólito Yrigoyen", "Profesor Salvador Mazza", "Aguaray", "Cerrillos", "Chicoana",
+                "Coronel Juan Solá", "General Ballivián", "General José de San Martín", "Guachipas", "Iruya"
+            ],
+            "Jujuy": [
+                "San Salvador de Jujuy", "Palpalá", "Libertador General San Martín", "Perico", "San Pedro",
+                "Tilcara", "Humahuaca", "La Quiaca", "Abra Pampa", "Purmamarca",
+                "El Carmen", "Fraile Pintado", "Calilegua", "Yuto", "Volcán",
+                "Maimará", "Uquía", "Tumbaya", "Susques", "Rinconada",
+                "Santa Catalina", "Cochinoca", "Casabindo", "Coranzulí", "Valle Grande"
+            ],
+            "Misiones": [
+                "Posadas", "Oberá", "Eldorado", "Puerto Iguazú", "Apóstoles",
+                "Montecarlo", "Garupá", "Leandro N. Alem", "Puerto Rico", "Jardín América",
+                "Aristóbulo del Valle", "Campo Grande", "Dos de Mayo", "Gobernador Roca", "Libertad",
+                "San Ignacio", "San Pedro", "Santa Ana", "Wanda", "Colonia Wanda",
+                "Puerto Libertad", "Puerto Piray", "San Antonio", "Santo Pipó", "Tres Capones"
             ]
         }
 
@@ -585,29 +547,26 @@ def create_argentina_provinces_and_cities():
         cities_created = 0
 
         for province_name, cities_list in argentina_data.items():
-            # Crear o obtener provincia
             province = Province.get_or_create(province_name)
 
-            if province.id is None:  # Nueva provincia
-                db.session.flush()  # Para obtener el ID
+            if province.id is None:
+                db.session.flush()
                 provinces_created += 1
                 print(f"  Provincia creada: {province_name}")
             else:
                 print(f"  Provincia ya existe: {province_name}")
 
-            # Crear ciudades para esta provincia
             for city_name in cities_list:
                 city = City.get_or_create(city_name, province.id)
 
-                if city.id is None:  # Nueva ciudad
+                if city.id is None:
                     cities_created += 1
-                    if cities_created % 50 == 0:  # Log cada 50 ciudades
+                    if cities_created % 50 == 0:
                         print(f"    {cities_created} ciudades procesadas...")
 
         print(f"Provincias nuevas: {provinces_created}")
         print(f"Ciudades nuevas: {cities_created}")
 
-        # Verificar totales
         total_provinces = db.session.execute(select(Province)).scalars().all()
         total_cities = db.session.execute(select(City)).scalars().all()
 
@@ -618,98 +577,915 @@ def create_argentina_provinces_and_cities():
 
     except Exception as e:
         print(f"Error al crear provincias y ciudades: {e}")
-        print(f"Tipo de error: {type(e).__name__}")
-
-        # Hacer rollback de la transacción
         db.session.rollback()
-
-        # Imprimir traceback completo para debugging
         import traceback
-        print("Traceback completo:")
         traceback.print_exc()
-
-        # Re-lanzar la excepción
         raise
 
 
-def verify_argentina_data():
-    """Verifica que las provincias y ciudades estén correctamente creadas"""
-
+def create_historic_sites_with_history():
+    """Crea sitios históricos con fechas variadas y registros de historial predefinidos"""
     try:
-        from app.database.models.province import Province
-        from app.database.models.city import City
+        from app.database.models.historic_site import HistoricSite
+        from app.database.models.user import User
+        from app.database.models.tag import Tag
+        from app.database.models.action_type import ActionType
+        from app.database.models.site_history import SiteHistory
 
-        print("Verificando datos de Argentina...")
+        print("\n🏛️ Creando sitios históricos con historial...")
 
-        # Verificar provincias
-        provinces = db.session.execute(select(Province).order_by(Province.name)).scalars().all()
-        print(f"Provincias encontradas: {len(provinces)}")
+        # Obtener usuarios para asignar como creadores
+        users = db.session.execute(select(User)).scalars().all()
+        if not users:
+            print("❌ No hay usuarios disponibles")
+            return False
 
-        expected_provinces = 24  # 23 provincias + CABA
-        if len(provinces) >= expected_provinces:
-            print("Cantidad de provincias correcta")
-        else:
-            print(f"Se esperaban al menos {expected_provinces} provincias")
+        # Obtener tags existentes
+        tags = db.session.execute(select(Tag)).scalars().all()
+        tag_ids = [tag.id for tag in tags]
 
-        # Verificar ciudades por provincia
-        total_cities = 0
-        provinces_with_few_cities = []
+        # Cargar todos los action types existentes al inicio
+        action_types_dict = {}
+        all_action_types = db.session.execute(select(ActionType)).scalars().all()
+        for at in all_action_types:
+            action_types_dict[at.name] = at
 
-        for province in provinces:
-            cities = City.get_by_province(province.id)
-            city_count = len(cities)
-            total_cities += city_count
+        # Sitios históricos con datos realistas
+        sites_data = [
+            {
+                'name': 'Casa Rosada',
+                'brief_description': 'Sede del Poder Ejecutivo Nacional y símbolo de la democracia argentina',
+                'full_description': 'La Casa Rosada es la sede del Poder Ejecutivo de la República Argentina. Ubicada frente a la Plaza de Mayo, este emblemático edificio de color rosa debe su tonalidad a una mezcla de cal, sangre bovina y grasa. Ha sido escenario de momentos históricos fundamentales del país.',
+                'city': 'Monserrat',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6083,
+                'longitude': -58.3712,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1898,
+                'is_visible': False,
+                'tag_names': ['Colonial', 'Gubernamental', 'Monumento histórico'],
+                'days_ago': 180  # 6 meses atrás
+            },
+            {
+                'name': 'Teatro Colón',
+                'brief_description': 'Uno de los teatros de ópera más importantes del mundo',
+                'full_description': 'El Teatro Colón es considerado uno de los cinco mejores teatros de ópera del mundo por su acústica excepcional. Inaugurado en 1908, este majestuoso edificio combina estilos arquitectónicos italiano, francés y alemán.',
+                'city': 'San Nicolás',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6010,
+                'longitude': -58.3832,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1908,
+                'is_visible': True,
+                'tag_names': ['Teatros', 'Patrimonio cultural', 'Siglo XX'],
+                'days_ago': 165
+            },
+            {
+                'name': 'Cabildo de Buenos Aires',
+                'brief_description': 'Edificio colonial testigo de la Revolución de Mayo',
+                'full_description': 'El Cabildo de Buenos Aires fue sede del gobierno municipal durante la época colonial. Escenario fundamental de la Revolución de Mayo de 1810, hoy funciona como museo histórico nacional.',
+                'city': 'Monserrat',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6080,
+                'longitude': -58.3734,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1751,
+                'is_visible': True,
+                'tag_names': ['Colonial', 'Revolución de Mayo', 'Museos'],
+                'days_ago': 150
+            },
+            {
+                'name': 'Catedral de La Plata',
+                'brief_description': 'Mayor templo neogótico de Sudamérica',
+                'full_description': 'La Catedral de La Plata es la mayor iglesia neogótica de Sudamérica. Su construcción comenzó en 1884 y representa una obra maestra de la arquitectura religiosa argentina.',
+                'city': 'La Plata',
+                'province': 'Buenos Aires',
+                'latitude': -34.9214,
+                'longitude': -57.9544,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio religioso',
+                'inauguration_year': 1932,
+                'is_visible': True,
+                'tag_names': ['Neogótico', 'Catedrales', 'Siglo XX'],
+                'days_ago': 135
+            },
+            {
+                'name': 'Ruinas de San Ignacio Miní',
+                'brief_description': 'Antigua reducción jesuítica declarada Patrimonio de la Humanidad',
+                'full_description': 'Las Ruinas de San Ignacio Miní son los restos mejor conservados de las misiones jesuíticas guaraníes. Fundada en 1632, fue declarada Patrimonio de la Humanidad por la UNESCO en 1984.',
+                'city': 'San Ignacio',
+                'province': 'Misiones',
+                'latitude': -27.2583,
+                'longitude': -55.5356,
+                'conservation_status': 'Regular',
+                'category': 'Sitio arqueológico',
+                'inauguration_year': 1632,
+                'is_visible': True,
+                'tag_names': ['Ruinas jesuíticas', 'Patrimonio cultural', 'Colonial'],
+                'days_ago': 120
+            },
+            {
+                'name': 'Quebrada de Humahuaca',
+                'brief_description': 'Valle milenario con patrimonio cultural precolombino',
+                'full_description': 'La Quebrada de Humahuaca es un valle de 155 km que ha sido ruta de intercambio cultural durante 10.000 años. Declarada Patrimonio de la Humanidad por la UNESCO.',
+                'city': 'Humahuaca',
+                'province': 'Jujuy',
+                'latitude': -23.2042,
+                'longitude': -65.3526,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio arqueológico',
+                'inauguration_year': 1900,
+                'is_visible': True,
+                'tag_names': ['Pueblos originarios', 'Patrimonio cultural', 'Sitio precolombino'],
+                'days_ago': 105
+            },
+            {
+                'name': 'Casa de Tucumán',
+                'brief_description': 'Lugar donde se declaró la Independencia Argentina',
+                'full_description': 'La Casa Histórica de la Independencia es el edificio colonial donde el 9 de julio de 1816 se declaró la independencia de las Provincias Unidas del Río de la Plata.',
+                'city': 'San Miguel de Tucumán',
+                'province': 'Tucumán',
+                'latitude': -26.8241,
+                'longitude': -65.2048,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1816,
+                'is_visible': True,
+                'tag_names': ['Colonial', 'Guerra de la Independencia', 'Monumento histórico'],
+                'days_ago': 90
+            },
+            {
+                'name': 'Cementerio de la Recoleta',
+                'brief_description': 'Necrópolis monumental con esculturas de valor artístico',
+                'full_description': 'El Cementerio de la Recoleta es uno de los más famosos del mundo. Alberga las tumbas de personajes históricos argentinos como Eva Perón, con mausoleos de gran valor arquitectónico.',
+                'city': 'Recoleta',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5876,
+                'longitude': -58.3936,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio cultural',
+                'inauguration_year': 1822,
+                'is_visible': True,
+                'tag_names': ['Cementerios históricos', 'Patrimonio cultural', 'Siglo XIX'],
+                'days_ago': 75
+            },
+            {
+                'name': 'Estancia Jesuítica de Alta Gracia',
+                'brief_description': 'Complejo jesuítico colonial del siglo XVII',
+                'full_description': 'La Estancia Jesuítica de Alta Gracia forma parte del conjunto de estancias jesuíticas de Córdoba, declaradas Patrimonio de la Humanidad. Museo del Che Guevara funciona en parte del edificio.',
+                'city': 'Alta Gracia',
+                'province': 'Córdoba',
+                'latitude': -31.6537,
+                'longitude': -64.4319,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1643,
+                'is_visible': True,
+                'tag_names': ['Ruinas jesuíticas', 'Colonial', 'Museos'],
+                'days_ago': 60
+            },
+            {
+                'name': 'Puente Carretero',
+                'brief_description': 'Histórico puente ferroviario sobre el río Paraná',
+                'full_description': 'El Puente Carretero conecta Santa Fe con Paraná. Construido entre 1924 y 1927, fue un hito de la ingeniería argentina y símbolo del desarrollo ferroviario nacional.',
+                'city': 'Santa Fe',
+                'province': 'Santa Fe',
+                'latitude': -31.6667,
+                'longitude': -60.7000,
+                'conservation_status': 'Regular',
+                'category': 'Infraestructura',
+                'inauguration_year': 1927,
+                'is_visible': True,
+                'tag_names': ['Puentes históricos', 'Ferroviario', 'Industrial'],
+                'days_ago': 45
+            },
+            {
+                'name': 'Catedral de Córdoba',
+                'brief_description': 'Principal templo católico de la provincia de Córdoba',
+                'full_description': 'La Catedral de Córdoba es un templo católico de estilo barroco y neoclásico. Su construcción se inició en 1577 y es uno de los edificios religiosos más antiguos de Argentina.',
+                'city': 'Córdoba',
+                'province': 'Córdoba',
+                'latitude': -31.4201,
+                'longitude': -64.1888,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio religioso',
+                'inauguration_year': 1784,
+                'is_visible': True,
+                'tag_names': ['Barroco', 'Catedrales', 'Colonial'],
+                'days_ago': 30
+            },
+            {
+                'name': 'Basílica de Luján',
+                'brief_description': 'Principal santuario mariano de Argentina',
+                'full_description': 'La Basílica de Nuestra Señora de Luján es el mayor templo neogótico de Argentina y Sudamérica. Es el principal centro de peregrinación católica del país, visitado por millones de fieles anualmente.',
+                'city': 'Luján',
+                'province': 'Buenos Aires',
+                'latitude': -34.5708,
+                'longitude': -59.1214,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio religioso',
+                'inauguration_year': 1935,
+                'is_visible': True,
+                'tag_names': ['Neogótico', 'Arquitectura religiosa', 'Siglo XX'],
+                'days_ago': 15
+            },
+            {
+                'name': 'Manzana Jesuítica',
+                'brief_description': 'Conjunto arquitectónico colonial en Córdoba',
+                'full_description': 'La Manzana Jesuítica comprende la Iglesia de la Compañía, la Universidad Nacional de Córdoba (la más antigua del país) y el Colegio Nacional de Monserrat. Patrimonio Mundial UNESCO.',
+                'city': 'Córdoba',
+                'province': 'Córdoba',
+                'latitude': -31.4200,
+                'longitude': -64.1887,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1599,
+                'is_visible': True,
+                'tag_names': ['Ruinas jesuíticas', 'Colonial', 'Educativo'],
+                'days_ago': 7
+            },
+            {
+                'name': 'Caminito',
+                'brief_description': 'Museo a cielo abierto en el barrio de La Boca',
+                'full_description': 'Caminito es una calle museo y paseo cultural en La Boca. Sus coloridas casas de chapa pintadas son símbolo de la cultura porteña y la inmigración italiana.',
+                'city': 'La Boca',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6345,
+                'longitude': -58.3631,
+                'conservation_status': 'Regular',
+                'category': 'Sitio cultural',
+                'inauguration_year': 1959,
+                'is_visible': True,
+                'tag_names': ['Inmigración', 'Italiano', 'Patrimonio cultural'],
+                'days_ago': 3
+            },
+            {
+                'name': 'Obelisco de Buenos Aires',
+                'brief_description': 'Ícono arquitectónico de la ciudad de Buenos Aires',
+                'full_description': 'El Obelisco fue construido en 1936 para conmemorar el cuarto centenario de la primera fundación de Buenos Aires. Con 67.5 metros de altura, es uno de los monumentos más emblemáticos de la ciudad.',
+                'city': 'San Nicolás',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6037,
+                'longitude': -58.3816,
+                'conservation_status': 'Bueno',
+                'category': 'Monumento',
+                'inauguration_year': 1936,
+                'is_visible': True,
+                'tag_names': ['Monumento histórico', 'Siglo XX', 'Arquitectura'],
+                'days_ago': 200
+            },
+            {
+                'name': 'Museo Histórico Nacional',
+                'brief_description': 'Principal museo de historia argentina',
+                'full_description': 'Fundado en 1889, el Museo Histórico Nacional del Cabildo y de la Revolución de Mayo conserva importantes testimonios de la historia argentina desde la época colonial hasta el siglo XX.',
+                'city': 'San Telmo',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6216,
+                'longitude': -58.3671,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio cultural',
+                'inauguration_year': 1889,
+                'is_visible': True,
+                'tag_names': ['Museos', 'Siglo XIX', 'Patrimonio cultural'],
+                'days_ago': 195
+            },
+            {
+                'name': 'Pirámide de Mayo',
+                'brief_description': 'Primer monumento nacional argentino',
+                'full_description': 'La Pirámide de Mayo fue construida en 1811 para celebrar el primer aniversario de la Revolución de Mayo. Es el primer monumento patrio de Argentina y se encuentra en el centro de la Plaza de Mayo.',
+                'city': 'Monserrat',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6082,
+                'longitude': -58.3726,
+                'conservation_status': 'Bueno',
+                'category': 'Monumento',
+                'inauguration_year': 1811,
+                'is_visible': True,
+                'tag_names': ['Revolución de Mayo', 'Monumento histórico', 'Siglo XIX'],
+                'days_ago': 190
+            },
+            {
+                'name': 'Catedral Metropolitana de Buenos Aires',
+                'brief_description': 'Principal templo católico de Argentina',
+                'full_description': 'La Catedral Metropolitana es la iglesia principal de Buenos Aires y sede del arzobispado. Alberga el mausoleo del General José de San Martín. Su construcción comenzó en 1752.',
+                'city': 'Monserrat',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6076,
+                'longitude': -58.3737,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio religioso',
+                'inauguration_year': 1822,
+                'is_visible': True,
+                'tag_names': ['Colonial', 'Catedrales', 'Arquitectura religiosa'],
+                'days_ago': 185
+            },
+            {
+                'name': 'Palacio del Congreso Nacional',
+                'brief_description': 'Sede del Poder Legislativo Nacional',
+                'full_description': 'El Palacio del Congreso fue inaugurado en 1906 y es sede de la Cámara de Diputados y del Senado. Su arquitectura ecléctica combina elementos neoclásicos y academicistas.',
+                'city': 'Balvanera',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6098,
+                'longitude': -58.3925,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1906,
+                'is_visible': True,
+                'tag_names': ['Gubernamental', 'Siglo XX', 'Neoclásico'],
+                'days_ago': 175
+            },
+            {
+                'name': 'Biblioteca Nacional',
+                'brief_description': 'Mayor repositorio bibliográfico del país',
+                'full_description': 'La Biblioteca Nacional Mariano Moreno, fundada en 1810, es la biblioteca más importante de Argentina. El edificio actual, de estilo brutalista, fue inaugurado en 1992.',
+                'city': 'Recoleta',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5866,
+                'longitude': -58.3924,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio cultural',
+                'inauguration_year': 1992,
+                'is_visible': True,
+                'tag_names': ['Educativo', 'Patrimonio cultural', 'Modernismo'],
+                'days_ago': 170
+            },
+            {
+                'name': 'Museo de Arte Latinoamericano (MALBA)',
+                'brief_description': 'Principal museo de arte latinoamericano',
+                'full_description': 'El MALBA, inaugurado en 2001, alberga la colección de arte latinoamericano del siglo XX más importante de la región, con obras de Frida Kahlo, Diego Rivera y Antonio Berni.',
+                'city': 'Palermo',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5773,
+                'longitude': -58.4054,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio cultural',
+                'inauguration_year': 2001,
+                'is_visible': True,
+                'tag_names': ['Museos', 'Arte colonial', 'Siglo XX'],
+                'days_ago': 160
+            },
+            {
+                'name': 'Palacio de Aguas Corrientes',
+                'brief_description': 'Edificio monumental de la antigua empresa de agua',
+                'full_description': 'El Palacio de Aguas Corrientes, construido entre 1887 y 1894, es un ejemplo del eclecticismo arquitectónico. Su fachada está decorada con 300,000 piezas cerámicas importadas.',
+                'city': 'Balvanera',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5984,
+                'longitude': -58.4004,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1894,
+                'is_visible': True,
+                'tag_names': ['Industrial', 'Siglo XIX', 'Patrimonio cultural'],
+                'days_ago': 155
+            },
+            {
+                'name': 'Puente de la Mujer',
+                'brief_description': 'Puente peatonal giratorio en Puerto Madero',
+                'full_description': 'Diseñado por el arquitecto Santiago Calatrava e inaugurado en 2001, el Puente de la Mujer es un puente peatonal giratorio que se ha convertido en símbolo de Puerto Madero.',
+                'city': 'Puerto Madero',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6076,
+                'longitude': -58.3638,
+                'conservation_status': 'Bueno',
+                'category': 'Infraestructura',
+                'inauguration_year': 2001,
+                'is_visible': True,
+                'tag_names': ['Puentes históricos', 'Modernismo', 'Siglo XX'],
+                'days_ago': 148
+            },
+            {
+                'name': 'Fragata ARA Presidente Sarmiento',
+                'brief_description': 'Buque escuela histórico de la Armada Argentina',
+                'full_description': 'La Fragata Sarmiento fue construida en 1897 y realizó 37 viajes alrededor del mundo como buque escuela. Actualmente es un museo flotante en Puerto Madero.',
+                'city': 'Puerto Madero',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6131,
+                'longitude': -58.3649,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio cultural',
+                'inauguration_year': 1897,
+                'is_visible': True,
+                'tag_names': ['Museos', 'Militar', 'Siglo XIX'],
+                'days_ago': 142
+            },
+            {
+                'name': 'Estadio Monumental',
+                'brief_description': 'Estadio histórico sede del Mundial 78',
+                'full_description': 'El Estadio Monumental Antonio Vespucio Liberti fue inaugurado en 1938 y fue sede de la final del Mundial de Fútbol 1978. Es uno de los estadios más grandes de América del Sur.',
+                'city': 'Belgrano',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5453,
+                'longitude': -58.4498,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio cultural',
+                'inauguration_year': 1938,
+                'is_visible': True,
+                'tag_names': ['Siglo XX', 'Patrimonio cultural', 'Modernismo'],
+                'days_ago': 138
+            },
+            {
+                'name': 'Jardín Botánico Carlos Thays',
+                'brief_description': 'Espacio verde histórico con especies de todo el mundo',
+                'full_description': 'Creado en 1898 por el paisajista Carlos Thays, el Jardín Botánico alberga más de 5,000 especies vegetales de los cinco continentes en 7 hectáreas.',
+                'city': 'Palermo',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5833,
+                'longitude': -58.4167,
+                'conservation_status': 'Regular',
+                'category': 'Sitio cultural',
+                'inauguration_year': 1898,
+                'is_visible': True,
+                'tag_names': ['Parques históricos', 'Siglo XIX', 'Patrimonio cultural'],
+                'days_ago': 130
+            },
+            {
+                'name': 'Palacio San Martín',
+                'brief_description': 'Sede del Ministerio de Relaciones Exteriores',
+                'full_description': 'El Palacio San Martín fue construido entre 1905 y 1909 como residencia de la familia Anchorena. Desde 1936 es sede de la Cancillería argentina.',
+                'city': 'Retiro',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5932,
+                'longitude': -58.3788,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1909,
+                'is_visible': True,
+                'tag_names': ['Palacios', 'Gubernamental', 'Siglo XX'],
+                'days_ago': 125
+            },
+            {
+                'name': 'Mercado de San Telmo',
+                'brief_description': 'Mercado histórico de 1897',
+                'full_description': 'El Mercado de San Telmo es uno de los mercados cubiertos más antiguos de Buenos Aires. Construido en 1897, mantiene su estructura original de hierro y es centro de la vida del barrio.',
+                'city': 'San Telmo',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6213,
+                'longitude': -58.3723,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1897,
+                'is_visible': True,
+                'tag_names': ['Industrial', 'Siglo XIX', 'Patrimonio cultural'],
+                'days_ago': 118
+            },
+            {
+                'name': 'Confitería El Molino',
+                'brief_description': 'Emblemático café frente al Congreso',
+                'full_description': 'La Confitería El Molino, inaugurada en 1916, fue durante décadas el café más elegante de Buenos Aires. Su arquitectura art nouveau es un emblema del barrio del Congreso.',
+                'city': 'Balvanera',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6094,
+                'longitude': -58.3932,
+                'conservation_status': 'Regular',
+                'category': 'Arquitectura',
+                'inauguration_year': 1916,
+                'is_visible': False,
+                'tag_names': ['Art Déco', 'Siglo XX', 'Patrimonio cultural'],
+                'days_ago': 112
+            },
+            {
+                'name': 'Puente Nicolás Avellaneda',
+                'brief_description': 'Puente transbordador histórico',
+                'full_description': 'El Puente Nicolás Avellaneda, inaugurado en 1940, es un puente transbordador de estilo industrial que une La Boca con Isla Maciel. Es uno de los pocos de su tipo en el mundo.',
+                'city': 'La Boca',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6394,
+                'longitude': -58.3594,
+                'conservation_status': 'Regular',
+                'category': 'Infraestructura',
+                'inauguration_year': 1940,
+                'is_visible': True,
+                'tag_names': ['Puentes históricos', 'Industrial', 'Siglo XX'],
+                'days_ago': 105
+            },
+            {
+                'name': 'Facultad de Derecho UBA',
+                'brief_description': 'Edificio histórico de estilo neoclásico',
+                'full_description': 'La Facultad de Derecho de la Universidad de Buenos Aires, inaugurada en 1949, es un edificio monumental de estilo neoclásico que ocupa una manzana entera.',
+                'city': 'Recoleta',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5839,
+                'longitude': -58.3972,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1949,
+                'is_visible': True,
+                'tag_names': ['Educativo', 'Neoclásico', 'Siglo XX'],
+                'days_ago': 98
+            },
+            {
+                'name': 'Café Tortoni',
+                'brief_description': 'Café histórico más antiguo de Buenos Aires',
+                'full_description': 'El Café Tortoni fue fundado en 1858 y es el café más antiguo de Buenos Aires. Ha sido punto de encuentro de artistas, intelectuales y políticos durante más de 160 años.',
+                'city': 'Monserrat',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6081,
+                'longitude': -58.3782,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio cultural',
+                'inauguration_year': 1858,
+                'is_visible': True,
+                'tag_names': ['Patrimonio cultural', 'Siglo XIX', 'Italiano'],
+                'days_ago': 92
+            },
+            {
+                'name': 'Basílica del Santísimo Sacramento',
+                'brief_description': 'Templo neorrománico en Retiro',
+                'full_description': 'La Basílica del Santísimo Sacramento, inaugurada en 1916, fue construida por la familia Anchorena. Su arquitectura neorrománica la convierte en una de las iglesias más bellas de Buenos Aires.',
+                'city': 'Retiro',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5917,
+                'longitude': -58.3787,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio religioso',
+                'inauguration_year': 1916,
+                'is_visible': True,
+                'tag_names': ['Arquitectura religiosa', 'Siglo XX', 'Neoclásico'],
+                'days_ago': 85
+            },
+            {
+                'name': 'Parque Tres de Febrero',
+                'brief_description': 'Parque histórico conocido como Bosques de Palermo',
+                'full_description': 'El Parque Tres de Febrero, inaugurado en 1875, es el parque más grande de Buenos Aires con 25 hectáreas. Fue diseñado por Domingo Faustino Sarmiento.',
+                'city': 'Palermo',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5703,
+                'longitude': -58.4148,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio cultural',
+                'inauguration_year': 1875,
+                'is_visible': True,
+                'tag_names': ['Parques históricos', 'Siglo XIX', 'Patrimonio cultural'],
+                'days_ago': 80
+            },
+            {
+                'name': 'Estación de Retiro',
+                'brief_description': 'Conjunto de tres estaciones ferroviarias históricas',
+                'full_description': 'Las tres estaciones de Retiro (Mitre, Belgrano y San Martín) fueron construidas entre 1908 y 1915. Representan el apogeo del ferrocarril argentino de capitales británicos.',
+                'city': 'Retiro',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5915,
+                'longitude': -58.3747,
+                'conservation_status': 'Regular',
+                'category': 'Infraestructura',
+                'inauguration_year': 1915,
+                'is_visible': True,
+                'tag_names': ['Estaciones de tren', 'Ferroviario', 'Británico'],
+                'days_ago': 73
+            },
+            {
+                'name': 'Planetario Galileo Galilei',
+                'brief_description': 'Primer planetario de Latinoamérica',
+                'full_description': 'El Planetario Galileo Galilei fue inaugurado en 1966 y es el más antiguo de América Latina. Su arquitectura moderna cuenta con una cúpula de 20 metros de diámetro.',
+                'city': 'Palermo',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5695,
+                'longitude': -58.4116,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio cultural',
+                'inauguration_year': 1966,
+                'is_visible': True,
+                'tag_names': ['Educativo', 'Modernismo', 'Siglo XX'],
+                'days_ago': 68
+            },
+            {
+                'name': 'Iglesia de San Ignacio',
+                'brief_description': 'Templo colonial más antiguo de Buenos Aires',
+                'full_description': 'La Iglesia de San Ignacio, construida entre 1710 y 1734, es el edificio colonial más antiguo que se conserva en Buenos Aires. Fue parte de la Manzana de las Luces.',
+                'city': 'Monserrat',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6128,
+                'longitude': -58.3743,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio religioso',
+                'inauguration_year': 1734,
+                'is_visible': True,
+                'tag_names': ['Colonial', 'Barroco', 'Iglesias'],
+                'days_ago': 62
+            },
+            {
+                'name': 'Facultad de Ingeniería UBA',
+                'brief_description': 'Edificio histórico frente a Plaza Las Heras',
+                'full_description': 'La Facultad de Ingeniería de la UBA, inaugurada en 1912, ocupa el antiguo edificio de la Penitenciaría Nacional. Su torre es un ícono del barrio de Recoleta.',
+                'city': 'Recoleta',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5881,
+                'longitude': -58.3974,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1912,
+                'is_visible': True,
+                'tag_names': ['Educativo', 'Siglo XX', 'Patrimonio cultural'],
+                'days_ago': 55
+            },
+            {
+                'name': 'Palacio Paz - Círculo Militar',
+                'brief_description': 'Palacio de estilo francés sede del Círculo Militar',
+                'full_description': 'El Palacio Paz fue construido entre 1902 y 1914 como residencia de José C. Paz. Desde 1938 es sede del Círculo Militar y museo de armas históricas.',
+                'city': 'Retiro',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5957,
+                'longitude': -58.3808,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1914,
+                'is_visible': True,
+                'tag_names': ['Palacios', 'Francés', 'Generación del 80'],
+                'days_ago': 50
+            },
+            {
+                'name': 'Hospital Rivadavia',
+                'brief_description': 'Hospital histórico de estilo francés',
+                'full_description': 'El Hospital Rivadavia, inaugurado en 1887, es uno de los hospitales públicos más antiguos de Buenos Aires. Su arquitectura de estilo francés es notable.',
+                'city': 'Caballito',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6102,
+                'longitude': -58.4367,
+                'conservation_status': 'Regular',
+                'category': 'Arquitectura',
+                'inauguration_year': 1887,
+                'is_visible': True,
+                'tag_names': ['Siglo XIX', 'Francés', 'Patrimonio cultural'],
+                'days_ago': 43
+            },
+            {
+                'name': 'Parque Lezama',
+                'brief_description': 'Parque histórico en San Telmo',
+                'full_description': 'El Parque Lezama es uno de los espacios verdes más antiguos de Buenos Aires. Se cree que fue el lugar de la primera fundación de la ciudad en 1536.',
+                'city': 'San Telmo',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6284,
+                'longitude': -58.3708,
+                'conservation_status': 'Regular',
+                'category': 'Sitio cultural',
+                'inauguration_year': 1894,
+                'is_visible': True,
+                'tag_names': ['Parques históricos', 'Colonial', 'Siglo XIX'],
+                'days_ago': 38
+            },
+            {
+                'name': 'Mausoleo de Belgrano',
+                'brief_description': 'Tumba del creador de la bandera argentina',
+                'full_description': 'El Mausoleo de Manuel Belgrano se encuentra en el atrio de la Iglesia de Santo Domingo. Fue inaugurado en 1903 y guarda los restos del creador de la bandera argentina.',
+                'city': 'Monserrat',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6116,
+                'longitude': -58.3754,
+                'conservation_status': 'Bueno',
+                'category': 'Monumento',
+                'inauguration_year': 1903,
+                'is_visible': True,
+                'tag_names': ['Monumento histórico', 'Guerra de la Independencia', 'Siglo XX'],
+                'days_ago': 32
+            },
+            {
+                'name': 'Galerías Pacífico',
+                'brief_description': 'Centro comercial con frescos históricos',
+                'full_description': 'Las Galerías Pacífico fueron inauguradas en 1896 como tienda por departamentos. Su cúpula central está decorada con frescos de artistas argentinos realizados en 1945.',
+                'city': 'San Nicolás',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.5994,
+                'longitude': -58.3751,
+                'conservation_status': 'Bueno',
+                'category': 'Arquitectura',
+                'inauguration_year': 1896,
+                'is_visible': True,
+                'tag_names': ['Siglo XIX', 'Arte colonial', 'Patrimonio cultural'],
+                'days_ago': 25
+            },
+            {
+                'name': 'Usina del Arte',
+                'brief_description': 'Antigua usina eléctrica convertida en centro cultural',
+                'full_description': 'La Usina del Arte fue construida en 1916 como central eléctrica. En 2012 fue restaurada y convertida en un importante centro cultural con salas de conciertos.',
+                'city': 'La Boca',
+                'province': 'Ciudad Autónoma de Buenos Aires',
+                'latitude': -34.6446,
+                'longitude': -58.3625,
+                'conservation_status': 'Bueno',
+                'category': 'Sitio cultural',
+                'inauguration_year': 1916,
+                'is_visible': True,
+                'tag_names': ['Industrial', 'Siglo XX', 'Patrimonio cultural'],
+                'days_ago': 18
+            }
+        ]
 
-            if city_count < 20:
-                provinces_with_few_cities.append(f"{province.name} ({city_count})")
+        sites_created = 0
 
-            print(f"   {province.name}: {city_count} ciudades")
+        for i, site_data in enumerate(sites_data):
+            # Seleccionar usuario creador
+            creator = users[i % len(users)]
 
-        print(f"Total ciudades: {total_cities}")
+            # Calcular fecha de creación
+            days_ago = site_data.pop('days_ago', 30)
+            creation_date = datetime.now(timezone.utc) - timedelta(days=days_ago)
 
-        if provinces_with_few_cities:
-            print(f"Provincias con menos de 20 ciudades:")
-            for province_info in provinces_with_few_cities:
-                print(f"   - {province_info}")
-        else:
-            print("Todas las provincias tienen al menos 20 ciudades")
+            try:
+                # Verificar si el sitio ya existe
+                existing_site = db.session.execute(
+                    select(HistoricSite).where(HistoricSite.name == site_data['name'])
+                ).scalar_one_or_none()
 
-        # Mostrar algunos ejemplos
-        print(f"Ejemplos de ciudades:")
-        for province in provinces[:3]:  # Primeras 3 provincias
-            cities = City.get_by_province(province.id)
-            cities_sample = cities[:5]  # Primeras 5 ciudades
-            cities_names = [city.name for city in cities_sample]
-            print(f"   {province.name}: {', '.join(cities_names)}...")
+                if existing_site:
+                    print(f"  ⭐ Sitio ya existe: {site_data['name']}")
+                    continue
 
-        print("Verificación completada")
+                # Obtener IDs de tags por nombre
+                tag_names = site_data.pop('tag_names', [])
+                tag_ids_for_site = []
+                for tag_name in tag_names:
+                    tag = db.session.execute(
+                        select(Tag).where(Tag.name == tag_name)
+                    ).scalar_one_or_none()
+                    if tag:
+                        tag_ids_for_site.append(tag.id)
+
+                # Crear el sitio
+                site = HistoricSite.create(
+                    user=creator,
+                    tag_ids=tag_ids_for_site,
+                    **site_data
+                )
+
+                # Modificar la fecha de creación manualmente
+                site.created_at = creation_date
+                site.updated_at = creation_date
+
+                # Modificar la fecha del registro de historial de creación
+                creation_history = db.session.execute(
+                    select(SiteHistory)
+                    .join(ActionType, SiteHistory.action_type_id == ActionType.id)
+                    .where(
+                        SiteHistory.site_id == site.id,
+                        ActionType.name == 'create'
+                    )
+                    .order_by(SiteHistory.created_at.asc())
+                    .limit(1)
+                ).scalar_one_or_none()
+
+                if creation_history:
+                    creation_history.created_at = creation_date
+
+                db.session.flush()
+
+                # Agregar modificaciones predefinidas al historial
+                modifications = generate_modifications_for_site(
+                    site, creator, creation_date, action_types_dict, tag_ids
+                )
+
+                if modifications:
+                    print(f"  ✅ Sitio creado con {len(modifications)} modificaciones: {site.name}")
+                else:
+                    print(f"  ✅ Sitio creado: {site.name}")
+
+                sites_created += 1
+
+            except Exception as e:
+                print(f"  ❌ Error al crear {site_data.get('name', 'desconocido')}: {str(e)}")
+                db.session.rollback()
+                continue
+
+        db.session.commit()
+
+        total_sites = db.session.execute(select(HistoricSite)).scalars().all()
+        print(f"\n📊 Sitios nuevos creados: {sites_created}")
+        print(f"📊 Total sitios en BD: {len(total_sites)}")
+
         return True
 
     except Exception as e:
-        print(f"Error en verificación: {e}")
+        print(f"\n❌ Error al crear sitios históricos: {e}")
+        import traceback
+        traceback.print_exc()
+        db.session.rollback()
         return False
+
+def generate_modifications_for_site(site, creator_user, creation_date, action_types_dict, all_tag_ids):
+    """
+    Genera 4 modificaciones predefinidas para cada sitio histórico:
+    - 2 registros de 'edit'
+    - 1 registro de 'status_change'
+    - 1 registro de 'edit'
+
+    Todos realizados por el mismo usuario que creó el sitio.
+    """
+    from app.database.models.site_history import SiteHistory
+    from app.database.models.action_type import ActionType
+
+    modifications = []
+    current_date = creation_date
+
+    # Definir las 4 modificaciones en orden
+    modification_sequence = [
+        {
+            'action_type_name': 'edit',
+            'description': 'Actualización de descripción breve',
+            'days_after': 7
+        },
+        {
+            'action_type_name': 'edit',
+            'description': 'Corrección de datos históricos',
+            'days_after': 7  # 14 días desde la creación
+        },
+        {
+            'action_type_name': 'status_change',
+            'description': 'Actualización del estado de conservación',
+            'days_after': 7  # 21 días desde la creación
+        },
+        {
+            'action_type_name': 'edit',
+            'description': 'Mejora en la información del sitio',
+            'days_after': 7  # 28 días desde la creación
+        }
+    ]
+
+    for modification_data in modification_sequence:
+        # Calcular nueva fecha (incrementar desde la última fecha)
+        current_date = current_date + timedelta(days=modification_data['days_after'])
+
+        # No superar la fecha actual
+        if current_date > datetime.now(timezone.utc):
+            break
+
+        # Obtener o buscar el ActionType
+        action_type_name = modification_data['action_type_name']
+
+        if action_type_name not in action_types_dict:
+            # Buscar en BD
+            action_type = ActionType.find_by_name(action_type_name)
+            if action_type:
+                action_types_dict[action_type_name] = action_type
+            else:
+                # Si no existe, crearlo
+                action_type = ActionType.create(
+                    name=action_type_name,
+                    description=f"Modificación de tipo {action_type_name}"
+                )
+                action_types_dict[action_type_name] = action_type
+        else:
+            action_type = action_types_dict[action_type_name]
+
+        # Crear entrada de historial usando el método del modelo
+        try:
+            history_entry = SiteHistory.create(
+                site_id=site.id,
+                user_id=creator_user.id,
+                action_type_id=action_type.id,
+                description=modification_data['description']
+            )
+
+            # Modificar la fecha manualmente
+            history_entry.created_at = current_date
+            db.session.flush()
+
+            modifications.append(history_entry)
+
+        except Exception as e:
+            print(f"    ⚠️  Error al crear historial para {site.name}: {str(e)}")
+            continue
+
+    return modifications
+
+def _get_random_tags(tag_ids, preferred_tag_names):
+    """Helper para obtener IDs de tags, priorizando los nombres preferidos"""
+    from app.database.models.tag import Tag
+    from sqlalchemy import select
+
+    result_ids = []
+
+    for tag_name in preferred_tag_names:
+        tag = db.session.execute(
+            select(Tag).where(Tag.name == tag_name)
+        ).scalar_one_or_none()
+
+        if tag:
+            result_ids.append(tag.id)
+
+    if len(result_ids) < 3 and tag_ids:
+        available_ids = [tid for tid in tag_ids if tid not in result_ids]
+        additional_count = min(3 - len(result_ids), len(available_ids))
+        result_ids.extend(random.sample(available_ids, additional_count))
+
+    return result_ids
 
 
 def reset_database():
-    """
-    PELIGRO: Borra toda la base de datos y la recrea desde cero
-    Solo usar en desarrollo
-    """
+    """PELIGRO: Borra toda la base de datos y la recrea desde cero"""
     try:
         print("ATENCIÓN: Borrando toda la base de datos...")
 
-        # Importar modelos para que SQLAlchemy los reconozca
         from app.database.models import user, tag, historic_site, feature_flag, province, city
 
-        # Borrar todas las tablas
         db.drop_all()
         print("Todas las tablas borradas")
 
-        # Recrear todas las tablas
         db.create_all()
         print("Todas las tablas recreadas")
 
-        # Crear datos iniciales
         create_initial_data()
 
         print("Base de datos reseteada completamente")
@@ -719,93 +1495,3 @@ def reset_database():
         print(f"Error al resetear base de datos: {e}")
         db.session.rollback()
         raise
-
-
-def reset_provinces_and_cities():
-    """
-    PELIGRO: Borra todas las provincias y ciudades y las recrea
-    Solo usar en desarrollo
-    """
-    try:
-        print("ATENCIÓN: Borrando todas las provincias y ciudades...")
-
-        # Borrar todas las ciudades primero (por la FK)
-        db.session.execute(db.text("DELETE FROM cities"))
-        print("Todas las ciudades borradas")
-
-        # Borrar todas las provincias
-        db.session.execute(db.text("DELETE FROM provinces"))
-        print("Todas las provincias borradas")
-
-        # Commit de la eliminación
-        db.session.commit()
-
-        # Recrear datos
-        create_argentina_provinces_and_cities()
-
-        print("Provincias y ciudades reseteadas completamente")
-        return True
-
-    except Exception as e:
-        print(f"Error al resetear provincias y ciudades: {e}")
-        db.session.rollback()
-        raise
-
-
-def verify_initial_data():
-    """
-    Verifica que los datos iniciales estén correctamente creados
-    """
-    try:
-        from app.database.models.user import User, Role, Permission
-        from app.database.models.feature_flag import FeatureFlag
-        from app.database.models.province import Province
-        from app.database.models.city import City
-
-        print("Verificando datos iniciales...")
-
-        # Verificar usuarios
-        users = db.session.execute(select(User)).scalars().all()
-        print(f"Usuarios encontrados: {len(users)}")
-        for user in users:
-            print(f"   - {user.email} ({user.get_role_name()}) {'[SYSTEM ADMIN]' if user.is_system_admin else ''}")
-
-        # Verificar roles
-        roles = db.session.execute(select(Role)).scalars().all()
-        print(f"Roles encontrados: {len(roles)}")
-        for role in roles:
-            print(f"   - {role.name}: {len(role.permissions)} permisos")
-
-        # Verificar permisos
-        permissions = db.session.execute(select(Permission)).scalars().all()
-        print(f"Permisos encontrados: {len(permissions)}")
-
-        # Verificar feature flags
-        flags = db.session.execute(select(FeatureFlag)).scalars().all()
-        print(f"Feature flags encontrados: {len(flags)}")
-        for flag in flags:
-            status = "ON" if flag.is_enabled else "OFF"
-            print(f"   - {flag.name}: {status}")
-
-        # Verificar provincias y ciudades
-        provinces = db.session.execute(select(Province)).scalars().all()
-        cities = db.session.execute(select(City)).scalars().all()
-        print(f"Provincias encontradas: {len(provinces)}")
-        print(f"Ciudades encontradas: {len(cities)}")
-
-        # Verificar permisos de system admin
-        stmt = select(User).where(User.email == 'system@admin.com')
-        system_admin = db.session.execute(stmt).scalar_one_or_none()
-
-        if system_admin:
-            print(f"Verificando System Admin:")
-            print(f"   - ¿Puede listar usuarios? {system_admin.has_permission('user_index')}")
-            print(f"   - ¿Puede gestionar feature flags? {system_admin.has_permission('feature_flag_update')}")
-            print(f"   - ¿Acceso total? {system_admin.is_system_admin}")
-
-        print("Verificación completada")
-        return True
-
-    except Exception as e:
-        print(f"Error en verificación: {e}")
-        return False

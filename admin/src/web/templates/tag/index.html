@@ -1,0 +1,456 @@
+{% extends "layout.html" %}
+
+{% block title %}Listado de Tags{% endblock %}
+
+{% block content %}
+<section class="py-8 sm:py-12 lg:py-16">
+    <div class="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8">
+
+        <!-- Header mejorado -->
+        <div class="mb-8 sm:mb-10">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg">
+                    <i class="fas fa-tags text-white text-xl"></i>
+                </div>
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white">
+                    Listado de Tags
+                </h1>
+            </div>
+            <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400 ml-0 sm:ml-15">
+                Listado correspondiente a los tags cargados en el sistema.
+            </p>
+        </div>
+
+        <!-- Barra de búsqueda y acciones -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6 mb-6">
+            <div class="flex flex-col lg:flex-row gap-4">
+
+                <!-- Búsqueda -->
+                <div class="flex-1">
+                    <form method="get" action="{{ url_for('tag.index') }}" class="relative">
+                        <label for="simple-search" class="sr-only">Buscar</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+                                <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <input
+                                type="text"
+                                id="simple-search"
+                                name="q"
+                                value="{{ search_query or '' }}"
+                                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block w-full pl-12 pr-4 py-3 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white transition-all"
+                                placeholder="Buscar tags por nombre..."
+                            >
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    {% import 'macros/buttons.html' as buttons %}
+
+                    <!-- Botón crear -->
+                    <div class="order-1 sm:order-2">
+                        {{ buttons.button_default('Crear Tag', link=url_for('tag.create'), icon_left='fas fa-plus') }}
+                    </div>
+
+                    <!-- Botón ordenar -->
+                    <div class="relative order-2 sm:order-1" id="filters-wrap">
+                        {{ buttons.button_alternative(
+                            text="Ordenar",
+                            type="button",
+                            icon_left="fa fa-sort",
+                            alt="Abrir opciones de ordenamiento"
+                        ) }}
+
+                        <!-- Dropdown de filtros -->
+                        <div id="filterDropdown"
+                             class="hidden absolute right-0 top-full mt-2 z-50 w-72 sm:w-80
+                                    bg-white dark:bg-gray-700 rounded-xl shadow-xl ring-1 ring-black/10
+                                    border border-gray-200 dark:border-gray-600">
+                            <div class="p-5">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                                        <i class="fa fa-sort text-blue-600"></i>
+                                        Opciones de Orden
+                                    </h3>
+                                </div>
+
+                                <form id="filterForm" method="get" action="{{ url_for('tag.index') }}" class="space-y-4">
+                                    <input type="hidden" name="q" value="{{ search_query or '' }}">
+
+                                    <!-- Criterio -->
+                                    <div>
+                                        <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                            <i class="fa fa-filter text-gray-400 mr-1"></i>
+                                            Criterio de Orden
+                                        </label>
+                                        <select id="order_filter" name="order_by"
+                                                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg
+                                                       focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block w-full p-3
+                                                       dark:bg-gray-600 dark:border-gray-500 dark:text-white transition-all">
+                                            <option value="name" {% if order_by == 'name' %}selected{% endif %}>
+                                                📝 Nombre
+                                            </option>
+                                            <option value="created_at" {% if order_by == 'created_at' %}selected{% endif %}>
+                                                📅 Fecha de Creación
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Dirección -->
+                                    <div>
+                                        <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                            <i class="fa fa-arrows-v text-gray-400 mr-1"></i>
+                                            Dirección
+                                        </label>
+                                        <select name="order_direction"
+                                                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg
+                                                       focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block w-full p-3
+                                                       dark:bg-gray-600 dark:border-gray-500 dark:text-white transition-all">
+                                            <option value="asc" {% if order_direction == 'asc' %}selected{% endif %}>
+                                                ⬆️ Ascendente (A-Z)
+                                            </option>
+                                            <option value="desc" {% if order_direction == 'desc' %}selected{% endif %}>
+                                                ⬇️ Descendente (Z-A)
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Botón aplicar -->
+                                    <button type="submit"
+                                            class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 px-4 rounded-lg
+                                                   hover:from-blue-700 hover:to-blue-800 focus:ring-4 focus:ring-blue-300
+                                                   dark:focus:ring-blue-800 font-medium text-sm transition-all transform hover:scale-[1.02]
+                                                   flex items-center justify-center gap-2">
+                                        <i class="fa fa-check"></i>
+                                        Aplicar Orden
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vista Desktop/Tablet (md y lg) -->
+        <div class="hidden md:block">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs uppercase bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-700 text-gray-700 dark:text-gray-300 border-b-2 border-gray-200 dark:border-gray-600">
+                            <tr>
+                                <th scope="col" class="px-6 py-4 font-semibold">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fas fa-tag text-blue-500"></i>
+                                        Nombre
+                                    </div>
+                                </th>
+                                <th scope="col" class="px-6 py-4 font-semibold">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fa fa-link text-gray-500"></i>
+                                        Slug
+                                    </div>
+                                </th>
+                                <th scope="col" class="px-6 py-4 font-semibold">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fa fa-calendar text-gray-500"></i>
+                                        Creado el
+                                    </div>
+                                </th>
+                                <th scope="col" class="px-6 py-4 font-semibold text-right">
+                                    <div class="flex items-center justify-end gap-2">
+                                        <i class="fa fa-cog text-gray-500"></i>
+                                        Acciones
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                            {% for tag in tags %}
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-150">
+                                <td class="px-6 py-4">
+                                    <span class="font-semibold text-gray-900 dark:text-white">
+                                        {{ tag.name }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <code class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-gray-700 dark:text-gray-300 text-xs font-mono">
+                                        {{ tag.slug }}
+                                    </code>
+                                </td>
+                                <td class="px-6 py-4 text-gray-600 dark:text-gray-400">
+                                    {{ tag.created_at.strftime('%d/%m/%Y %H:%M') if tag.created_at else '-' }}
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center justify-end gap-2">
+                                        <!-- Botón editar -->
+                                        <form action="{{ url_for('tag.update', tag_id=tag.id) }}" method="get">
+                                        {{ buttons.button_yellow(
+                                                    text="",
+                                                    type="submit",
+                                                    icon_left="fas fa-edit",
+                                                    alt="Editar",
+                                                    width="px-3 py-1.5 text-sm flex items-center justify-center mr-2"
+                                                ) }}
+                                        </form>
+
+                                        <!-- Botón que abre el modal -->
+                                        <button type="button"
+                                                data-modal-target="delete-modal-{{ tag.id }}"
+                                                data-modal-toggle="delete-modal-{{ tag.id }}"
+                                                class="inline-block focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-1.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900 text-center"
+                                                aria-label="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+
+                                    <!-- Modal de confirmación -->
+                                    <div id="delete-modal-{{ tag.id }}" tabindex="-1" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+                                        <div class="relative p-4 w-full max-w-md max-h-full">
+                                            <div class="relative bg-white rounded-xl shadow-2xl dark:bg-gray-700 border border-gray-200 dark:border-gray-600">
+                                                <button type="button" class="absolute top-3 end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white transition-all" data-modal-hide="delete-modal-{{ tag.id }}">
+                                                    <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                                                    </svg>
+                                                    <span class="sr-only">Cerrar modal</span>
+                                                </button>
+                                                <div class="p-6 text-center">
+                                                    <div class="mx-auto mb-4 flex items-center justify-center w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30">
+                                                        <i class="fas fa-exclamation-triangle text-red-600 dark:text-red-400 text-2xl"></i>
+                                                    </div>
+                                                    <h3 class="mb-2 text-xl font-semibold text-gray-900 dark:text-white">
+                                                        ¿Eliminar Tag?
+                                                    </h3>
+                                                    <p class="mb-6 text-gray-500 dark:text-gray-400">
+                                                        ¿Está seguro de que desea eliminar el tag <strong>"{{ tag.name }}"</strong>? Esta acción no se puede deshacer.
+                                                    </p>
+
+                                                    <div class="flex gap-3 justify-center">
+                                                        <form action="{{ url_for('tag.delete') }}" method="post" class="inline">
+                                                            <input type="hidden" name="tag_id" value="{{ tag.id }}">
+                                                            <button type="submit" class="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:outline-none focus:ring-red-300 dark:focus:ring-red-800 font-medium rounded-lg text-sm px-6 py-2.5 text-center transition-all">
+                                                                <i class="fas fa-trash mr-2"></i>
+                                                                Sí, eliminar
+                                                            </button>
+                                                        </form>
+
+                                                        <button data-modal-hide="delete-modal-{{ tag.id }}" type="button" class="py-2.5 px-6 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-300 hover:bg-gray-100 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 transition-all">
+                                                            Cancelar
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vista Móvil (sm) - Cards -->
+        <div class="md:hidden space-y-4">
+            {% for tag in tags %}
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-xl transition-all duration-300">
+
+                <!-- Header de la card -->
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-gray-700 dark:to-gray-700 px-4 py-3 border-b border-gray-200 dark:border-gray-600">
+                    <h3 class="font-semibold text-gray-900 dark:text-white text-base">
+                        {{ tag.name }}
+                    </h3>
+                </div>
+
+                <!-- Contenido de la card -->
+                <div class="p-4 space-y-3">
+
+                    <!-- Slug -->
+                    <div class="flex items-center gap-2">
+                        <i class="fa fa-link text-gray-400 text-sm w-5"></i>
+                        <div class="flex-1">
+                            <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium mb-1">
+                                Slug
+                            </p>
+                            <code class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-gray-700 dark:text-gray-300 text-xs font-mono">
+                                {{ tag.slug }}
+                            </code>
+                        </div>
+                    </div>
+
+                    <!-- Fecha -->
+                    <div class="flex items-center gap-2">
+                        <i class="fa fa-calendar text-gray-400 text-sm w-5"></i>
+                        <div class="flex-1">
+                            <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-medium mb-1">
+                                Creado el
+                            </p>
+                            <p class="text-sm text-gray-900 dark:text-white">
+                                {{ tag.created_at.strftime('%d/%m/%Y %H:%M') if tag.created_at else '-' }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Botones de acción -->
+                    <div class="pt-3 border-t border-gray-200 dark:border-gray-700">
+                        <div class="grid grid-cols-2 gap-2">
+                            <!-- Botón editar -->
+                            <form action="{{ url_for('tag.update', tag_id=tag.id) }}" method="get" class="w-full">
+                                {{ buttons.button_yellow(
+                                    text="Editar",
+                                    type="submit",
+                                    icon_left="fas fa-edit",
+                                    alt="Editar",
+                                    width="w-full"
+                                ) }}
+                            </form>
+
+                            <!-- Botón eliminar -->
+                            <button type="button"
+                                    data-modal-target="delete-modal-mobile-{{ tag.id }}"
+                                    data-modal-toggle="delete-modal-mobile-{{ tag.id }}"
+                                    class="w-full inline-flex items-center justify-center focus:outline-none text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-4 py-2.5 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900 transition-all"
+                                    aria-label="Eliminar">
+                                <i class="fas fa-trash mr-2"></i>
+                                Eliminar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal móvil -->
+                <div id="delete-modal-mobile-{{ tag.id }}" tabindex="-1" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+                    <div class="relative p-4 w-full max-w-md max-h-full">
+                        <div class="relative bg-white rounded-xl shadow-2xl dark:bg-gray-700 border border-gray-200 dark:border-gray-600">
+                            <button type="button" class="absolute top-3 end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white transition-all" data-modal-hide="delete-modal-mobile-{{ tag.id }}">
+                                <svg class="w-3 h-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                                </svg>
+                            </button>
+                            <div class="p-6 text-center">
+                                <div class="mx-auto mb-4 flex items-center justify-center w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30">
+                                    <i class="fas fa-exclamation-triangle text-red-600 dark:text-red-400 text-2xl"></i>
+                                </div>
+                                <h3 class="mb-2 text-xl font-semibold text-gray-900 dark:text-white">¿Eliminar Tag?</h3>
+                                <p class="mb-6 text-gray-500 dark:text-gray-400">
+                                    ¿Está seguro de que desea eliminar el tag <strong>"{{ tag.name }}"</strong>?
+                                </p>
+                                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                                    <form action="{{ url_for('tag.delete') }}" method="post" class="w-full sm:w-auto">
+                                        <input type="hidden" name="tag_id" value="{{ tag.id }}">
+                                        <button type="submit" class="w-full sm:w-auto text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-300 dark:focus:ring-red-800 font-medium rounded-lg text-sm px-6 py-2.5 transition-all">
+                                            <i class="fas fa-trash mr-2"></i>Sí, eliminar
+                                        </button>
+                                    </form>
+                                    <button data-modal-hide="delete-modal-mobile-{{ tag.id }}" type="button" class="w-full sm:w-auto py-2.5 px-6 text-sm font-medium text-gray-900 bg-white rounded-lg border border-gray-300 hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 transition-all">
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Paginación -->
+        <nav class="flex flex-col sm:flex-row justify-between items-center gap-4 mt-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-4">
+            <span class="text-sm text-gray-600 dark:text-gray-400">
+                Mostrando <span class="font-semibold text-gray-900 dark:text-white">{{ pagination.first }}-{{ pagination.last }}</span>
+                de <span class="font-semibold text-gray-900 dark:text-white">{{ pagination.total }}</span> resultados
+            </span>
+
+            <ul class="inline-flex items-center -space-x-px rounded-lg shadow-sm">
+                {% if pagination.has_prev %}
+                <li>
+                    <a href="{{ url_for('tag.index', page=pagination.prev_num, q=search_query, order_by=order_by, order_direction=order_direction) }}"
+                       class="flex items-center justify-center px-3 h-10 text-gray-500 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 transition-all">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                    {% if p %}
+                        <li>
+                            <a href="{{ url_for('tag.index', page=p, q=search_query, order_by=order_by, order_direction=order_direction) }}"
+                               {% if p == pagination.page %}aria-current="page"{% endif %}
+                               class="flex items-center justify-center px-4 h-10 {% if p == pagination.page %}text-blue-600 border border-blue-300 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400 font-medium{% else %}text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700{% endif %} transition-all">
+                                {{ p }}
+                            </a>
+                        </li>
+                    {% else %}
+                        <li>
+                            <span class="flex items-center justify-center px-4 h-10 text-gray-500 bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if pagination.has_next %}
+                <li>
+                    <a href="{{ url_for('tag.index', page=pagination.next_num, q=search_query, order_by=order_by, order_direction=order_direction) }}"
+                       class="flex items-center justify-center px-3 h-10 text-gray-500 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 transition-all">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const wrap = document.getElementById('filters-wrap');
+  if (!wrap) return;
+
+  const btn = wrap.querySelector('button');
+  const dropdown = document.getElementById('filterDropdown');
+
+  if (!btn || !dropdown) return;
+
+  btn.setAttribute('aria-haspopup', 'true');
+  btn.setAttribute('aria-expanded', 'false');
+
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    const opened = !dropdown.classList.contains('hidden');
+
+    if (opened) {
+      dropdown.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    } else {
+      dropdown.classList.remove('hidden');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  });
+
+  dropdown.addEventListener('click', function (e) {
+    e.stopPropagation();
+  });
+
+  document.addEventListener('click', function () {
+    dropdown.classList.add('hidden');
+    btn.setAttribute('aria-expanded', 'false');
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      dropdown.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+
+{% block title %}Crear Tag | Aplicación Grupo 04{% endblock %}
+
+{% block content %}
+    <section>
+        <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
+            <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
+                Crear nuevo tag al sistema
+            </h1>
+            <p class="text-sm font-light text-gray-500 dark:text-gray-400 mb-4">A continuación ingrese un nombre para el nuevo tag a registrar</p>
+
+            <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                {% from 'macros/input.html' import render_field %}
+                <!-- Hidden tag for CSRF protection -->
+                {{ form.hidden_tag() }}
+
+                <!-- Grid container que se adapta según el breakpoint -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Nombre -->
+                    <div class="w-full">
+                        {{ render_field(form.name) }}
+                    </div>
+                </div>
+
+                <!-- Contenedor de botones responsive -->
+                <div class="flex flex-col lg:flex-row gap-4 w-full mt-6">
+                    {% from 'macros/buttons.html' import button_default, button_alternative %}
+                    {{ button_default(text="Crear Tag", type="submit", icon_left="fa fa-user-plus", width="w-full") }}
+                    {{ button_alternative(text="Cancelar", link=url_for('tag.index'), icon_left="fa fa-times", width="w-full") }}
+                </div>
+            </form>
+        </div>
+    </section>
+{% endblock %}

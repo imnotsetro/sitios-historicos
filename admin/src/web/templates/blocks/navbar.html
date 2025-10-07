@@ -1,39 +1,58 @@
 <!-- Sidebar -->
 <aside id="default-sidebar" class="fixed top-0 left-0 z-40 w-64 h-screen transition-transform -translate-x-full lg:translate-x-0" aria-label="Sidebar">
-    <div class="flex flex-col overflow-y-hidden py-4 px-3 h-full bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+    <div class="flex flex-col overflow-y-hidden py-4 px-3 h-full bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700 transition-colors duration-200">
         <!-- Logo en el sidebar -->
-        <div class="flex items-center mb-5 pb-4 border-b border-gray-200 dark:border-gray-700">
-            <img src="{{ url_for('static', filename='/img/layout/logo.png') }}" class="mx-auto h-12" alt="Logo" />
+        <div class="flex items-center mb-5 pb-4 border-b border-gray-200 dark:border-gray-700 transition-colors duration-200">
+            <a href="{{ url_for('home') }}" class="mx-auto flex items-center">
+                <img src="{{ url_for('static', filename='/img/layout/logo.png') }}" class="h-12 dark:hidden transition-opacity duration-200" alt="Logo" />
+                <img src="{{ url_for('static', filename='/img/layout/logo-dark.png') }}" class="h-12 hidden dark:block transition-opacity duration-200" alt="Logo" />
+            </a>
         </div>
 
         <!-- Menú principal -->
         <ul class="space-y-2 flex flex-col flex-1">
             <li>
-                <a href="#" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
-                    <i class="fa-solid fa-building-columns fa-xl text-gray-400 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
+                <a href="{% if is_authenticated %}{{ url_for('historic_site.index') }}{% else %}#{% endif %}" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group transition-colors duration-200">
+                    <i class="fa-solid fa-building-columns fa-xl text-gray-400 transition-colors duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
                     <span class="ml-3">Gestión de sitios históricos</span>
                 </a>
             </li>
             <li>
-                <a href="#" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
-                    <i class="fa-solid fa-check-to-slot fa-xl text-gray-400 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
+                <a href="{% if is_authenticated %}{{ url_for('historic_site.validate') }}{% else %}#{% endif %}" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group transition-colors duration-200">
+                    <i class="fa-solid fa-check-to-slot fa-xl text-gray-400 transition-colors duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
                     <span class="ml-3">Validación de propuestas</span>
                 </a>
             </li>
             <li>
-                <a href="#" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
-                    <i class="fa-solid fa-scroll fa-xl text-gray-400 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
+                <a href="#" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group transition-colors duration-200">
+                    <i class="fa-solid fa-scroll fa-xl text-gray-400 transition-colors duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
                     <span class="ml-3">Moderación de reseñas</span>
                 </a>
             </li>
             <li>
-                <a href="#" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
-                    <i class="fa-solid fa-users fa-xl text-gray-400 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
+                <a href="{% if is_authenticated %}{{ url_for('user.index') }}{% else %}#{% endif %}" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group transition-colors duration-200">
+                    <i class="fa-solid fa-users fa-xl text-gray-400 transition-colors duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
                     <span class="ml-3">Gestión de usuarios</span>
                 </a>
             </li>
             <li class="mt-auto">
-                <!-- Footer del sidebar -->
+                <ul>
+                    <li class="mt-auto pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <div class="px-2 py-3 text-xs text-gray-500 dark:text-gray-400 space-y-2">
+                            <p class="font-semibold text-gray-700 dark:text-gray-300">Equipo de Desarrollo:</p>
+                            <ul class="space-y-1 pl-2">
+                                <li>• Abrego, Matías</li>
+                                <li>• Ajala, Mariela</li>
+                                <li>• Buzzada, Facundo Agustín</li>
+                                <li>• Girardi de Sosa, Fabrizio Lionel</li>
+                                <li>• Plaquin, Leandro Ruben</li>
+                            </ul>
+                            <p class="pt-2 text-center border-t border-gray-300 dark:border-gray-600 mt-2">
+                                &copy; {{ current_year }} Grupo 04
+                            </p>
+                        </div>
+                    </li>
+                </ul>
             </li>
         </ul>
     </div>
@@ -41,43 +60,57 @@
 
 <!-- Header/Navbar -->
 <header class="antialiased">
-    <nav class="bg-white border-gray-200 px-4 lg:px-6 py-4 h-20 dark:bg-gray-800 lg:ml-64">
+    <nav class="fixed top-0 right-0 left-0 z-30 bg-white border-b border-gray-200 shadow-md px-4 lg:px-6 py-4 h-20 dark:bg-gray-800 dark:border-gray-700 lg:ml-64 transition-colors duration-200">
         <div class="flex flex-wrap justify-between items-center h-12">
             <div class="flex justify-start items-center">
                 <!-- Botón para abrir sidebar (móvil y escritorio) -->
                 <button data-drawer-target="default-sidebar" data-drawer-toggle="default-sidebar" aria-controls="default-sidebar" type="button"
-                        class="p-2 mr-3 text-gray-600 rounded cursor-pointer hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 lg:hidden">
+                        class="p-2 mr-3 text-gray-600 rounded cursor-pointer hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 lg:hidden transition-colors duration-200">
                     <span class="sr-only">Open sidebar</span>
-                    <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 12">
+                    <svg class="w-5 h-5 transition-colors duration-200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 12">
                         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h14M1 6h14M1 11h7"/>
                     </svg>
                 </button>
 
                 <!-- Logo/título en el navbar (opcional) -->
-                <span class="text-xl font-semibold text-gray-900 dark:text-white lg:hidden">
-                    <img src="{{ url_for('static', filename='/img/layout/logo.png') }}" class="mx-auto h-12" alt="Logo" />
+                <span class="text-xl font-semibold text-gray-900 dark:text-white lg:hidden transition-colors duration-200">
+                    <a href="{{ url_for('home') }}" class="flex items-center">
+                        <img src="{{ url_for('static', filename='/img/layout/logo.png') }}" class="h-12 dark:hidden transition-opacity duration-200" alt="Logo" />
+                        <img src="{{ url_for('static', filename='/img/layout/logo-dark.png') }}" class="h-12 hidden dark:block transition-opacity duration-200" alt="Logo" />
+                    </a>
                 </span>
             </div>
 
             <div class="flex items-center lg:order-2">
                 <!-- Dropdown de usuario -->
                 {% if is_authenticated %}
-                <button type="button" class="flex mx-3 text-sm bg-gray-800 rounded-full md:mr-0 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600" id="user-menu-button" aria-expanded="false" data-dropdown-toggle="user-dropdown">
+                <button type="button" class="flex mx-3 text-sm bg-gray-800 rounded-full md:mr-0 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600 transition-all duration-200" id="user-menu-button" aria-expanded="false" data-dropdown-toggle="user-dropdown">
                     <span class="sr-only">Open user menu</span>
-                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-medium text-sm bg-teal-500">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-medium text-sm bg-teal-500 transition-colors duration-200">
                         {{ initials }}
                     </div>
                 </button>
 
                 <!-- Dropdown menu -->
-                <div class="hidden z-50 my-4 w-56 text-base list-none border border-gray-300 dark:border-gray-600 bg-white rounded divide-y divide-gray-100 shadow dark:bg-gray-700 dark:divide-gray-600" id="user-dropdown">
-                    <div class="py-3 px-4">
-                        <span class="block text-sm font-semibold text-gray-900 dark:text-white">{{ first_name }} {{ last_name }}</span>
-                        <span class="block text-sm text-gray-500 truncate dark:text-gray-400">{{ email }}</span>
+                <div class="hidden z-50 my-4 w-56 text-base list-none border border-gray-300 dark:border-gray-600 bg-white rounded divide-y divide-gray-100 shadow dark:bg-gray-700 dark:divide-gray-600 transition-colors duration-200" id="user-dropdown">
+                    <div class="py-3 px-4 transition-colors duration-200">
+                        <span class="block text-sm font-semibold text-gray-900 dark:text-white transition-colors duration-200">{{ first_name }} {{ last_name }}</span>
+                        <span class="block text-sm text-gray-500 truncate dark:text-gray-400 transition-colors duration-200">{{ email }}</span>
                     </div>
-                    <ul class="py-1 text-gray-500 dark:text-gray-400">
+                    <ul class="py-1 text-gray-500 dark:text-gray-400 transition-colors duration-200">
+                        {% if is_system_admin %}
                         <li>
-                            <a href="{{ url_for('loginController.logout') }}" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Cerrar sesión</a>
+                            <a href="{{ url_for('feature_flags.list_feature_flags') }}" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white transition-colors duration-200">
+                                Gestor de Mantenimiento
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li>
+                            <a href="{{ url_for('user.profile') }}" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white transition-colors duration-200">Ver perfil
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('loginController.logout') }}" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white transition-colors duration-200">Cerrar sesión</a>
                         </li>
                     </ul>
                 </div>
