@@ -1,8 +1,8 @@
-from flask import render_template, redirect, url_for, request, flash, session
+from flask import render_template, redirect, url_for, request, flash, session, abort
 from sqlalchemy import select
 from app.controllers.historic_site import historic_site_bp
 from app.database.database import db
-from app.database.models import HistoricSite
+from app.database.models import HistoricSite, SiteHistory, User
 from app.database.models.city import City
 from app.database.models.province import Province
 from app.database.models.site_category import SiteCategory
@@ -45,6 +45,40 @@ def update(id):
     form.category_id.choices = _get_category_choices()
     form.conservation_status_id.choices = _get_conservation_status_choices()
     form.tag_ids.choices = _get_tag_choices()
+
+    # Historial
+    if not site:
+        abort(404, description="Sitio histórico no encontrado")
+
+    # Verificar si el usuario tiene permiso para ver el historial
+    user = User.find_by_id(session.get('user_id'))
+    can_view_history = user and user.has_permission('historic_site_history_index')
+
+    history_pagination = None
+    action_types = []
+    users = []
+
+    if can_view_history:
+        # Obtener parámetros de filtro
+        page = request.args.get('page', 1, type=int)
+        filters = {
+            'user_id': request.args.get('user_id', type=int),
+            'action_type_id': request.args.get('action_type_id', type=int),
+            'date_from': request.args.get('date_from'),
+            'date_to': request.args.get('date_to')
+        }
+
+        # Obtener historial paginado con filtros usando el modelo
+        history_pagination = SiteHistory.get_site_history_paginated(
+            site_id=id,
+            page=page,
+            per_page=25,
+            **filters
+        )
+
+        # Obtener listas para los filtros desde el modelo
+        action_types = SiteHistory.get_action_types_for_site(id)
+        users = SiteHistory.get_users_for_site(id)
 
     if request.method == "POST":
         form.city.choices = _get_city_choices(form.province.data)
@@ -100,9 +134,35 @@ def update(id):
 
         except ValueError as e:
             flash(f"Error al actualizar el sitio: {str(e)}", "danger")
-            return render_template("historic_site/update.html", form=form, site=site,cities_by_province=cities_by_province), 400
+            return render_template("historic_site/update.html",
+                                   form=form,
+                                   site=site,
+                                   cities_by_province=cities_by_province,
+                                   history_pagination=history_pagination,
+                                   can_view_history=can_view_history,
+                                   action_types=action_types,
+                                   users=users,
+                                   current_filters={
+                                       'user_id': request.args.get('user_id', type=int),
+                                       'action_type_id': request.args.get('action_type_id', type=int),
+                                       'date_from': request.args.get('date_from', ''),
+                                       'date_to': request.args.get('date_to', '')
+                                   }), 400
         return redirect(url_for('historic_site.index'))
-    return render_template("historic_site/update.html", form=form, site=site,cities_by_province=cities_by_province)
+    return render_template("historic_site/update.html",
+                           form=form,
+                           site=site,
+                           cities_by_province=cities_by_province,
+                            history_pagination = history_pagination,
+                            can_view_history = can_view_history,
+                            action_types = action_types,
+                            users = users,
+                            current_filters = {
+                                'user_id': request.args.get('user_id', type=int),
+                                'action_type_id': request.args.get('action_type_id', type=int),
+                                'date_from': request.args.get('date_from', ''),
+                                'date_to': request.args.get('date_to', '')
+                            })
 
 
 
