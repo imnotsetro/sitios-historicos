@@ -1,5 +1,7 @@
-from flask import Flask, render_template, flash, redirect, url_for, jsonify, request, session, abort
+from flask import Flask, render_template, redirect, url_for, request, abort, session
 from datetime import datetime
+
+from flask_session import Session
 
 from app.config import config
 from app.controllers.database.reset_db import reset_db_bp
@@ -26,6 +28,9 @@ def create_app(env="development", static_folder="../../static"):
     register_error_handlers(app)
 
     init_db(app)
+
+    s = Session()
+    s.init_app(app)
 
     @app.context_processor
     def inject_user_data():
