@@ -11,30 +11,101 @@
 
         <!-- Menú principal -->
         <ul class="space-y-2 flex flex-col flex-1">
-            <li>
-                <a href="{% if is_authenticated %}{{ url_for('historic_site.index') }}{% else %}#{% endif %}" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group transition-colors duration-200">
-                    <i class="fa-solid fa-building-columns fa-xl text-gray-400 transition-colors duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
-                    <span class="ml-3">Gestión de sitios históricos</span>
-                </a>
-            </li>
-            <li>
-                <a href="{% if is_authenticated %}{{ url_for('historic_site.validate') }}{% else %}#{% endif %}" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group transition-colors duration-200">
-                    <i class="fa-solid fa-check-to-slot fa-xl text-gray-400 transition-colors duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
-                    <span class="ml-3">Validación de propuestas</span>
-                </a>
-            </li>
-            <li>
-                <a href="#" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group transition-colors duration-200">
-                    <i class="fa-solid fa-scroll fa-xl text-gray-400 transition-colors duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
-                    <span class="ml-3">Moderación de reseñas</span>
-                </a>
-            </li>
-            <li>
-                <a href="{% if is_authenticated %}{{ url_for('user.index') }}{% else %}#{% endif %}" class="flex items-center p-2 text-base font-normal text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group transition-colors duration-200">
-                    <i class="fa-solid fa-users fa-xl text-gray-400 transition-colors duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
-                    <span class="ml-3">Gestión de usuarios</span>
-                </a>
-            </li>
+            {% if is_authenticated %}
+                <li>
+                    <a href="{{ url_for('historic_site.index') }}"
+                       class="flex items-center p-3 text-sm font-medium rounded-lg transition-all duration-200
+                              {% set first_active = request.endpoint and 'historic_site' in request.endpoint and request.endpoint not in ['historic_site.validate', 'historic_site.approve', 'historic_site.reject'] %}
+                              {% if first_active %}
+                              bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-l-4 border-blue-600 dark:border-blue-500 pl-2
+                              {% else %}
+                              text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border-l-4 border-transparent hover:border-gray-300 dark:hover:border-gray-600
+                              {% endif %}">
+                        <div class="w-10 h-10 flex items-center justify-center rounded-lg mr-3
+                                    {% if first_active %}
+                                    bg-blue-100 dark:bg-blue-900/40
+                                    {% else %}
+                                    bg-gray-100 dark:bg-gray-700
+                                    {% endif %}">
+                            <i class="fa-solid fa-building-columns
+                                      {% if first_active %}
+                                      text-blue-600 dark:text-blue-400
+                                      {% else %}
+                                      text-gray-500 dark:text-gray-400
+                                      {% endif %}"></i>
+                        </div>
+                        <span>Gestión de sitios históricos</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('historic_site.validate') }}"
+                       class="flex items-center p-3 text-sm font-medium rounded-lg transition-all duration-200
+                              {% if request.endpoint == 'historic_site.validate' %}
+                              bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-l-4 border-blue-600 dark:border-blue-500 pl-2
+                              {% else %}
+                              text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border-l-4 border-transparent hover:border-gray-300 dark:hover:border-gray-600
+                              {% endif %}">
+                        <div class="w-10 h-10 flex items-center justify-center rounded-lg mr-3
+                                    {% if request.endpoint == 'historic_site.validate' %}
+                                    bg-blue-100 dark:bg-blue-900/40
+                                    {% else %}
+                                    bg-gray-100 dark:bg-gray-700
+                                    {% endif %}">
+                            <i class="fa-solid fa-check-to-slot
+                                      {% if request.endpoint == 'historic_site.validate' %}
+                                      text-blue-600 dark:text-blue-400
+                                      {% else %}
+                                      text-gray-500 dark:text-gray-400
+                                      {% endif %}"></i>
+                        </div>
+                        <span>Validación de propuestas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#"
+                       class="flex items-center p-3 text-sm font-medium rounded-lg transition-all duration-200
+                              text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border-l-4 border-transparent hover:border-gray-300 dark:hover:border-gray-600">
+                        <div class="w-10 h-10 flex items-center justify-center rounded-lg mr-3 bg-gray-100 dark:bg-gray-700">
+                            <i class="fa-solid fa-scroll text-gray-500 dark:text-gray-400"></i>
+                        </div>
+                        <span>Moderación de reseñas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('user.index') }}"
+                       class="flex items-center p-3 text-sm font-medium rounded-lg transition-all duration-200
+                              {% if request.endpoint and 'user' in request.endpoint and request.endpoint != 'user.profile' %}
+                              bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-l-4 border-blue-600 dark:border-blue-500 pl-2
+                              {% else %}
+                              text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border-l-4 border-transparent hover:border-gray-300 dark:hover:border-gray-600
+                              {% endif %}">
+                        <div class="w-10 h-10 flex items-center justify-center rounded-lg mr-3
+                                    {% if request.endpoint and 'user' in request.endpoint and request.endpoint != 'user.profile' %}
+                                    bg-blue-100 dark:bg-blue-900/40
+                                    {% else %}
+                                    bg-gray-100 dark:bg-gray-700
+                                    {% endif %}">
+                            <i class="fa-solid fa-users
+                                      {% if request.endpoint and 'user' in request.endpoint and request.endpoint != 'user.profile' %}
+                                      text-blue-600 dark:text-blue-400
+                                      {% else %}
+                                      text-gray-500 dark:text-gray-400
+                                      {% endif %}"></i>
+                        </div>
+                        <span>Gestión de usuarios</span>
+                    </a>
+                </li>
+            {% else %}
+                <li class="flex items-center justify-center h-full">
+                    <div class="text-center px-4 py-6">
+                        <i class="fa-solid fa-lock fa-3x text-gray-300 dark:text-gray-600 mb-4"></i>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+                            El menú de opciones se habilitará al iniciar sesión en tu cuenta
+                        </p>
+                    </div>
+                </li>
+            {% endif %}
+
             <li class="mt-auto">
                 <ul>
                     <li class="mt-auto pt-4 border-t border-gray-200 dark:border-gray-700">
@@ -100,17 +171,26 @@
                     <ul class="py-1 text-gray-500 dark:text-gray-400 transition-colors duration-200">
                         {% if is_system_admin %}
                         <li>
-                            <a href="{{ url_for('feature_flags.list_feature_flags') }}" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white transition-colors duration-200">
+                            <a href="{{ url_for('feature_flags.list_feature_flags') }}"
+                               class="flex items-center py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white transition-colors duration-200">
+                                <i class="fas fa-wrench mr-2 text-gray-500 dark:text-gray-400"></i>
                                 Gestor de Mantenimiento
                             </a>
                         </li>
                         {% endif %}
                         <li>
-                            <a href="{{ url_for('user.profile') }}" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white transition-colors duration-200">Ver perfil
+                            <a href="{{ url_for('user.profile') }}"
+                               class="flex items-center py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white transition-colors duration-200">
+                                <i class="fas fa-user mr-2 text-gray-500 dark:text-gray-400"></i>
+                                Ver perfil
                             </a>
                         </li>
                         <li>
-                            <a href="{{ url_for('loginController.logout') }}" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white transition-colors duration-200">Cerrar sesión</a>
+                            <a href="{{ url_for('loginController.logout') }}"
+                               class="flex items-center py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white transition-colors duration-200">
+                                <i class="fas fa-sign-out-alt mr-2 text-gray-500 dark:text-gray-400"></i>
+                                Cerrar sesión
+                            </a>
                         </li>
                     </ul>
                 </div>
