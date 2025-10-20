@@ -37,6 +37,21 @@ services:
     working_dir: /app/admin
     entrypoint: ["tail", "-f", "/dev/null"]
 
+  portal:
+    image: node:24.8.0-alpine3.22
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./portal:/app
+    working_dir: /app
+    user: "${UID:-1000}:${GID:-1000}"
+    command: sh -c "npm install && npm run dev"
+    networks:
+      - app-network
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=development
+
 networks:
   app-network:
     driver: bridge
