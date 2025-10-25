@@ -35,7 +35,8 @@ class PublicUser(Base):
     reviews: Mapped[list["Review"]] = relationship(
         "Review",
         back_populates="public_user",
-        foreign_keys="[Review.public_user_id]"
+        foreign_keys="[Review.public_user_id]",
+        lazy="dynamic"
     )
 
     def __init__(self, name: str, email: str, avatar: str | None = None):
