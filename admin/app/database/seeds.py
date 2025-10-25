@@ -135,6 +135,9 @@ def create_initial_data():
             ('historic_site_approve', 'Aprobar validacion de sitio histórico'),
             ('historic_site_reject', 'Rechazar validacion de sitio histórico'),
 
+            # Moderación de comentarios
+            ('review_moderate', 'Moderar reseñas de sitios históricos'),
+
             # Tags
             ('tag_index', 'Listar tags'),
             ('tag_create', 'Crear tag'),
@@ -171,7 +174,7 @@ def create_initial_data():
         print("\n👤 Creando roles...")
 
         roles_data = [
-            ('Usuario público', 'Usuario con acceso limitado al portal público'),
+            ('Moderador', 'Moderador con permisos limitados para gestionar contenido'),
             ('Editor', 'Editor con permisos para gestionar sitios y tags'),
             ('Administrador', 'Administrador con permisos completos excepto feature flags'),
         ]
@@ -198,7 +201,10 @@ def create_initial_data():
         print("\n🔗 Asignando permisos a roles...")
 
         role_permissions_mapping = {
-            'Usuario público': [],
+            'Moderador': [
+                'historic_site_index', 'historic_site_show',
+                'review_moderate'
+            ],
             'Editor': [
                 'historic_site_index', 'historic_site_show', 'historic_site_create',
                 'historic_site_update', 'historic_site_validate', 'historic_site_approve',
