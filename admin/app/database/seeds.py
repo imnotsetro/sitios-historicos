@@ -312,88 +312,21 @@ def create_initial_data():
         else:
             print("  ⭐ Usuario Editor ya existe: editor@sistema.com")
 
-        # Usuario público de ejemplo
-        stmt = select(User).where(User.email == 'usuario@publico.com')
+        # Usuario Moderador
+        stmt = select(User).where(User.email == 'moderador@sistema.com')
         if not db.session.execute(stmt).scalar_one_or_none():
-            public_role = roles['Usuario público']
-            public_user = User(
-                email='usuario@publico.com',
-                first_name='Usuario',
-                last_name='Público',
-                password='User123456',
-                role_id=public_role.id
+            moderador_role = roles['Moderador']
+            moderador_user = User(
+                email='moderador@sistema.com',
+                first_name='Moderador',
+                last_name='Sistema',
+                password='PasswordModeradorSuperSegura',
+                role_id=moderador_role.id
             )
-            db.session.add(public_user)
-            print("  ✅ Usuario Público creado: usuario@publico.com")
+            db.session.add(moderador_user)
+            print("  ✅ Usuario Editor creado: moderador@sistema.com")
         else:
-            print("  ⭐ Usuario Público ya existe: usuario@publico.com")
-
-        # Generar 57 usuarios adicionales
-        print("\n  📊 Generando usuarios adicionales...")
-
-        nombres = [
-            'Juan', 'María', 'Carlos', 'Ana', 'Luis', 'Carmen', 'José', 'Laura',
-            'Miguel', 'Isabel', 'Pedro', 'Rosa', 'Antonio', 'Elena', 'Francisco',
-            'Patricia', 'Manuel', 'Lucía', 'Javier', 'Marta', 'Daniel', 'Sara',
-            'Rafael', 'Paula', 'Ángel', 'Cristina', 'Sergio', 'Natalia', 'Alberto',
-            'Silvia', 'Roberto', 'Andrea', 'Fernando', 'Beatriz', 'Alejandro',
-            'Raquel', 'Jorge', 'Mónica', 'Enrique', 'Pilar', 'Andrés', 'Teresa',
-            'Rubén', 'Nuria', 'Adrián', 'Eva', 'Víctor', 'Diana', 'Pablo',
-            'Rocío', 'Diego', 'Alicia', 'Iván', 'Irene', 'Óscar', 'Clara',
-            'Marcos'
-        ]
-
-        apellidos = [
-            'García', 'Rodríguez', 'Martínez', 'López', 'González', 'Pérez',
-            'Sánchez', 'Ramírez', 'Torres', 'Flores', 'Rivera', 'Gómez',
-            'Díaz', 'Cruz', 'Morales', 'Reyes', 'Gutiérrez', 'Ortiz',
-            'Jiménez', 'Hernández', 'Ruiz', 'Mendoza', 'Álvarez', 'Castillo',
-            'Romero', 'Herrera', 'Medina', 'Aguilar', 'Vargas', 'Castro',
-            'Ramos', 'Silva', 'Moreno', 'Muñoz', 'Delgado', 'Rojas',
-            'Marín', 'Navarro', 'Vega', 'Bravo', 'Molina', 'Campos',
-            'Cortés', 'Vázquez', 'Contreras', 'Espinoza', 'Pacheco', 'Santana',
-            'Domínguez', 'Guerrero', 'Peña', 'León', 'Suárez', 'Cabrera',
-            'Soto', 'Núñez', 'Lara'
-        ]
-
-        dominios = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com']
-
-        roles_distribucion = (
-                ['Administrador'] * 5 +
-                ['Editor'] * 15 +
-                ['Usuario público'] * 27
-        )
-
-        usuarios_creados = 0
-        for i in range(47):
-            dominio = dominios[i % len(dominios)]
-            email = f'usuario{i + 1}@{dominio}'
-
-            stmt = select(User).where(User.email == email)
-            if not db.session.execute(stmt).scalar_one_or_none():
-                nombre = nombres[i % len(nombres)]
-                apellido = apellidos[i % len(apellidos)]
-                rol_nombre = roles_distribucion[i]
-
-                # Contraseña segura pero memorable: NombreApellido2024!
-                password = f'PasswordUser'
-
-                nuevo_usuario = User(
-                    email=email,
-                    first_name=nombre,
-                    last_name=apellido,
-                    password=password,
-                    role_id=roles[rol_nombre].id
-                )
-                db.session.add(nuevo_usuario)
-                usuarios_creados += 1
-
-        if usuarios_creados > 0:
-            print(f"  ✅ {usuarios_creados} usuarios adicionales creados")
-        else:
-            print("  ⭐ Todos los usuarios adicionales ya existen")
-
-        print(f"\n  📈 Total de usuarios en el sistema: 60")
+            print("  ⭐ Usuario Editor ya existe: moderador@sistema.com")
 
         # ============================================================================
         # 9. CREAR PROVINCIAS Y CIUDADES DE ARGENTINA
