@@ -101,7 +101,7 @@ class Review(Base):
         return reason if reason else None
 
     @classmethod
-    def create(cls, rating: int, comment: str, public_user_id: int, historic_site_id: int, status_id: int):
+    def create(cls, rating: int, comment: str, public_user_id: int, historic_site_id: int):
         """Crea y guarda una nueva reseña"""
         from app.database.models.review_status import ReviewStatus
 
@@ -110,19 +110,16 @@ class Review(Base):
         if existing:
             raise ValueError("El usuario ya tiene una reseña para este sitio histórico")
 
-        # Verificar que el status_id sea válido (pendiente por defecto)
-        if not status_id:
-            pending_status = ReviewStatus.find_by_name('pendiente')
-            if not pending_status:
-                raise ValueError("Estado 'pendiente' no encontrado")
-            status_id = pending_status.id
+        pending_status = ReviewStatus.find_by_name('pendiente')
+        if not pending_status:
+            raise ValueError("Estado 'pendiente' no encontrado")
 
         review = cls(
             rating=rating,
             comment=comment,
             public_user_id=public_user_id,
             historic_site_id=historic_site_id,
-            status_id=status_id
+            status_id=pending_status.id
         )
         db.session.add(review)
         db.session.commit()
@@ -185,6 +182,14 @@ class Review(Base):
 
         if comment is not None:
             self.comment = self._validate_comment(comment)
+
+        # Resetea el estado a pendiente si se actualiza
+        from app.database.models.review_status import ReviewStatus
+        pending_status = ReviewStatus.find_by_name('pendiente')
+        if not pending_status:
+            raise ValueError("Estado 'pendiente' no encontrado")
+        self.status_id = pending_status.id
+        self.rejection_reason = None
 
         db.session.commit()
         return self
