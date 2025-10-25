@@ -1294,6 +1294,30 @@ def create_historic_sites_with_history():
         print(f"\n📊 Sitios nuevos creados: {sites_created}")
         print(f"📊 Total sitios en BD: {len(total_sites)}")
 
+        # ============================================
+        # CREAR DATOS NUEVOS: REVIEW STATUSES, REVIEWS E IMÁGENES
+        # ============================================
+
+        # 1. Crear estados de reseñas y usuarios
+        print("\n📝 Creando estados de reseñas...")
+        review_statuses = create_review_statuses()
+        print("\n👥 Creando usuarios públicos...")
+        public_users = create_public_users()
+
+        # 2. Obtener sitios históricos
+        from app.database.models.historic_site import HistoricSite
+        all_sites = db.session.execute(select(HistoricSite)).scalars().all()
+
+        # 3. Crear reseñas con usuarios públicos
+        if all_sites and public_users:
+            create_reviews(all_sites, public_users)
+        else:
+            print("  ⚠️  No se pueden crear reseñas: faltan sitios o usuarios públicos")
+
+        # 4. Commit
+        db.session.commit()
+        print("\n✨ TODOS los datos iniciales creados exitosamente")
+
         return True
 
     except Exception as e:
@@ -1434,3 +1458,339 @@ def reset_database():
         print(f"Error al resetear base de datos: {e}")
         db.session.rollback()
         raise
+
+
+# ===================================================================
+# SEEDERS PARA REVIEWS E IMÁGENES
+# AGREGAR ESTAS FUNCIONES AL ARCHIVO seeds.py
+# ===================================================================
+
+def create_review_statuses():
+    """Crea los estados de reseñas"""
+    from app.database.models.review_status import ReviewStatus
+
+    print("\n📝 Creando estados de reseñas...")
+
+    statuses_data = [
+        {'name': 'pendiente'},
+        {'name': 'aceptada'},
+        {'name': 'rechazada'}
+    ]
+
+    statuses = {}
+    for status_data in statuses_data:
+        stmt = select(ReviewStatus).where(ReviewStatus.name == status_data['name'])
+        existing_status = db.session.execute(stmt).scalar_one_or_none()
+
+        if not existing_status:
+            status = ReviewStatus(**status_data)
+            db.session.add(status)
+            statuses[status_data['name']] = status
+            print(f"  ✅ Estado de reseña creado: {status_data['name']}")
+        else:
+            statuses[status_data['name']] = existing_status
+            print(f"  ⭐ Estado de reseña ya existe: {status_data['name']}")
+
+    db.session.flush()
+    return statuses
+
+
+def create_reviews(historic_sites, public_users):
+    """
+    Crea reseñas de ejemplo para los sitios históricos
+
+    Args:
+        historic_sites: Lista de sitios históricos
+        public_users: Lista de usuarios públicos
+    """
+    from app.database.models.review import Review
+    from app.database.models.review_status import ReviewStatus
+
+    print("\n⭐ Creando reseñas de ejemplo...")
+
+    # Obtener estados
+    pending_status = ReviewStatus.find_by_name('pendiente')
+    accepted_status = ReviewStatus.find_by_name('aceptada')
+    rejected_status = ReviewStatus.find_by_name('rechazada')
+
+    if not all([pending_status, accepted_status, rejected_status]):
+        print("  ❌ Error: Estados de reseñas no encontrados")
+        return False
+
+    # Comentarios de ejemplo
+    comments_pool = [
+        "Un lugar absolutamente fascinante con una historia increíble. La arquitectura es impresionante y te transporta a otra época. Definitivamente vale la pena visitarlo.",
+        "Excelente sitio histórico, muy bien conservado. La visita guiada fue muy informativa y el personal muy amable. Lo recomiendo ampliamente para toda la familia.",
+        "Me encantó visitar este lugar. Las vistas son espectaculares y aprendes mucho sobre la historia local. Es un must-see si estás en la zona.",
+        "Buen lugar para conocer la historia de la región. Aunque podría estar mejor señalizado, la experiencia general fue muy positiva y educativa.",
+        "Increíble experiencia cultural. El sitio está muy bien mantenido y se nota el esfuerzo de conservación. Los guías son muy conocedores del tema.",
+        "Un poco decepcionante. Esperaba más información histórica y mejores instalaciones. Sin embargo, el lugar en sí tiene mucho potencial.",
+        "Lugar hermoso con gran valor histórico. Perfecto para pasar la tarde y tomar fotografías. La entrada es accesible y hay facilidades para visitantes.",
+        "Muy recomendable para los amantes de la historia. El sitio está cargado de historias fascinantes y la atmósfera es única. Volveré sin duda.",
+        "Buena experiencia en general, aunque las instalaciones necesitan algunas mejoras. El valor histórico del sitio es indiscutible y merece ser visitado.",
+        "Simplemente maravilloso. Cada rincón cuenta una historia y la preservación es ejemplar. Un tesoro que debemos cuidar entre todos.",
+        "Interesante desde el punto de vista histórico, pero la presentación podría mejorar. Aún así, es un lugar que vale la pena conocer al menos una vez.",
+        "Excelente para una salida educativa. Los niños disfrutaron mucho y aprendieron bastante sobre nuestra historia. Muy bien organizado el recorrido.",
+        "Un sitio con mucha historia que contar. La conservación podría ser mejor en algunas áreas, pero en general es una visita que vale la pena hacer.",
+        "Impresionante sitio histórico que refleja la riqueza cultural de nuestra región. La visita fue enriquecedora y muy bien documentada.",
+        "Lugar tranquilo y lleno de historia. Ideal para desconectar y aprender. Las explicaciones son claras y el entorno es muy agradable.",
+    ]
+
+    rejection_reasons = [
+        "Contenido inapropiado u ofensivo",
+        "Información falsa o engañosa sobre el sitio",
+        "Reseña que no aporta valor informativo",
+        "Lenguaje inadecuado o spam",
+        "Comentario fuera de contexto del sitio histórico"
+    ]
+
+    reviews_created = 0
+
+    # Convertir a lista si es necesario
+    if isinstance(public_users, dict):
+        user_list = list(public_users.values())
+    elif isinstance(public_users, list):
+        user_list = public_users
+    else:
+        print("  ❌ Formato de public_users no válido")
+        return False
+
+    if not user_list:
+        print("  ❌ No hay usuarios públicos disponibles para crear reseñas")
+        return False
+
+    # Crear reseñas para cada sitio (entre 2 y 5 reseñas por sitio)
+    for site in historic_sites:
+        num_reviews = random.randint(2, 5)
+
+        # Seleccionar usuarios aleatorios sin repetir
+        selected_users = random.sample(
+            user_list,
+            min(num_reviews, len(user_list))
+        )
+
+        for user in selected_users:
+            # Verificar que no exista ya una reseña de este usuario para este sitio
+            existing_review = Review.find_by_user_and_site(user.id, site.id)
+            if existing_review:
+                continue
+
+            # Distribuir estados: 60% aceptadas, 25% pendientes, 15% rechazadas
+            rand = random.random()
+            if rand < 0.60:
+                status = accepted_status
+                rating = random.randint(3, 5)  # Ratings más altos para aceptadas
+                rejection_reason = None
+            elif rand < 0.85:
+                status = pending_status
+                rating = random.randint(2, 5)
+                rejection_reason = None
+            else:
+                status = rejected_status
+                rating = random.randint(1, 3)  # Ratings más bajos para rechazadas
+                rejection_reason = random.choice(rejection_reasons)
+
+            comment = random.choice(comments_pool)
+
+            try:
+                review = Review(
+                    rating=rating,
+                    comment=comment,
+                    public_user_id=user.id,
+                    historic_site_id=site.id,
+                    status_id=status.id
+                )
+
+                if rejection_reason:
+                    review.rejection_reason = rejection_reason
+
+                # Crear fecha aleatoria entre la creación del sitio y ahora
+                days_after_site = random.randint(1, 60)
+                review_date = site.created_at + timedelta(days=days_after_site)
+
+                # No superar la fecha actual
+                if review_date > datetime.now(timezone.utc):
+                    review_date = datetime.now(timezone.utc) - timedelta(days=random.randint(1, 30))
+
+                review.created_at = review_date
+                review.updated_at = review_date
+
+                db.session.add(review)
+                reviews_created += 1
+
+            except Exception as e:
+                print(f"  ⚠️  Error al crear reseña para {site.name}: {str(e)}")
+                continue
+
+    db.session.flush()
+    print(f"  ✅ {reviews_created} reseñas creadas exitosamente")
+    return True
+
+
+def create_site_images(historic_sites):
+    """
+    Crea imágenes de ejemplo para los sitios históricos
+
+    Args:
+        historic_sites: Lista de sitios históricos
+    """
+    from app.database.models.site_image import SiteImage
+
+    print("\n🖼️  Creando imágenes de ejemplo para sitios...")
+
+    # URLs de imágenes de ejemplo (puedes usar placeholders o URLs reales)
+    image_base_urls = [
+        "https://images.unsplash.com/photo-1555881400-74d7acaacd8b",  # Arquitectura histórica
+        "https://images.unsplash.com/photo-1564760055775-d63b17a55c44",  # Monumento
+        "https://images.unsplash.com/photo-1577495508326-19a1e1a49e2e",  # Edificio antiguo
+        "https://images.unsplash.com/photo-1566073771259-6a8506099945",  # Sitio histórico
+        "https://images.unsplash.com/photo-1518709268805-4e9042af9f23",  # Castillo
+        "https://images.unsplash.com/photo-1533929736458-ca588d08c8be",  # Ruinas
+        "https://images.unsplash.com/photo-1431274172761-fca41d930114",  # Arquitectura clásica
+        "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad",  # Lugar histórico
+    ]
+
+    descriptions_pool = [
+        "Vista principal del sitio",
+        "Detalle arquitectónico destacado",
+        "Vista panorámica del conjunto",
+        "Interior del edificio principal",
+        "Fachada lateral del monumento",
+        "Vista desde el exterior",
+        "Detalle de elementos decorativos",
+        "Vista nocturna del sitio",
+        "Perspectiva aérea",
+        "Entrada principal",
+    ]
+
+    images_created = 0
+
+    for site in historic_sites:
+        # Cada sitio tendrá entre 3 y 7 imágenes
+        num_images = random.randint(3, 7)
+
+        for i in range(num_images):
+            # Seleccionar URL aleatoria con parámetros únicos
+            base_url = random.choice(image_base_urls)
+            # Agregar parámetros para hacer URLs únicas
+            url = f"{base_url}?w=800&h=600&fit=crop&site={site.id}&img={i}"
+
+            description = random.choice(descriptions_pool)
+
+            # La primera imagen será siempre la portada
+            is_cover = (i == 0)
+
+            try:
+                image = SiteImage(
+                    url=url,
+                    description=description,
+                    display_order=i,
+                    is_cover=is_cover,
+                    historic_site_id=site.id
+                )
+
+                # Fecha de creación aleatoria después de la creación del sitio
+                days_after_site = random.randint(0, 30)
+                image_date = site.created_at + timedelta(days=days_after_site)
+
+                if image_date > datetime.now(timezone.utc):
+                    image_date = datetime.now(timezone.utc)
+
+                image.created_at = image_date
+                image.updated_at = image_date
+
+                db.session.add(image)
+                images_created += 1
+
+            except Exception as e:
+                print(f"  ⚠️  Error al crear imagen para {site.name}: {str(e)}")
+                continue
+
+    db.session.flush()
+    print(f"  ✅ {images_created} imágenes creadas exitosamente")
+    return True
+
+
+def create_public_users():
+    """Crea usuarios públicos de ejemplo"""
+    from app.database.models.public_user import PublicUser
+
+    print("\n👥 Creando usuarios públicos...")
+
+    # Lista de usuarios con emails de dominios válidos
+    users_data = [
+        {"name": "María González", "email": "maria.gonzalez@gmail.com"},
+        {"name": "Juan Pérez", "email": "juan.perez@gmail.com"},
+        {"name": "Ana Martínez", "email": "ana.martinez@hotmail.com"},
+        {"name": "Carlos Rodríguez", "email": "carlos.rodriguez@gmail.com"},
+        {"name": "Laura Fernández", "email": "laura.fernandez@yahoo.com"},
+        {"name": "Diego López", "email": "diego.lopez@gmail.com"},
+        {"name": "Sofía García", "email": "sofia.garcia@outlook.com"},
+        {"name": "Miguel Sánchez", "email": "miguel.sanchez@gmail.com"},
+        {"name": "Valentina Díaz", "email": "valentina.diaz@hotmail.com"},
+        {"name": "Mateo Romero", "email": "mateo.romero@gmail.com"},
+        {"name": "Camila Torres", "email": "camila.torres@yahoo.com"},
+        {"name": "Santiago Ruiz", "email": "santiago.ruiz@gmail.com"},
+        {"name": "Isabella Moreno", "email": "isabella.moreno@outlook.com"},
+        {"name": "Sebastián Castro", "email": "sebastian.castro@gmail.com"},
+        {"name": "Martina Ortiz", "email": "martina.ortiz@hotmail.com"},
+        {"name": "Lucas Silva", "email": "lucas.silva@gmail.com"},
+        {"name": "Emma Ramírez", "email": "emma.ramirez@yahoo.com"},
+        {"name": "Benjamín Flores", "email": "benjamin.flores@gmail.com"},
+        {"name": "Lucía Vega", "email": "lucia.vega@outlook.com"},
+        {"name": "Nicolás Mendoza", "email": "nicolas.mendoza@gmail.com"},
+        {"name": "Mía Herrera", "email": "mia.herrera@hotmail.com"},
+        {"name": "Thiago Vargas", "email": "thiago.vargas@gmail.com"},
+        {"name": "Catalina Medina", "email": "catalina.medina@yahoo.com"},
+        {"name": "Agustín Núñez", "email": "agustin.nunez@gmail.com"},
+        {"name": "Victoria Cruz", "email": "victoria.cruz@outlook.com"},
+        {"name": "Felipe Gutiérrez", "email": "felipe.gutierrez@gmail.com"},
+        {"name": "Renata Jiménez", "email": "renata.jimenez@hotmail.com"},
+        {"name": "Joaquín Morales", "email": "joaquin.morales@gmail.com"},
+        {"name": "Julieta Reyes", "email": "julieta.reyes@yahoo.com"},
+        {"name": "Tomás Campos", "email": "tomas.campos@gmail.com"},
+    ]
+
+    # Avatares de ejemplo (URLs de servicios de avatares aleatorios)
+    avatar_services = [
+        "https://api.dicebear.com/7.x/avataaars/svg?seed=",
+        "https://api.dicebear.com/7.x/bottts/svg?seed=",
+        "https://api.dicebear.com/7.x/personas/svg?seed=",
+        "https://ui-avatars.com/api/?name=",
+    ]
+
+    public_users_created = []
+
+    for user_data in users_data:
+        name = user_data["name"]
+        email = user_data["email"]
+
+        # Verificar si ya existe
+        existing = PublicUser.find_by_email(email)
+        if existing:
+            print(f"  ⭐ Usuario público ya existe: {name}")
+            public_users_created.append(existing)
+            continue
+
+        # Generar avatar aleatorio
+        avatar_service = random.choice(avatar_services)
+        avatar_seed = name.replace(" ", "+")
+        avatar = f"{avatar_service}{avatar_seed}"
+
+        try:
+            public_user = PublicUser.create(
+                name=name,
+                email=email,
+                avatar=avatar
+            )
+
+            public_users_created.append(public_user)
+            print(f"  ✅ Usuario público creado: {name} ({email})")
+
+        except Exception as e:
+            print(f"  ⚠️  Error al crear usuario público {name}: {str(e)}")
+            continue
+
+    print(f"\n📊 Total usuarios públicos: {len(public_users_created)}")
+
+    return public_users_created
