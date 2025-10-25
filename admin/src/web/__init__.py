@@ -17,6 +17,7 @@ from app.controllers.auth.login import login_bp
 from src.web.handlers.error import register_error_handlers
 from src.web.handlers.error import register_error_handlers
 from app.controllers.tag import tag_bp
+from app.services.minio.storage import storage
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -28,6 +29,7 @@ def create_app(env="development", static_folder="../../static"):
     register_error_handlers(app)
 
     init_db(app)
+    storage.init_app(app)
 
     s = Session()
     s.init_app(app)
