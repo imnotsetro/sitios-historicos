@@ -1,15 +1,16 @@
 # models/historic_site.py
 from datetime import datetime, timezone
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Integer, Boolean, DateTime, Text, Float, ForeignKey, and_, or_, select
+from sqlalchemy.orm import Mapped, mapped_column, relationship, column_property
+from sqlalchemy import String, Integer, Boolean, DateTime, Text, ForeignKey, and_, or_, select, func
 from sqlalchemy.ext.hybrid import hybrid_property
 from geoalchemy2 import Geometry, WKTElement
 from geoalchemy2.shape import to_shape
-from shapely.geometry import Point
 from typing import Optional, TYPE_CHECKING
 
 from app.database.database import db, Base
 from app.database.models.associations import site_tags
+from app.database.models.review import Review
+from app.database.models.review_status import ReviewStatus
 
 if TYPE_CHECKING:
     from app.database.models.site_history import SiteHistory
@@ -18,6 +19,8 @@ if TYPE_CHECKING:
     from app.database.models.site_category import SiteCategory
     from app.database.models.tag import Tag
     from app.database.models.action_type import ActionType
+    from app.database.models.review import Review
+    from app.database.models.review_status import ReviewStatus
 
 
 class HistoricSite(Base):
@@ -89,6 +92,19 @@ class HistoricSite(Base):
         "SiteHistory",
         back_populates="site",
         order_by="SiteHistory.created_at.desc()"
+    )
+
+    # Relaciones con reviews e imágenes
+    reviews: Mapped[list["Review"]] = relationship(
+        "Review",
+        back_populates="historic_site",
+        lazy="dynamic"
+    )
+
+    images: Mapped[list["SiteImage"]] = relationship(
+        "SiteImage",
+        back_populates="historic_site",
+        order_by="SiteImage.display_order",
     )
 
     @hybrid_property
@@ -203,6 +219,43 @@ class HistoricSite(Base):
             self._last_modified_at_cache = last_entry.created_at if last_entry else self.created_at
 
         return self._last_modified_at_cache
+
+    @property
+    def reviews_count(self) -> int:
+        """Cuenta de reviews aceptadas"""
+        if hasattr(self, '_reviews_count'):
+            return self._reviews_count
+
+        from app.database.models.review_status import ReviewStatus
+        accepted_status = ReviewStatus.find_by_name('aceptada')
+        if not accepted_status:
+            return 0
+
+        count = self.reviews.filter(Review.status_id == accepted_status.id).count()
+        self._reviews_count = count
+        return count
+
+    @property
+    def reviews_average(self) -> float:
+        """Promedio de ratings de reviews aceptadas"""
+        if hasattr(self, '_reviews_average'):
+            return self._reviews_average
+
+        from app.database.models.review_status import ReviewStatus
+        from sqlalchemy import func
+
+        accepted_status = ReviewStatus.find_by_name('aceptada')
+        if not accepted_status:
+            return 0.0
+
+        avg = (self.reviews
+               .filter(Review.status_id == accepted_status.id)
+               .with_entities(func.avg(Review.rating))
+               .scalar())
+
+        result = float(avg) if avg else 0.0
+        self._reviews_average = result
+        return result
 
     @classmethod
     def create(cls, user, name: str, brief_description: str,
@@ -769,11 +822,55 @@ class HistoricSite(Base):
         return action_type
 
     @classmethod
-    def find(cls, site_id: int, include_deleted: bool = False) -> Optional["HistoricSite"]:
+    def find(cls, site_id: int, include_deleted: bool = False, include_stats: bool = True) -> Optional["HistoricSite"]:
         """Busca un sitio histórico por su ID"""
-        exec_options = {"include_deleted": True} if include_deleted else {}
+        if not include_stats:
+            exec_options = {"include_deleted": True} if include_deleted else {}
+            return db.session.get(cls, site_id, execution_options=exec_options)
 
-        return db.session.get(cls, site_id, execution_options=exec_options)
+        from app.database.models.review import Review
+        from app.database.models.review_status import ReviewStatus
+
+        accepted_status_id = (
+            select(ReviewStatus.id)
+            .where(ReviewStatus.name == 'aceptada')
+            .scalar_subquery()
+        )
+
+        reviews_count_subq = (
+            select(func.count(Review.id))
+            .where(
+                and_(
+                    Review.historic_site_id == cls.id,
+                    Review.status_id == accepted_status_id
+                )
+            )
+            .correlate(cls)
+            .scalar_subquery()
+        )
+
+        reviews_avg_subq = (
+            select(func.coalesce(func.avg(Review.rating), 0.0))
+            .where(
+                and_(
+                    Review.historic_site_id == cls.id,
+                    Review.status_id == accepted_status_id
+                )
+            )
+            .correlate(cls)
+            .scalar_subquery()
+        )
+
+        stmt = select(cls, reviews_count_subq, reviews_avg_subq).where(cls.id == site_id)
+
+        result = db.session.execute(stmt).first()
+
+        if result:
+            site = result[0]
+            site._reviews_count = result[1] or 0
+            site._reviews_average = float(result[2]) if result[2] else 0.0
+            return site
+        return None
 
 
     @classmethod
@@ -1406,6 +1503,151 @@ class HistoricSite(Base):
             } if self.category_rel else None
 
         return data
+
+    # Métodos de la segunda etapa, los pongo acá abajo
+    # para separar un poco y saber que esto es lo nuevo.
+    # Se supone que lo de atrás, no debería romperse nada.
+    def get_reviews_paginated(self, page: int = 1, per_page: int = 20,
+                              status: str = 'aceptada'):
+        """Obtiene reviews paginadas sin cargar todas en memoria"""
+        from app.database.models.review_status import ReviewStatus
+        from app.database.models.review import Review
+
+        query = self.reviews
+
+        # Filtrar por estado
+        if status:
+            review_status = ReviewStatus.find_by_name(status)
+            if review_status:
+                query = query.filter(Review.status_id == review_status.id)
+
+        # Contar (eficiente, no carga datos)
+        total = query.count()
+        total_pages = max(1, (total + per_page - 1) // per_page)
+
+        # Paginar y ordenar
+        offset = (page - 1) * per_page
+        reviews = (query
+                   .order_by(Review.created_at.desc())
+                   .limit(per_page)
+                   .offset(offset)
+                   .all())
+
+        return {
+            'data': reviews,
+            'page': page,
+            'per_page': per_page,
+            'total': total,
+            'total_pages': total_pages,
+            'has_next': page < total_pages,
+            'has_prev': page > 1
+        }
+
+
+    def get_reviews_average(self) -> float | None:
+        """
+        Calcula el promedio de calificaciones de las reseñas aceptadas
+        Returns None si no hay reseñas aceptadas
+        """
+        from app.database.models.review_status import ReviewStatus
+        from app.database.models.review import Review
+
+        accepted_status = ReviewStatus.find_by_name('aceptada')
+        if not accepted_status:
+            return None
+
+        stmt = select(func.avg(Review.rating)).where(
+            and_(
+                Review.historic_site_id == self.id,
+                Review.status_id == accepted_status.id
+            )
+        )
+        result = db.session.execute(stmt).scalar()
+        return float(result) if result is not None else None
+
+    def get_reviews_count(self) -> int:
+        """
+        Retorna el total de reseñas aceptadas
+        """
+        from app.database.models.review_status import ReviewStatus
+        from app.database.models.review import Review
+
+        accepted_status = ReviewStatus.find_by_name('aceptada')
+        if not accepted_status:
+            return 0
+
+        stmt = select(func.count(Review.id)).where(
+            and_(
+                Review.historic_site_id == self.id,
+                Review.status_id == accepted_status.id
+            )
+        )
+        return db.session.execute(stmt).scalar() or 0
+
+    def get_accepted_reviews_count(self) -> int:
+        """Cuenta solo reviews aceptadas sin cargarlas"""
+        from app.database.models.review_status import ReviewStatus
+        from app.database.models.review import Review
+
+        accepted_status = ReviewStatus.find_by_name('aceptada')
+        if not accepted_status:
+            return 0
+
+        return self.reviews.filter(Review.status_id == accepted_status.id).count()
+
+    def get_latest_reviews(self, limit: int = 5, status: str = 'aceptada'):
+        """Obtiene las últimas N reviews sin cargar todas"""
+        from app.database.models.review_status import ReviewStatus
+        from app.database.models.review import Review
+
+        query = self.reviews
+
+        if status:
+            review_status = ReviewStatus.find_by_name(status)
+            if review_status:
+                query = query.filter(Review.status_id == review_status.id)
+
+        return query.order_by(Review.created_at.desc()).limit(limit).all()
+
+    def get_accepted_reviews(self):
+        """
+        Obtiene todas las reseñas aceptadas del sitio
+        """
+        from app.database.models.review_status import ReviewStatus
+        from app.database.models.review import Review
+
+        accepted_status = ReviewStatus.find_by_name('aceptada')
+        if not accepted_status:
+            return []
+
+        stmt = select(Review).where(
+            and_(
+                Review.historic_site_id == self.id,
+                Review.status_id == accepted_status.id
+            )
+        ).order_by(Review.created_at.desc())
+
+        return db.session.execute(stmt).scalars().all()
+
+    def get_cover_image(self):
+        """
+        Obtiene la imagen de portada del sitio
+        """
+        from app.database.models.site_image import SiteImage
+        return SiteImage.get_cover_image(self.id)
+
+    def get_images_count(self) -> int:
+        """
+        Retorna el total de imágenes del sitio
+        """
+        from app.database.models.site_image import SiteImage
+        return SiteImage.count_by_site(self.id)
+
+    def can_add_image(self) -> bool:
+        """
+        Verifica si se puede agregar una imagen más al sitio (máximo 10)
+        """
+        return self.get_images_count() < 10
 
     def __repr__(self) -> str:
         return f'<HistoricSite {self.name}>'
