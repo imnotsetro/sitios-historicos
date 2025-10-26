@@ -40,6 +40,41 @@
                 <div>{{ render_field(form.name) }}</div>
                 <div>{{ render_field(form.brief_description) }}</div>
                 <div>{{ render_field(form.full_description) }}</div>
+
+                <!-- Campo de imágenes mejorado -->
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <i class="fas fa-images mr-1"></i>
+                    Imágenes del sitio (máximo 10)
+                  </label>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                    La primera imagen será la portada del sitio. Formatos: JPG, PNG, GIF, WEBP
+                  </p>
+
+                  <input
+                    type="file"
+                    name="images"
+                    id="images"
+                    multiple
+                    accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                    class="hidden"
+                    onchange="handleImageSelection(event)"
+                  >
+
+                  <button
+                    type="button"
+                    onclick="document.getElementById('images').click()"
+                    class="w-full px-4 py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 transition-colors duration-200 text-center"
+                  >
+                    <i class="fas fa-cloud-upload-alt text-2xl text-gray-400 dark:text-gray-500 mb-2"></i>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                      Haz clic para seleccionar imágenes
+                    </p>
+                  </button>
+
+                  <!-- Preview de imágenes -->
+                  <div id="image-preview" class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                </div>
               </div>
             </div>
 
@@ -72,7 +107,6 @@
                 <div>{{ render_field(form.category_id) }}</div>
                 <div class="md:col-span-2">{{ render_field(form.conservation_status_id) }}</div>
                 <div class="md:col-span-2">{{ render_field(form.tag_ids) }}</div>
-                <!-- Esto se muestra solo si el usuario tiene permisos para gestionar tags -->
                 {% if user.has_permission('tag_index') %}
                   <div class="md:col-span-2 text-sm text-gray-600 dark:text-gray-400">
                     <i class="fas fa-tags mr-1"></i>
@@ -150,6 +184,54 @@
 
 <!-- Scripts -->
 <script>
+// Función para manejar la selección de imágenes
+function handleImageSelection(event) {
+  const files = event.target.files;
+  const preview = document.getElementById('image-preview');
+  preview.innerHTML = '';
+
+  if (files.length === 0) return;
+
+  // Validar máximo 10 imágenes
+  if (files.length > 10) {
+    alert('Solo se pueden seleccionar hasta 10 imágenes');
+    event.target.value = '';
+    return;
+  }
+
+  // Mostrar preview de cada imagen
+  Array.from(files).forEach((file, index) => {
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+
+      reader.onload = (e) => {
+        const div = document.createElement('div');
+        div.className = 'relative group';
+
+        const badge = index === 0
+          ? '<span class="absolute top-2 left-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full z-10"><i class="fas fa-star mr-1"></i>Portada</span>'
+          : `<span class="absolute top-2 left-2 bg-gray-700 text-white text-xs px-2 py-1 rounded-full z-10">#${index + 1}</span>`;
+
+        div.innerHTML = `
+          ${badge}
+          <img
+            src="${e.target.result}"
+            class="w-full h-32 object-cover rounded-lg border-2 border-gray-200 dark:border-gray-600"
+            alt="Preview ${index + 1}"
+          >
+          <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-lg flex items-center justify-center">
+            <p class="text-white text-xs text-center px-2">${file.name}</p>
+          </div>
+        `;
+
+        preview.appendChild(div);
+      };
+
+      reader.readAsDataURL(file);
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const provinceSelect = document.getElementById('{{ form.province.id }}');
   const citySelect     = document.getElementById('{{ form.city.id }}');
@@ -204,20 +286,16 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ---- Mapa interactivo con Leaflet
-  // Valores por defecto o valores existentes del formulario
   const initLat = parseFloat(latInput?.value) || -34.9215;
   const initLng = parseFloat(lngInput?.value) || -57.9545;
 
-  // Inicializar mapa
   const map = L.map('map-container').setView([initLat, initLng], 13);
 
-  // Agregar capa de tiles
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© OpenStreetMap contributors',
     maxZoom: 19
   }).addTo(map);
 
-  // Crear marcador personalizado con ícono rojo
   const redIcon = L.divIcon({
     className: 'custom-marker',
     html: '<i class="fas fa-map-marker-alt text-4xl text-red-600 drop-shadow-lg"></i>',
@@ -226,34 +304,28 @@ document.addEventListener('DOMContentLoaded', () => {
     popupAnchor: [0, -32]
   });
 
-  // Agregar marcador
   let marker = L.marker([initLat, initLng], {
     icon: redIcon,
     draggable: true
   }).addTo(map);
 
-  // Función para actualizar inputs con coordenadas
   function updateInputs(lat, lng) {
     if (latInput) latInput.value = lat.toFixed(6);
     if (lngInput) lngInput.value = lng.toFixed(6);
   }
 
-  // Evento: click en el mapa
   map.on('click', (e) => {
     const lat = e.latlng.lat;
     const lng = e.latlng.lng;
-
     marker.setLatLng([lat, lng]);
     updateInputs(lat, lng);
   });
 
-  // Evento: arrastrar marcador
   marker.on('dragend', (e) => {
     const position = marker.getLatLng();
     updateInputs(position.lat, position.lng);
   });
 
-  // Actualizar marcador cuando se escriben coordenadas manualmente
   [latInput, lngInput].forEach(input => {
     input?.addEventListener('change', () => {
       const lat = parseFloat(latInput.value);
@@ -266,7 +338,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Ajustar el tamaño del mapa después de que se cargue completamente
   setTimeout(() => {
     map.invalidateSize();
   }, 100);
@@ -274,13 +345,11 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <style>
-/* Estilos personalizados para el marcador */
 .custom-marker {
   background: none;
   border: none;
 }
 
-/* Ajustar el estilo del mapa para que se vea bien en modo oscuro */
 .dark #map-container {
   filter: brightness(0.9) contrast(1.1);
 }

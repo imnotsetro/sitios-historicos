@@ -32,6 +32,59 @@
     <!-- Columna izquierda: Información del sitio -->
     <div class="lg:col-span-2 space-y-6">
 
+      <!-- Galería de imágenes -->
+      {% if site.images %}
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
+        <!-- Imagen principal -->
+        <div class="relative h-64 sm:h-80 lg:h-96 bg-gray-100 dark:bg-gray-900">
+          {% set cover = site.get_cover_image() %}
+          {% if cover %}
+            <img
+              id="main-image"
+              src="{{ cover.url }}"
+              alt="{{ cover.title or site.name }}"
+              class="w-full h-full object-cover"
+            >
+            <div class="absolute top-4 right-4 bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-medium">
+              <i class="fas fa-star mr-1"></i>Portada
+            </div>
+          {% else %}
+            <div class="w-full h-full flex items-center justify-center">
+              <div class="text-center text-gray-400 dark:text-gray-600">
+                <i class="fas fa-image text-4xl mb-2"></i>
+                <p class="text-sm">Sin imagen de portada</p>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Miniaturas -->
+        {% if site.images|length > 1 %}
+        <div class="p-4 bg-gray-50 dark:bg-gray-900">
+          <div class="flex gap-2 overflow-x-auto pb-2">
+            {% for img in site.images %}
+            <button
+              type="button"
+              onclick="changeMainImage('{{ img.url }}', '{{ img.title or site.name }}', {{ img.is_cover|lower }})"
+              class="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 hover:border-blue-500 transition-colors duration-200 {{ 'border-blue-500' if img.is_cover else 'border-gray-300 dark:border-gray-600' }}"
+            >
+              <img
+                src="{{ img.url }}"
+                alt="{{ img.title or 'Imagen ' ~ loop.index }}"
+                class="w-full h-full object-cover"
+              >
+            </button>
+            {% endfor %}
+          </div>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+            <i class="fas fa-images mr-1"></i>
+            {{ site.images|length }} imagen{{ 's' if site.images|length > 1 else '' }}
+          </p>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
       <!-- Tarjeta de descripción -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Descripción Completa</h2>
@@ -328,6 +381,25 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
 <script>
+  // Función para cambiar la imagen principal
+  function changeMainImage(url, title, isCover) {
+    const mainImg = document.getElementById('main-image');
+    if (mainImg) {
+      mainImg.src = url;
+      mainImg.alt = title;
+    }
+
+    // Actualizar bordes de las miniaturas
+    document.querySelectorAll('[onclick^="changeMainImage"]').forEach(btn => {
+      btn.classList.remove('border-blue-500');
+      btn.classList.add('border-gray-300', 'dark:border-gray-600');
+    });
+
+    event.currentTarget.classList.remove('border-gray-300', 'dark:border-gray-600');
+    event.currentTarget.classList.add('border-blue-500');
+  }
+
+  // Mapa de Leaflet
   const initLat = {{ site.latitude or -34.9215 }};
   const initLng = {{ site.longitude or -57.9545 }};
 

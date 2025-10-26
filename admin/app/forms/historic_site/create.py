@@ -1,6 +1,6 @@
-# app/forms/historic_site/create_historic_site.py
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField, SelectField, SelectMultipleField, FloatField, IntegerField
+from flask_wtf.file import FileAllowed
+from wtforms import StringField, TextAreaField, SelectField, SelectMultipleField, FloatField, IntegerField, MultipleFileField
 from wtforms.validators import DataRequired, Optional, Length, NumberRange
 
 class HistoricSiteForm(FlaskForm):
@@ -14,6 +14,10 @@ class HistoricSiteForm(FlaskForm):
 
     full_description = TextAreaField('Description completa', render_kw={"rows": 5, "data-autosize": "1"},
                                      description='El Cabildo fue la sede del ayuntamiento durante la época colonial. Desempeñó un papel fundamental en la Revolución de Mayo de 1810, que condujo a la independencia de Argentina. El edificio ha sido restaurado y ahora funciona como museo en el que se exhiben objetos de la época.')
+
+    images = MultipleFileField('Imagenes del sitio',
+                               validators=[FileAllowed(['jpg', 'jpeg', 'png', 'gif', 'webp'], 'Solo imágenes')],
+                               render_kw={"multiple": True})
 
     province = SelectField('Provincia', choices=[], coerce=int,
                            validators=[DataRequired("Debe seleccionar una provincia"),
