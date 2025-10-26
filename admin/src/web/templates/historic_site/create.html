@@ -4,111 +4,111 @@
 
 {% block content %}
 <section>
-  <div class="flex justify-center px-4 sm:px-6 lg:px-8">
-    <div class="w-full max-w-6xl">
+  <div class="flex justify-center px-2 sm:px-4 lg:px-8">
+    <div class="w-full max-w-7xl">
 
       <!-- Header -->
-      <div class="text-center mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+      <div class="text-center mb-6 sm:mb-8">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">
           <i class="fas fa-landmark mr-2 text-blue-600"></i>
           Crear nuevo sitio histórico
         </h1>
-        <p class="text-gray-600 dark:text-gray-400">
+        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">
           Complete el formulario para registrar un nuevo sitio patrimonial
         </p>
       </div>
 
-      <form method="POST" enctype="multipart/form-data">
+      <form method="POST" enctype="multipart/form-data" id="siteForm">
         {% from 'macros/input.html' import render_field %}
         {{ form.hidden_tag() }}
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
 
           <!-- Columna izquierda: Formulario principal -->
-          <div class="lg:col-span-2 space-y-6">
+          <div class="lg:col-span-2 space-y-4 sm:space-y-6">
 
             <!-- Card: Información básica -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
-                <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center mr-3">
-                  <i class="fas fa-info-circle text-blue-600 dark:text-blue-400"></i>
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-info-circle text-blue-600 dark:text-blue-400 text-sm sm:text-base"></i>
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Información básica</h2>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Información básica</h2>
               </div>
 
-              <div class="space-y-4">
+              <div class="space-y-3 sm:space-y-4">
                 <div>{{ render_field(form.name) }}</div>
                 <div>{{ render_field(form.brief_description) }}</div>
                 <div>{{ render_field(form.full_description) }}</div>
-
-                <!-- Campo de imágenes mejorado -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    <i class="fas fa-images mr-1"></i>
-                    Imágenes del sitio (máximo 10)
-                  </label>
-                  <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                    La primera imagen será la portada del sitio. Formatos: JPG, PNG, GIF, WEBP
-                  </p>
-
-                  <input
-                    type="file"
-                    name="images"
-                    id="images"
-                    multiple
-                    accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
-                    class="hidden"
-                    onchange="handleImageSelection(event)"
-                  >
-
-                  <button
-                    type="button"
-                    onclick="document.getElementById('images').click()"
-                    class="w-full px-4 py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 transition-colors duration-200 text-center"
-                  >
-                    <i class="fas fa-cloud-upload-alt text-2xl text-gray-400 dark:text-gray-500 mb-2"></i>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">
-                      Haz clic para seleccionar imágenes
-                    </p>
-                  </button>
-
-                  <!-- Preview de imágenes -->
-                  <div id="image-preview" class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-                </div>
               </div>
             </div>
 
-            <!-- Card: Ubicación -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
-                <div class="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center mr-3">
-                  <i class="fas fa-map-marker-alt text-green-600 dark:text-green-400"></i>
+            <!-- Card: Imágenes con FilePond -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-images text-purple-600 dark:text-purple-400 text-sm sm:text-base"></i>
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Ubicación</h2>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Imágenes del sitio</h2>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="mb-4">
+                <div class="flex items-start space-x-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-3">
+                  <i class="fas fa-info-circle mt-0.5 text-blue-500 flex-shrink-0"></i>
+                  <div>
+                    <p><strong>La primera imagen será la portada del sitio.</strong></p>
+                    <p>Puedes arrastrar las imágenes para cambiar el orden. Máximo 10 imágenes.</p>
+                    <p>Formatos: JPG, PNG, GIF, WEBP (máx. 5MB por imagen)</p>
+                  </div>
+                </div>
+
+                <!-- FilePond container -->
+                <input type="file"
+                       class="filepond"
+                       name="filepond"
+                       multiple
+                       data-max-files="10"
+                       accept="image/jpeg,image/jpg,image/png,image/gif,image/webp">
+
+                <!-- Hidden field para datos de imágenes -->
+                <input type="hidden" id="images_data" name="images_data">
+              </div>
+
+              <!-- Área de imágenes con descripciones -->
+              <div id="images-with-descriptions" class="space-y-3 sm:space-y-4 mt-4"></div>
+            </div>
+
+            <!-- Card: Ubicación -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-map-marker-alt text-green-600 dark:text-green-400 text-sm sm:text-base"></i>
+                </div>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Ubicación</h2>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>{{ render_field(form.province) }}</div>
                 <div>{{ render_field(form.city) }}</div>
               </div>
             </div>
 
             <!-- Card: Detalles adicionales -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
-                <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mr-3">
-                  <i class="fas fa-clipboard-list text-purple-600 dark:text-purple-400"></i>
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-clipboard-list text-purple-600 dark:text-purple-400 text-sm sm:text-base"></i>
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Detalles adicionales</h2>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Detalles adicionales</h2>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>{{ render_field(form.inauguration_year) }}</div>
                 <div>{{ render_field(form.category_id) }}</div>
-                <div class="md:col-span-2">{{ render_field(form.conservation_status_id) }}</div>
-                <div class="md:col-span-2">{{ render_field(form.tag_ids) }}</div>
+                <div class="sm:col-span-2">{{ render_field(form.conservation_status_id) }}</div>
+                <div class="sm:col-span-2">{{ render_field(form.tag_ids) }}</div>
                 {% if user.has_permission('tag_index') %}
-                  <div class="md:col-span-2 text-sm text-gray-600 dark:text-gray-400">
+                  <div class="sm:col-span-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
                     <i class="fas fa-tags mr-1"></i>
                     ¿No encuentra el tag que busca?
                     <a href="{{ url_for('tag.index') }}" class="text-blue-600 dark:text-blue-400 hover:underline">
@@ -122,24 +122,24 @@
 
           <!-- Columna derecha: Mapa de coordenadas -->
           <div class="lg:col-span-1">
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 sticky top-8">
-              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
-                <div class="w-10 h-10 bg-red-100 dark:bg-red-900 rounded-lg flex items-center justify-center mr-3">
-                  <i class="fas fa-map text-red-600 dark:text-red-400"></i>
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700 lg:sticky lg:top-8">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-red-100 dark:bg-red-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-map text-red-600 dark:text-red-400 text-sm sm:text-base"></i>
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Coordenadas</h2>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Coordenadas</h2>
               </div>
 
               <!-- Mapa interactivo con Leaflet -->
               <div class="mb-4">
-                <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-3">
                   <i class="fas fa-hand-pointer mr-1"></i>
                   Haz clic en el mapa para seleccionar la ubicación
                 </p>
                 <div
                   id="map-container"
-                  class="relative w-full aspect-square rounded-lg border-2 border-gray-300 dark:border-gray-600 overflow-hidden shadow-inner"
-                  style="height: 300px;">
+                  class="relative w-full rounded-lg border-2 border-gray-300 dark:border-gray-600 overflow-hidden shadow-inner"
+                  style="height: 250px;">
                 </div>
               </div>
 
@@ -150,7 +150,7 @@
               </div>
 
               <!-- Info adicional -->
-              <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+              <div class="mt-4 p-2 sm:p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
                 <p class="text-xs text-blue-800 dark:text-blue-300">
                   <i class="fas fa-info-circle mr-1"></i>
                   También puedes ingresar las coordenadas manualmente en los campos de texto.
@@ -162,11 +162,16 @@
         </div>
 
         <!-- Botones de acción -->
-        <div class="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-          <div class="flex flex-col sm:flex-row gap-4 justify-end">
+        <div class="mt-6 sm:mt-8 bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-end">
             {% from 'macros/buttons.html' import button_default, button_alternative %}
             {{ button_alternative(text="Cancelar", link=url_for('home'), icon_left="fa fa-times", width="w-full sm:w-auto") }}
-            {{ button_default(text="Crear sitio histórico", type="submit", width="w-full sm:w-auto px-8") }}
+            <button type="submit" id="submitBtn" class="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center">
+              <span id="submitText">Crear sitio histórico</span>
+              <span id="submitSpinner" class="hidden ml-2">
+                <i class="fas fa-spinner fa-spin"></i>
+              </span>
+            </button>
           </div>
         </div>
 
@@ -179,58 +184,32 @@
 <!-- Leaflet CSS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 
+<!-- FilePond CSS -->
+<link href="https://unpkg.com/filepond@^4/dist/filepond.css" rel="stylesheet" />
+<link href="https://unpkg.com/filepond-plugin-image-preview@^4/dist/filepond-plugin-image-preview.css" rel="stylesheet" />
+
 <!-- Leaflet JS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 
+<!-- FilePond JS -->
+<script src="https://unpkg.com/filepond-plugin-file-validate-type@^1/dist/filepond-plugin-file-validate-type.js"></script>
+<script src="https://unpkg.com/filepond-plugin-file-validate-size@^2/dist/filepond-plugin-file-validate-size.js"></script>
+<script src="https://unpkg.com/filepond-plugin-image-preview@^4/dist/filepond-plugin-image-preview.js"></script>
+<script src="https://unpkg.com/filepond-plugin-image-validate-size@^1/dist/filepond-plugin-image-validate-size.js"></script>
+<script src="https://unpkg.com/filepond@^4/dist/filepond.js"></script>
+
 <!-- Scripts -->
 <script>
-// Función para manejar la selección de imágenes
-function handleImageSelection(event) {
-  const files = event.target.files;
-  const preview = document.getElementById('image-preview');
-  preview.innerHTML = '';
+// Configuración de FilePond
+FilePond.registerPlugin(
+  FilePondPluginFileValidateType,
+  FilePondPluginFileValidateSize,
+  FilePondPluginImagePreview,
+  FilePondPluginImageValidateSize
+);
 
-  if (files.length === 0) return;
-
-  // Validar máximo 10 imágenes
-  if (files.length > 10) {
-    alert('Solo se pueden seleccionar hasta 10 imágenes');
-    event.target.value = '';
-    return;
-  }
-
-  // Mostrar preview de cada imagen
-  Array.from(files).forEach((file, index) => {
-    if (file.type.startsWith('image/')) {
-      const reader = new FileReader();
-
-      reader.onload = (e) => {
-        const div = document.createElement('div');
-        div.className = 'relative group';
-
-        const badge = index === 0
-          ? '<span class="absolute top-2 left-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full z-10"><i class="fas fa-star mr-1"></i>Portada</span>'
-          : `<span class="absolute top-2 left-2 bg-gray-700 text-white text-xs px-2 py-1 rounded-full z-10">#${index + 1}</span>`;
-
-        div.innerHTML = `
-          ${badge}
-          <img
-            src="${e.target.result}"
-            class="w-full h-32 object-cover rounded-lg border-2 border-gray-200 dark:border-gray-600"
-            alt="Preview ${index + 1}"
-          >
-          <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-lg flex items-center justify-center">
-            <p class="text-white text-xs text-center px-2">${file.name}</p>
-          </div>
-        `;
-
-        preview.appendChild(div);
-      };
-
-      reader.readAsDataURL(file);
-    }
-  });
-}
+// Estado de las imágenes
+let imagesState = [];
 
 document.addEventListener('DOMContentLoaded', () => {
   const provinceSelect = document.getElementById('{{ form.province.id }}');
@@ -298,7 +277,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const redIcon = L.divIcon({
     className: 'custom-marker',
-    html: '<i class="fas fa-map-marker-alt text-4xl text-red-600 drop-shadow-lg"></i>',
+    html: '<i class="fas fa-map-marker-alt text-3xl sm:text-4xl text-red-600 drop-shadow-lg"></i>',
     iconSize: [32, 32],
     iconAnchor: [16, 32],
     popupAnchor: [0, -32]
@@ -341,6 +320,214 @@ document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
     map.invalidateSize();
   }, 100);
+
+  // ---- FilePond Configuration
+  const inputElement = document.querySelector('input[type="file"].filepond');
+
+  const pond = FilePond.create(inputElement, {
+    labelIdle: '<i class="fas fa-cloud-upload-alt text-2xl sm:text-3xl mb-2"></i><br>Arrastra imágenes aquí o <span class="filepond--label-action">Examina</span>',
+    maxFiles: 10,
+    maxFileSize: '5MB',
+    acceptedFileTypes: ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'],
+    allowReorder: true,
+    allowMultiple: true,
+    imagePreviewHeight: 150,
+    imageCropAspectRatio: '1:1',
+    imageResizeTargetWidth: 200,
+    imageResizeTargetHeight: 200,
+    stylePanelLayout: 'compact',
+    styleLoadIndicatorPosition: 'center bottom',
+    styleProgressIndicatorPosition: 'right bottom',
+    styleButtonRemoveItemPosition: 'left bottom',
+    styleButtonProcessItemPosition: 'right bottom',
+
+    // Textos en español
+    labelFileProcessing: 'Subiendo',
+    labelFileProcessingComplete: 'Subida completa',
+    labelFileProcessingAborted: 'Subida cancelada',
+    labelFileProcessingError: 'Error al subir',
+    labelTapToCancel: 'toca para cancelar',
+    labelTapToRetry: 'toca para reintentar',
+    labelTapToUndo: 'toca para deshacer',
+    labelButtonRemoveItem: 'Eliminar',
+    labelButtonAbortItemLoad: 'Abortar',
+    labelButtonRetryItemLoad: 'Reintentar',
+    labelButtonAbortItemProcessing: 'Cancelar',
+    labelButtonUndoItemProcessing: 'Deshacer',
+    labelButtonRetryItemProcessing: 'Reintentar',
+    labelButtonProcessItem: 'Subir',
+
+    // Server configuration - no procesamos en servidor, solo en cliente
+    server: {
+      process: (fieldName, file, metadata, load, error, progress, abort) => {
+        // Simular carga instantánea
+        load(file.name);
+      }
+    },
+
+    // Callbacks
+    onaddfile: (error, file) => {
+      if (!error) {
+        updateImagesState();
+      }
+    },
+    onremovefile: (error, file) => {
+      if (!error) {
+        updateImagesState();
+      }
+    },
+    onreorderfiles: (files) => {
+      updateImagesState();
+    }
+  });
+
+  // Función para actualizar el estado de las imágenes
+  function updateImagesState() {
+    const files = pond.getFiles();
+    imagesState = files.map((fileItem, index) => ({
+      file: fileItem.file,
+      filename: fileItem.file.name,
+      order: index,
+      isCover: index === 0,
+      description: imagesState[index]?.description || ''
+    }));
+
+    renderImagesWithDescriptions();
+  }
+
+  // Función para renderizar las imágenes con campos de descripción
+  function renderImagesWithDescriptions() {
+    const container = document.getElementById('images-with-descriptions');
+    container.innerHTML = '';
+
+    if (imagesState.length === 0) {
+      container.innerHTML = `
+        <div class="text-center py-4 text-gray-500 dark:text-gray-400 text-sm">
+          <i class="fas fa-images text-2xl mb-2"></i>
+          <p>No hay imágenes seleccionadas</p>
+        </div>
+      `;
+      return;
+    }
+
+    imagesState.forEach((img, index) => {
+      const card = document.createElement('div');
+      card.className = 'bg-gray-50 dark:bg-gray-700 rounded-lg p-3 sm:p-4 border-2 ' +
+                       (img.isCover ? 'border-blue-500' : 'border-gray-200 dark:border-gray-600');
+
+      card.innerHTML = `
+        <div class="flex items-start space-x-3 sm:space-x-4">
+          <div class="flex-shrink-0">
+            <div class="w-12 h-12 sm:w-16 sm:h-16 bg-gray-200 dark:bg-gray-600 rounded-lg flex items-center justify-center">
+              <i class="fas fa-image text-gray-400 text-xl sm:text-2xl"></i>
+            </div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex-1 min-w-0">
+                <h4 class="font-medium text-gray-900 dark:text-white text-sm truncate">
+                  ${img.filename}
+                </h4>
+                <div class="mt-1">
+                  ${img.isCover ? '<span class="px-2 py-0.5 bg-blue-500 text-white text-xs rounded-full inline-flex items-center"><i class="fas fa-star mr-1"></i>Portada</span>' : `<span class="text-gray-500 text-xs">#${index + 1}</span>`}
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Descripción (opcional)
+              </label>
+              <input
+                type="text"
+                class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
+                       bg-white dark:bg-gray-800 text-gray-900 dark:text-white
+                       focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Ej: Vista frontal del edificio"
+                value="${img.description}"
+                data-image-index="${index}"
+                maxlength="200"
+              >
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                ${img.description.length}/200 caracteres
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(card);
+
+      // Agregar event listener al input de descripción
+      const input = card.querySelector('input[data-image-index]');
+      input.addEventListener('input', (e) => {
+        const idx = parseInt(e.target.dataset.imageIndex);
+        imagesState[idx].description = e.target.value;
+        // Actualizar contador de caracteres
+        const counter = e.target.nextElementSibling;
+        counter.textContent = `${e.target.value.length}/200 caracteres`;
+      });
+    });
+  }
+
+  // ✅ SOLUCIÓN: Submit tradicional con FormData preparado
+  document.getElementById('siteForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const submitBtn = document.getElementById('submitBtn');
+    const submitText = document.getElementById('submitText');
+    const submitSpinner = document.getElementById('submitSpinner');
+
+    // Deshabilitar botón y mostrar spinner
+    submitBtn.disabled = true;
+    submitText.textContent = 'Creando...';
+    submitSpinner.classList.remove('hidden');
+
+    // Crear FormData desde el formulario
+    const formData = new FormData(this);
+
+    // Remover el campo filepond original
+    formData.delete('filepond');
+
+    // Agregar las imágenes en orden con sus metadatos
+    imagesState.forEach((img, index) => {
+      formData.append('images', img.file);
+      formData.append(`image_description_${index}`, img.description);
+      formData.append(`image_order_${index}`, index);
+    });
+
+    // Agregar el número total de imágenes
+    formData.append('total_images', imagesState.length);
+
+    // Enviar con fetch pero permitir que los flash messages funcionen
+    fetch(this.action, {
+      method: 'POST',
+      body: formData,
+      // No enviamos headers de Content-Type, fetch lo maneja automáticamente con FormData
+    })
+    .then(response => {
+      if (response.ok || response.redirected) {
+        // Si fue exitoso, recargar la página para que se muestren los mensajes flash
+        window.location.href = response.url || window.location.href;
+      } else {
+        // Si hubo error, procesar la respuesta como HTML
+        return response.text().then(html => {
+          // Reemplazar el contenido de la página con la respuesta del servidor
+          document.open();
+          document.write(html);
+          document.close();
+        });
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('Hubo un error al enviar el formulario. Por favor, intenta nuevamente.');
+
+      // Rehabilitar botón
+      submitBtn.disabled = false;
+      submitText.textContent = 'Crear sitio histórico';
+      submitSpinner.classList.add('hidden');
+    });
+  });
 });
 </script>
 
@@ -352,6 +539,61 @@ document.addEventListener('DOMContentLoaded', () => {
 
 .dark #map-container {
   filter: brightness(0.9) contrast(1.1);
+}
+
+/* Estilos para FilePond en modo oscuro */
+.dark .filepond--root {
+  background-color: #374151;
+}
+
+.dark .filepond--panel-root {
+  background-color: #1f2937;
+}
+
+.dark .filepond--drop-label {
+  color: #9ca3af;
+}
+
+.dark .filepond--label-action {
+  color: #60a5fa;
+}
+
+.dark .filepond--item {
+  background-color: #374151;
+}
+
+/* Mejorar la visualización de FilePond */
+.filepond--root {
+  margin-bottom: 0;
+}
+
+.filepond--drop-label {
+  min-height: 120px;
+}
+
+/* Responsive: ajustar FilePond en móviles */
+@media (max-width: 640px) {
+  .filepond--drop-label {
+    min-height: 100px;
+  }
+
+  .filepond--item {
+    width: calc(50% - 0.5em);
+  }
+}
+
+/* Mejorar el mapa en móviles */
+@media (max-width: 1024px) {
+  #map-container {
+    height: 200px !important;
+  }
+}
+
+/* Sticky solo en desktop */
+@media (max-width: 1024px) {
+  .lg\:sticky {
+    position: static !important;
+  }
 }
 </style>
 {% endblock %}

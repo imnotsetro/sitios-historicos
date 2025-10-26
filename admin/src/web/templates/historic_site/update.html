@@ -4,77 +4,231 @@
 
 {% block content %}
 <section>
-  <div class="flex justify-center px-4 sm:px-6 lg:px-8">
-    <div class="w-full max-w-6xl">
+  <div class="flex justify-center px-2 sm:px-4 lg:px-8">
+    <div class="w-full max-w-7xl">
 
       <!-- Header -->
-      <div class="text-center mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-          <i class="fas fa-landmark mr-2 text-blue-600"></i>
-          Actualizar nuevo sitio histórico
+      <div class="text-center mb-6 sm:mb-8">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">
+          <i class="fas fa-edit mr-2 text-blue-600"></i>
+          Actualizar sitio histórico
         </h1>
-        <p class="text-gray-600 dark:text-gray-400">
-          Modifique el formulario para actualizar el sitio patrimonial de : <span class="font-medium text-gray-700 dark:text-gray-300">{{ site.name }}</span>
+        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">
+          Modifique el formulario para actualizar: <span class="font-medium text-gray-700 dark:text-gray-300">{{ site.name }}</span>
         </p>
       </div>
 
-      <form method="POST" enctype="multipart/form-data">
+      <form method="POST" enctype="multipart/form-data" id="siteForm">
         {% from 'macros/input.html' import render_field %}
         {{ form.hidden_tag() }}
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
 
           <!-- Columna izquierda: Formulario principal -->
-          <div class="lg:col-span-2 space-y-6">
+          <div class="lg:col-span-2 space-y-4 sm:space-y-6">
 
             <!-- Card: Información básica -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
-                <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center mr-3">
-                  <i class="fas fa-info-circle text-blue-600 dark:text-blue-400"></i>
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-info-circle text-blue-600 dark:text-blue-400 text-sm sm:text-base"></i>
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Información básica</h2>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Información básica</h2>
               </div>
 
-              <div class="space-y-4">
+              <div class="space-y-3 sm:space-y-4">
                 <div>{{ render_field(form.name) }}</div>
                 <div>{{ render_field(form.brief_description) }}</div>
                 <div>{{ render_field(form.full_description) }}</div>
               </div>
             </div>
 
-            <!-- Card: Ubicación -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
-                <div class="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center mr-3">
-                  <i class="fas fa-map-marker-alt text-green-600 dark:text-green-400"></i>
+            <!-- Card: Imágenes Existentes con Drag & Drop -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-indigo-100 dark:bg-indigo-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-images text-indigo-600 dark:text-indigo-400 text-sm sm:text-base"></i>
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Ubicación</h2>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">
+                  Imágenes actuales
+                  <span class="text-sm font-normal text-gray-500 dark:text-gray-400">({{ site.images|length }}/10)</span>
+                </h2>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {% if site.images %}
+              <div class="mb-4">
+                <div class="flex items-start space-x-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-3 p-2 sm:p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                  <i class="fas fa-info-circle mt-0.5 text-blue-500 flex-shrink-0"></i>
+                  <div>
+                    <p><strong>La primera imagen es siempre la portada.</strong></p>
+                    <p>Arrastra las imágenes para reordenarlas. Puedes modificar descripciones o eliminar imágenes.</p>
+                  </div>
+                </div>
+
+                <!-- Contenedor sortable de imágenes existentes -->
+                <div id="existing-images-sortable" class="space-y-3">
+                  {% for image in site.images %}
+                  <div class="existing-image-card bg-gray-50 dark:bg-gray-700 rounded-lg p-3 sm:p-4 border-2 cursor-move transition-all duration-200
+                              {{ 'border-blue-500 ring-2 ring-blue-200 dark:ring-blue-800' if loop.first else 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500' }}"
+                       data-image-id="{{ image.id }}">
+                    <div class="flex items-start space-x-3 sm:space-x-4">
+                      <!-- Drag handle -->
+                      <div class="flex-shrink-0 pt-1 cursor-grab active:cursor-grabbing">
+                        <i class="fas fa-grip-vertical text-gray-400 text-lg sm:text-xl"></i>
+                      </div>
+
+                      <!-- Imagen -->
+                      <div class="flex-shrink-0">
+                        <img src="{{ image.url }}"
+                             alt="{{ image.title }}"
+                             class="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-lg border-2 border-gray-300 dark:border-gray-600 shadow-sm">
+                      </div>
+
+                      <!-- Contenido -->
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between mb-2 sm:mb-3 gap-2">
+                          <div class="flex-1 min-w-0">
+                            <h4 class="font-medium text-gray-900 dark:text-white text-sm truncate">
+                              {{ image.title }}
+                            </h4>
+                            <div class="mt-1">
+                              {% if loop.first %}
+                              <span class="cover-badge px-2 py-0.5 bg-blue-500 text-white text-xs rounded-full inline-flex items-center">
+                                <i class="fas fa-star mr-1"></i>Portada
+                              </span>
+                              {% else %}
+                              <span class="order-badge text-gray-500 dark:text-gray-400 text-xs">
+                                #{{ loop.index }}
+                              </span>
+                              {% endif %}
+                            </div>
+                          </div>
+                          <button type="button"
+                                  class="delete-btn flex-shrink-0 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 text-sm transition-colors"
+                                  onclick="markImageForDeletion({{ image.id }}, this)"
+                                  title="Eliminar imagen">
+                            <i class="fas fa-trash-alt"></i>
+                          </button>
+                        </div>
+                        <div>
+                          <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Descripción (opcional)
+                          </label>
+                          <input
+                            type="text"
+                            name="existing_image_description_{{ image.id }}"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
+                                   bg-white dark:bg-gray-800 text-gray-900 dark:text-white
+                                   focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                            placeholder="Ej: Vista frontal del edificio"
+                            value="{{ image.description or '' }}"
+                            maxlength="200"
+                            oninput="updateCharCount(this)"
+                          >
+                          <p class="char-count text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            {{ (image.description or '')|length }}/200 caracteres
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <!-- Hidden fields para control -->
+              <input type="hidden" id="images_to_delete" name="images_to_delete" value="">
+              <input type="hidden" id="images_order" name="images_order" value="">
+
+              {% else %}
+              <div class="text-center py-8">
+                <i class="fas fa-images text-4xl text-gray-400 mb-3"></i>
+                <p class="text-gray-500 dark:text-gray-400 text-sm">
+                  Este sitio no tiene imágenes aún
+                </p>
+              </div>
+              {% endif %}
+            </div>
+
+            <!-- Card: Agregar Nuevas Imágenes -->
+            {% set current_images_count = site.images|length %}
+            {% set can_add_images = current_images_count < 10 %}
+
+            {% if can_add_images %}
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-plus-circle text-purple-600 dark:text-purple-400 text-sm sm:text-base"></i>
+                </div>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Agregar nuevas imágenes</h2>
+              </div>
+
+              <div class="mb-4">
+                <div class="flex items-start space-x-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-3">
+                  <i class="fas fa-info-circle mt-0.5 text-blue-500 flex-shrink-0"></i>
+                  <div>
+                    <p>Puedes agregar hasta {{ 10 - current_images_count }} imagen(es) más.</p>
+                    <p>Formatos: JPG, PNG, GIF, WEBP (máx. 5MB por imagen)</p>
+                  </div>
+                </div>
+
+                <!-- FilePond container -->
+                <input type="file"
+                       class="filepond"
+                       name="filepond"
+                       multiple
+                       data-max-files="{{ 10 - current_images_count }}"
+                       accept="image/jpeg,image/jpg,image/png,image/gif,image/webp">
+              </div>
+
+              <!-- Área de nuevas imágenes con descripciones -->
+              <div id="new-images-with-descriptions" class="space-y-3 sm:space-y-4 mt-4"></div>
+            </div>
+            {% else %}
+            <div class="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border-2 border-yellow-200 dark:border-yellow-800">
+              <div class="flex items-center space-x-3">
+                <i class="fas fa-exclamation-triangle text-yellow-600 dark:text-yellow-400 text-xl sm:text-2xl flex-shrink-0"></i>
+                <div>
+                  <h3 class="font-semibold text-yellow-800 dark:text-yellow-300 text-sm sm:text-base">Límite alcanzado</h3>
+                  <p class="text-xs sm:text-sm text-yellow-700 dark:text-yellow-400">
+                    Este sitio ya tiene el máximo de 10 imágenes. Elimina alguna para agregar nuevas.
+                  </p>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+
+            <!-- Card: Ubicación -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-map-marker-alt text-green-600 dark:text-green-400 text-sm sm:text-base"></i>
+                </div>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Ubicación</h2>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>{{ render_field(form.province) }}</div>
                 <div>{{ render_field(form.city) }}</div>
               </div>
             </div>
 
             <!-- Card: Detalles adicionales -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
-                <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mr-3">
-                  <i class="fas fa-clipboard-list text-purple-600 dark:text-purple-400"></i>
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-clipboard-list text-purple-600 dark:text-purple-400 text-sm sm:text-base"></i>
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Detalles adicionales</h2>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Detalles adicionales</h2>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>{{ render_field(form.inauguration_year) }}</div>
                 <div>{{ render_field(form.category_id) }}</div>
-                <div class="md:col-span-2">{{ render_field(form.conservation_status_id) }}</div>
-                <div class="md:col-span-2">{{ render_field(form.tag_ids) }}</div>
-                <!-- Esto se muestra solo si el usuario tiene permisos para gestionar tags -->
-                {% if user.has_permission('tags_index') %}
-                  <div class="md:col-span-2 text-sm text-gray-600 dark:text-gray-400">
+                <div class="sm:col-span-2">{{ render_field(form.conservation_status_id) }}</div>
+                <div class="sm:col-span-2">{{ render_field(form.tag_ids) }}</div>
+                {% if user.has_permission('tag_index') %}
+                  <div class="sm:col-span-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
                     <i class="fas fa-tags mr-1"></i>
                     ¿No encuentra el tag que busca?
                     <a href="{{ url_for('tag.index') }}" class="text-blue-600 dark:text-blue-400 hover:underline">
@@ -88,38 +242,35 @@
 
           <!-- Columna derecha: Mapa de coordenadas -->
           <div class="lg:col-span-1">
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 sticky top-8">
-              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
-                <div class="w-10 h-10 bg-red-100 dark:bg-red-900 rounded-lg flex items-center justify-center mr-3">
-                  <i class="fas fa-map text-red-600 dark:text-red-400"></i>
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700 lg:sticky lg:top-8">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-red-100 dark:bg-red-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-map text-red-600 dark:text-red-400 text-sm sm:text-base"></i>
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Coordenadas</h2>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Coordenadas</h2>
               </div>
 
-              <!-- Mapa interactivo con Leaflet -->
               <div class="mb-4">
-                <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-3">
                   <i class="fas fa-hand-pointer mr-1"></i>
-                  Haz clic en el mapa para seleccionar la ubicación
+                  Haz clic en el mapa para actualizar la ubicación
                 </p>
                 <div
                   id="map-container"
-                  class="relative w-full aspect-square rounded-lg border-2 border-gray-300 dark:border-gray-600 overflow-hidden shadow-inner"
-                  style="height: 300px;">
+                  class="relative w-full rounded-lg border-2 border-gray-300 dark:border-gray-600 overflow-hidden shadow-inner"
+                  style="height: 250px;">
                 </div>
               </div>
 
-              <!-- Inputs de coordenadas -->
               <div class="space-y-3">
                 {{ render_field(form.latitude) }}
                 {{ render_field(form.longitude) }}
               </div>
 
-              <!-- Info adicional -->
-              <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+              <div class="mt-4 p-2 sm:p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
                 <p class="text-xs text-blue-800 dark:text-blue-300">
                   <i class="fas fa-info-circle mr-1"></i>
-                  También puedes ingresar las coordenadas manualmente en los campos de texto.
+                  También puedes ingresar las coordenadas manualmente.
                 </p>
               </div>
             </div>
@@ -128,11 +279,16 @@
         </div>
 
         <!-- Botones de acción -->
-        <div class="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-          <div class="flex flex-col sm:flex-row gap-4 justify-end">
-            {% from 'macros/buttons.html' import button_default, button_alternative %}
-            {{ button_alternative(text="Cancelar", link=url_for('home'), icon_left="fa fa-times", width="w-full sm:w-auto") }}
-            {{ button_default(text="Actualizar sitio histórico", type="submit", width="w-full sm:w-auto px-8") }}
+        <div class="mt-6 sm:mt-8 bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-end">
+            {% from 'macros/buttons.html' import button_alternative %}
+            {{ button_alternative(text="Cancelar", link=url_for('historic_site.index'), icon_left="fa fa-times", width="w-full sm:w-auto") }}
+            <button type="submit" id="submitBtn" class="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center">
+              <span id="submitText">Actualizar sitio histórico</span>
+              <span id="submitSpinner" class="hidden ml-2">
+                <i class="fas fa-spinner fa-spin"></i>
+              </span>
+            </button>
           </div>
         </div>
 
@@ -141,13 +297,14 @@
     </div>
   </div>
 
-<!-- Sección de historial -->
+  <!-- Sección de historial -->
   {% if can_view_history %}
-<hr class="w-full pt-6 mt-6 text-gray-200"/>
-  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-
-    <div class="flex items-center justify-between mb-6">
-      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Historial de Cambios</h2>
+  <hr class="w-full my-6 sm:my-8 border-gray-300 dark:border-gray-700"/>
+  <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 sm:mb-6 gap-3">
+      <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+        <i class="fas fa-history mr-2"></i>Historial de Cambios
+      </h2>
       {% if history_pagination and history_pagination.total > 0 %}
         <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
           {{ history_pagination.total }} registros
@@ -155,23 +312,17 @@
       {% endif %}
     </div>
 
-    <!-- Filtros en accordion/collapsible -->
+    <!-- Filtros -->
     <div class="mb-6">
       <button type="button" onclick="document.getElementById('filters-panel').classList.toggle('hidden')"
-              class="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
-        </svg>
+              class="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 transition-colors">
+        <i class="fas fa-filter"></i>
         <span>Filtros</span>
-        <svg class="w-4 h-4 sm:ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-        </svg>
+        <i class="fas fa-chevron-down"></i>
       </button>
 
       <div id="filters-panel" class="hidden mt-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
         <form method="get" action="{{ url_for('historic_site.update', id=site.id) }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-
-          <!-- Filtro por Usuario -->
           <div>
             <label for="user_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Usuario</label>
             <select id="user_id" name="user_id" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-800 dark:border-gray-600 dark:text-white">
@@ -184,7 +335,6 @@
             </select>
           </div>
 
-          <!-- Filtro por Tipo de Acción -->
           <div>
             <label for="action_type_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Tipo de Acción</label>
             <select id="action_type_id" name="action_type_id" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-800 dark:border-gray-600 dark:text-white">
@@ -197,30 +347,23 @@
             </select>
           </div>
 
-          <!-- Filtro Fecha Desde -->
           <div>
             <label for="date_from" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Desde</label>
             <input type="date" id="date_from" name="date_from" value="{{ current_filters.date_from }}" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-800 dark:border-gray-600 dark:text-white">
           </div>
 
-          <!-- Filtro Fecha Hasta -->
           <div>
             <label for="date_to" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Hasta</label>
             <input type="date" id="date_to" name="date_to" value="{{ current_filters.date_to }}" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-800 dark:border-gray-600 dark:text-white">
           </div>
 
-          <!-- Botones -->
           <div class="sm:col-span-2 lg:col-span-4 flex flex-col sm:flex-row gap-2">
-            <button type="submit" class="inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700">
-              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-              </svg>
+            <button type="submit" class="inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 transition-colors">
+              <i class="fas fa-search mr-2"></i>
               Aplicar Filtros
             </button>
-            <a href="{{ url_for('historic_site.show', site_id=site.id) }}" class="inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700">
-              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-              </svg>
+            <a href="{{ url_for('historic_site.update', id=site.id) }}" class="inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 transition-colors">
+              <i class="fas fa-times mr-2"></i>
               Limpiar
             </a>
           </div>
@@ -229,42 +372,39 @@
     </div>
 
     {% if history_pagination and history_pagination.items %}
-
-    <!-- Información de resultados -->
     <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-      Mostrando <span class="font-medium text-gray-900 dark:text-white">{{ history_pagination.first }}</span> -
-      <span class="font-medium text-gray-900 dark:text-white">{{ history_pagination.last }}</span> de
-      <span class="font-medium text-gray-900 dark:text-white">{{ history_pagination.total }}</span> registros
+      Mostrando <span class="font-medium">{{ history_pagination.first }}</span> -
+      <span class="font-medium">{{ history_pagination.last }}</span> de
+      <span class="font-medium">{{ history_pagination.total }}</span>
     </div>
 
-    <!-- Tabla responsive -->
     <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
       <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
         <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
           <tr>
-            <th scope="col" class="px-4 py-3 sm:px-6">Acción</th>
-            <th scope="col" class="px-4 py-3 sm:px-6">Usuario</th>
-            <th scope="col" class="px-4 py-3 sm:px-6 hidden md:table-cell">Fecha y Hora</th>
-            <th scope="col" class="px-4 py-3 sm:px-6">Descripción</th>
+            <th scope="col" class="px-3 py-3 sm:px-6">Acción</th>
+            <th scope="col" class="px-3 py-3 sm:px-6">Usuario</th>
+            <th scope="col" class="px-3 py-3 sm:px-6 hidden md:table-cell">Fecha</th>
+            <th scope="col" class="px-3 py-3 sm:px-6">Descripción</th>
           </tr>
         </thead>
         <tbody>
           {% for entry in history_pagination.items %}
           <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-            <th scope="row" class="px-4 py-4 sm:px-6 font-medium text-gray-900 dark:text-white">
+            <th scope="row" class="px-3 py-4 sm:px-6 font-medium">
               <span class="inline-block px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
                 {{ entry.action_type_rel.description }}
               </span>
             </th>
-            <td class="px-4 py-4 sm:px-6">
-              <div class="font-medium text-gray-900 dark:text-white">{{ entry.user.first_name }} {{ entry.user.last_name }}</div>
+            <td class="px-3 py-4 sm:px-6">
+              <div class="font-medium text-gray-900 dark:text-white text-sm">{{ entry.user.first_name }} {{ entry.user.last_name }}</div>
               <div class="text-xs text-gray-500 dark:text-gray-400 md:hidden">{{ entry.created_at.strftime('%d/%m/%Y %H:%M') }}</div>
             </td>
-            <td class="px-4 py-4 sm:px-6 hidden md:table-cell whitespace-nowrap">
+            <td class="px-3 py-4 sm:px-6 hidden md:table-cell whitespace-nowrap text-sm">
               {{ entry.created_at.strftime('%d/%m/%Y %H:%M') }}
             </td>
-            <td class="px-4 py-4 sm:px-6">
-              <div class="max-w-xs lg:max-w-md xl:max-w-lg truncate" title="{{ entry.description if entry.description else '-' }}">
+            <td class="px-3 py-4 sm:px-6">
+              <div class="max-w-xs lg:max-w-md xl:max-w-lg truncate text-sm" title="{{ entry.description if entry.description else '-' }}">
                 {{ entry.description if entry.description else '-' }}
               </div>
             </td>
@@ -274,63 +414,49 @@
       </table>
     </div>
 
-    <!-- Paginación -->
     {% if history_pagination.pages > 1 %}
-    <nav class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6" aria-label="Table navigation">
+    <nav class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6">
       <span class="text-sm text-gray-500 dark:text-gray-400">
-        Página <span class="font-semibold text-gray-900 dark:text-white">{{ history_pagination.page }}</span> de
-        <span class="font-semibold text-gray-900 dark:text-white">{{ history_pagination.pages }}</span>
+        Página <span class="font-semibold">{{ history_pagination.page }}</span> de
+        <span class="font-semibold">{{ history_pagination.pages }}</span>
       </span>
       <ul class="inline-flex -space-x-px text-sm">
-        <!-- Botón Anterior -->
         <li>
           {% if history_pagination.has_prev %}
-          <a href="{{ url_for('historic_site.show', site_id=site.id, page=history_pagination.prev_num, user_id=current_filters.user_id, action_type_id=current_filters.action_type_id, date_from=current_filters.date_from, date_to=current_filters.date_to) }}"
-             class="flex items-center justify-center px-3 h-10 leading-tight text-gray-500 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
+          <a href="{{ url_for('historic_site.update', id=site.id, page=history_pagination.prev_num, user_id=current_filters.user_id, action_type_id=current_filters.action_type_id, date_from=current_filters.date_from, date_to=current_filters.date_to) }}"
+             class="flex items-center justify-center px-3 h-10 leading-tight text-gray-500 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700">
             Anterior
           </a>
           {% else %}
-          <span class="flex items-center justify-center px-3 h-10 leading-tight text-gray-400 bg-gray-100 border border-gray-300 rounded-l-lg cursor-not-allowed dark:bg-gray-900 dark:border-gray-700 dark:text-gray-500">
+          <span class="flex items-center justify-center px-3 h-10 leading-tight text-gray-400 bg-gray-100 border border-gray-300 rounded-l-lg cursor-not-allowed dark:bg-gray-900 dark:border-gray-700">
             Anterior
           </span>
           {% endif %}
         </li>
 
-        <!-- Números de página -->
         {% for page_num in history_pagination.iter_pages() %}
           {% if page_num %}
-            {% if page_num == history_pagination.page %}
             <li>
-              <span class="flex items-center justify-center px-3 h-10 text-blue-600 border border-gray-300 bg-blue-50 dark:border-gray-700 dark:bg-gray-700 dark:text-white">
-                {{ page_num }}
-              </span>
-            </li>
-            {% else %}
-            <li>
-              <a href="{{ url_for('historic_site.show', site_id=site.id, page=page_num, user_id=current_filters.user_id, action_type_id=current_filters.action_type_id, date_from=current_filters.date_from, date_to=current_filters.date_to) }}"
-                 class="flex items-center justify-center px-3 h-10 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
+              <a href="{{ url_for('historic_site.update', id=site.id, page=page_num, user_id=current_filters.user_id, action_type_id=current_filters.action_type_id, date_from=current_filters.date_from, date_to=current_filters.date_to) }}"
+                 class="flex items-center justify-center px-3 h-10 leading-tight {{ 'text-blue-600 border border-gray-300 bg-blue-50 dark:border-gray-700 dark:bg-gray-700 dark:text-white' if page_num == history_pagination.page else 'text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700' }}">
                 {{ page_num }}
               </a>
             </li>
-            {% endif %}
           {% else %}
             <li>
-              <span class="flex items-center justify-center px-3 h-10 leading-tight text-gray-500 bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400">
-                ...
-              </span>
+              <span class="flex items-center justify-center px-3 h-10">...</span>
             </li>
           {% endif %}
         {% endfor %}
 
-        <!-- Botón Siguiente -->
         <li>
           {% if history_pagination.has_next %}
-          <a href="{{ url_for('historic_site.show', site_id=site.id, page=history_pagination.next_num, user_id=current_filters.user_id, action_type_id=current_filters.action_type_id, date_from=current_filters.date_from, date_to=current_filters.date_to) }}"
-             class="flex items-center justify-center px-3 h-10 leading-tight text-gray-500 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
+          <a href="{{ url_for('historic_site.update', id=site.id, page=history_pagination.next_num, user_id=current_filters.user_id, action_type_id=current_filters.action_type_id, date_from=current_filters.date_from, date_to=current_filters.date_to) }}"
+             class="flex items-center justify-center px-3 h-10 leading-tight text-gray-500 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700">
             Siguiente
           </a>
           {% else %}
-          <span class="flex items-center justify-center px-3 h-10 leading-tight text-gray-400 bg-gray-100 border border-gray-300 rounded-r-lg cursor-not-allowed dark:bg-gray-900 dark:border-gray-700 dark:text-gray-500">
+          <span class="flex items-center justify-center px-3 h-10 leading-tight text-gray-400 bg-gray-100 border border-gray-300 rounded-r-lg cursor-not-allowed dark:bg-gray-900 dark:border-gray-700">
             Siguiente
           </span>
           {% endif %}
@@ -341,11 +467,8 @@
 
     {% else %}
     <div class="text-center py-12">
-      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-      </svg>
-      <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No hay registros</h3>
-      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">No hay cambios registrados para este sitio con los filtros aplicados.</p>
+      <i class="fas fa-clipboard-list text-4xl text-gray-400 mb-3"></i>
+      <p class="text-sm text-gray-500 dark:text-gray-400">No hay registros con los filtros aplicados.</p>
     </div>
     {% endif %}
   </div>
@@ -354,23 +477,131 @@
 
 <!-- Leaflet CSS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-
+<!-- FilePond CSS -->
+<link href="https://unpkg.com/filepond@^4/dist/filepond.css" rel="stylesheet" />
+<link href="https://unpkg.com/filepond-plugin-image-preview@^4/dist/filepond-plugin-image-preview.css" rel="stylesheet" />
+<!-- SortableJS -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 <!-- Leaflet JS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<!-- FilePond JS -->
+<script src="https://unpkg.com/filepond-plugin-file-validate-type@^1/dist/filepond-plugin-file-validate-type.js"></script>
+<script src="https://unpkg.com/filepond-plugin-file-validate-size@^2/dist/filepond-plugin-file-validate-size.js"></script>
+<script src="https://unpkg.com/filepond-plugin-image-preview@^4/dist/filepond-plugin-image-preview.js"></script>
+<script src="https://unpkg.com/filepond-plugin-image-validate-size@^1/dist/filepond-plugin-image-validate-size.js"></script>
+<script src="https://unpkg.com/filepond@^4/dist/filepond.js"></script>
 
-<!-- Scripts -->
 <script>
+// Variables globales
+let imagesToDelete = [];
+let newImagesState = [];
+
+// Actualizar contador de caracteres
+function updateCharCount(input) {
+  const count = input.value.length;
+  const counter = input.nextElementSibling;
+  if (counter && counter.classList.contains('char-count')) {
+    counter.textContent = `${count}/200 caracteres`;
+  }
+}
+
+// Marcar imagen para eliminación
+function markImageForDeletion(imageId, button) {
+  if (confirm('¿Estás seguro de que deseas eliminar esta imagen?')) {
+    const card = button.closest('.existing-image-card');
+
+    // Agregar a la lista de eliminación
+    if (!imagesToDelete.includes(imageId)) {
+      imagesToDelete.push(imageId);
+    }
+
+    // Actualizar campo hidden
+    document.getElementById('images_to_delete').value = imagesToDelete.join(',');
+
+    // Marcar visualmente como eliminada
+    card.style.position = 'relative';
+    card.classList.add('opacity-50', 'pointer-events-none');
+
+    const overlay = document.createElement('div');
+    overlay.className = 'absolute inset-0 bg-red-500 bg-opacity-10 flex items-center justify-center rounded-lg z-10';
+    overlay.innerHTML = '<span class="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-medium"><i class="fas fa-trash mr-1"></i>Marcada para eliminar</span>';
+    card.appendChild(overlay);
+  }
+}
+
+// Actualizar badges de orden y portada
+function updateImageBadges() {
+  const cards = document.querySelectorAll('.existing-image-card:not(.opacity-50)');
+
+  cards.forEach((card, index) => {
+    // Remover badges existentes
+    const existingBadges = card.querySelectorAll('.cover-badge, .order-badge');
+    existingBadges.forEach(badge => badge.remove());
+
+    // Crear nuevo badge
+    const badgeContainer = card.querySelector('.flex.items-start.justify-between .flex-1 .mt-1');
+    if (!badgeContainer) return;
+
+    const badge = document.createElement('span');
+    if (index === 0) {
+      // Primera imagen: portada
+      badge.className = 'cover-badge px-2 py-0.5 bg-blue-500 text-white text-xs rounded-full inline-flex items-center';
+      badge.innerHTML = '<i class="fas fa-star mr-1"></i>Portada';
+
+      // Actualizar borde de la tarjeta
+      card.classList.remove('border-gray-200', 'dark:border-gray-600', 'hover:border-gray-300', 'dark:hover:border-gray-500');
+      card.classList.add('border-blue-500', 'ring-2', 'ring-blue-200', 'dark:ring-blue-800');
+    } else {
+      // Otras imágenes: orden
+      badge.className = 'order-badge text-gray-500 dark:text-gray-400 text-xs';
+      badge.textContent = `#${index + 1}`;
+
+      // Actualizar borde de la tarjeta
+      card.classList.remove('border-blue-500', 'ring-2', 'ring-blue-200', 'dark:ring-blue-800');
+      card.classList.add('border-gray-200', 'dark:border-gray-600', 'hover:border-gray-300', 'dark:hover:border-gray-500');
+    }
+
+    badgeContainer.appendChild(badge);
+  });
+
+  // Actualizar campo hidden con el nuevo orden
+  updateImagesOrder();
+}
+
+// Actualizar orden de imágenes en campo hidden
+function updateImagesOrder() {
+  const cards = document.querySelectorAll('.existing-image-card:not(.opacity-50)');
+  const order = Array.from(cards).map(card => card.dataset.imageId);
+  document.getElementById('images_order').value = order.join(',');
+}
+
+// Inicializar SortableJS para drag & drop
 document.addEventListener('DOMContentLoaded', () => {
+  const sortableContainer = document.getElementById('existing-images-sortable');
+
+  if (sortableContainer) {
+    new Sortable(sortableContainer, {
+      animation: 150,
+      handle: '.fa-grip-vertical',
+      ghostClass: 'bg-blue-100',
+      dragClass: 'opacity-50',
+      filter: '.opacity-50', // No permitir arrastrar imágenes marcadas para eliminar
+      onEnd: function() {
+        updateImageBadges();
+      }
+    });
+  }
+
+  // Configuración de provincia/ciudad
   const provinceSelect = document.getElementById('{{ form.province.id }}');
-  const citySelect     = document.getElementById('{{ form.city.id }}');
-  const briefEl        = document.getElementById('{{ form.brief_description.id }}');
-  const fullEl         = document.getElementById('{{ form.full_description.id }}');
-  const latInput       = document.getElementById('{{ form.latitude.id }}');
-  const lngInput       = document.getElementById('{{ form.longitude.id }}');
+  const citySelect = document.getElementById('{{ form.city.id }}');
+  const briefEl = document.getElementById('{{ form.brief_description.id }}');
+  const fullEl = document.getElementById('{{ form.full_description.id }}');
+  const latInput = document.getElementById('{{ form.latitude.id }}');
+  const lngInput = document.getElementById('{{ form.longitude.id }}');
 
   const CITIES_BY_PROVINCE = {{ (cities_by_province | default({})) | tojson }};
 
-  // ---- Provincia → Ciudad
   function resetCityOptions() {
     citySelect.innerHTML = '';
     const opt = document.createElement('option');
@@ -396,15 +627,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   provinceSelect?.addEventListener('change', e => loadCities(e.target.value));
   if (provinceSelect && Number(provinceSelect.value) > 0) loadCities(provinceSelect.value);
-  else resetCityOptions();
 
-  // ---- Auto-resize textareas
+  // Auto-resize textareas
   function autosize(ta) {
     if (!ta) return;
     ta.style.overflow = 'hidden';
-    ta.style.resize   = 'none';
-    ta.style.height   = 'auto';
-    ta.style.height   = ta.scrollHeight + 'px';
+    ta.style.resize = 'none';
+    ta.style.height = 'auto';
+    ta.style.height = ta.scrollHeight + 'px';
   }
 
   [briefEl, fullEl].forEach(ta => {
@@ -413,62 +643,49 @@ document.addEventListener('DOMContentLoaded', () => {
     autosize(ta);
   });
 
-  // ---- Mapa interactivo con Leaflet
-  // Valores por defecto o valores existentes del formulario
+  // Mapa Leaflet
   const initLat = parseFloat(latInput?.value) || -34.9215;
   const initLng = parseFloat(lngInput?.value) || -57.9545;
 
-  // Inicializar mapa
   const map = L.map('map-container').setView([initLat, initLng], 13);
 
-  // Agregar capa de tiles
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap contributors',
+    attribution: '© OpenStreetMap',
     maxZoom: 19
   }).addTo(map);
 
-  // Crear marcador personalizado con ícono rojo
   const redIcon = L.divIcon({
     className: 'custom-marker',
-    html: '<i class="fas fa-map-marker-alt text-4xl text-red-600 drop-shadow-lg"></i>',
+    html: '<i class="fas fa-map-marker-alt text-3xl sm:text-4xl text-red-600 drop-shadow-lg"></i>',
     iconSize: [32, 32],
     iconAnchor: [16, 32],
     popupAnchor: [0, -32]
   });
 
-  // Agregar marcador
   let marker = L.marker([initLat, initLng], {
     icon: redIcon,
     draggable: true
   }).addTo(map);
 
-  // Función para actualizar inputs con coordenadas
   function updateInputs(lat, lng) {
     if (latInput) latInput.value = lat.toFixed(6);
     if (lngInput) lngInput.value = lng.toFixed(6);
   }
 
-  // Evento: click en el mapa
   map.on('click', (e) => {
-    const lat = e.latlng.lat;
-    const lng = e.latlng.lng;
-
-    marker.setLatLng([lat, lng]);
-    updateInputs(lat, lng);
+    marker.setLatLng([e.latlng.lat, e.latlng.lng]);
+    updateInputs(e.latlng.lat, e.latlng.lng);
   });
 
-  // Evento: arrastrar marcador
-  marker.on('dragend', (e) => {
-    const position = marker.getLatLng();
-    updateInputs(position.lat, position.lng);
+  marker.on('dragend', () => {
+    const pos = marker.getLatLng();
+    updateInputs(pos.lat, pos.lng);
   });
 
-  // Actualizar marcador cuando se escriben coordenadas manualmente
   [latInput, lngInput].forEach(input => {
     input?.addEventListener('change', () => {
       const lat = parseFloat(latInput.value);
       const lng = parseFloat(lngInput.value);
-
       if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
         marker.setLatLng([lat, lng]);
         map.setView([lat, lng], map.getZoom());
@@ -476,23 +693,216 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Ajustar el tamaño del mapa después de que se cargue completamente
-  setTimeout(() => {
-    map.invalidateSize();
-  }, 100);
+  setTimeout(() => map.invalidateSize(), 100);
+
+  // FilePond para nuevas imágenes
+  {% if can_add_images %}
+  FilePond.registerPlugin(
+    FilePondPluginFileValidateType,
+    FilePondPluginFileValidateSize,
+    FilePondPluginImagePreview,
+    FilePondPluginImageValidateSize
+  );
+
+  const inputElement = document.querySelector('input[type="file"].filepond');
+
+  if (inputElement) {
+    const pond = FilePond.create(inputElement, {
+      labelIdle: '<i class="fas fa-cloud-upload-alt text-2xl sm:text-3xl mb-2"></i><br>Arrastra imágenes o <span class="filepond--label-action">Examina</span>',
+      maxFiles: {{ 10 - current_images_count }},
+      maxFileSize: '5MB',
+      acceptedFileTypes: ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'],
+      allowReorder: true,
+      allowMultiple: true,
+      imagePreviewHeight: 150,
+      imageCropAspectRatio: '1:1',
+      imageResizeTargetWidth: 200,
+      imageResizeTargetHeight: 200,
+      stylePanelLayout: 'compact',
+      labelFileProcessing: 'Subiendo',
+      labelFileProcessingComplete: 'Completa',
+      labelButtonRemoveItem: 'Eliminar',
+      server: {
+        process: (fieldName, file, metadata, load) => load(file.name)
+      },
+      onaddfile: () => updateNewImagesState(),
+      onremovefile: () => updateNewImagesState(),
+      onreorderfiles: () => updateNewImagesState()
+    });
+
+    function updateNewImagesState() {
+      const files = pond.getFiles();
+      newImagesState = files.map((fileItem, index) => ({
+        file: fileItem.file,
+        filename: fileItem.file.name,
+        order: index,
+        description: newImagesState[index]?.description || ''
+      }));
+      renderNewImages();
+    }
+
+    function renderNewImages() {
+      const container = document.getElementById('new-images-with-descriptions');
+      container.innerHTML = '';
+
+      newImagesState.forEach((img, index) => {
+        const card = document.createElement('div');
+        card.className = 'bg-gray-50 dark:bg-gray-700 rounded-lg p-3 sm:p-4 border-2 border-green-300 dark:border-green-700';
+        card.innerHTML = `
+          <div class="flex items-start space-x-3 sm:space-x-4">
+            <div class="flex-shrink-0">
+              <div class="w-12 h-12 sm:w-16 sm:h-16 bg-gray-200 dark:bg-gray-600 rounded-lg flex items-center justify-center">
+                <i class="fas fa-image text-gray-400 text-xl sm:text-2xl"></i>
+              </div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h4 class="font-medium text-gray-900 dark:text-white text-sm truncate mb-2">
+                ${img.filename}
+                <span class="ml-2 px-2 py-0.5 bg-green-500 text-white text-xs rounded-full"><i class="fas fa-plus mr-1"></i>Nueva</span>
+              </h4>
+              <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Descripción (opcional)
+              </label>
+              <input type="text" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
+                     bg-white dark:bg-gray-800 text-gray-900 dark:text-white
+                     focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Ej: Vista frontal del edificio"
+                value="${img.description}"
+                data-image-index="${index}"
+                maxlength="200">
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                ${img.description.length}/200 caracteres
+              </p>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+
+        const input = card.querySelector('input[data-image-index]');
+        input.addEventListener('input', (e) => {
+          const idx = parseInt(e.target.dataset.imageIndex);
+          newImagesState[idx].description = e.target.value;
+          const counter = e.target.nextElementSibling;
+          counter.textContent = `${e.target.value.length}/200 caracteres`;
+        });
+      });
+    }
+
+    // Submit del formulario
+    document.getElementById('siteForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById('submitBtn');
+      const submitText = document.getElementById('submitText');
+      const submitSpinner = document.getElementById('submitSpinner');
+
+      submitBtn.disabled = true;
+      submitText.textContent = 'Guardando...';
+      submitSpinner.classList.remove('hidden');
+
+      const formData = new FormData(this);
+      formData.delete('filepond');
+
+      // Agregar nuevas imágenes
+      newImagesState.forEach((img, index) => {
+        formData.append('new_images', img.file);
+        formData.append(`new_image_description_${index}`, img.description);
+        formData.append(`new_image_order_${index}`, index);
+      });
+      formData.append('total_new_images', newImagesState.length);
+
+      fetch(this.action, {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => {
+        if (response.ok || response.redirected) {
+          window.location.href = response.url || window.location.href;
+        } else {
+          return response.text().then(html => {
+            document.open();
+            document.write(html);
+            document.close();
+          });
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('Hubo un error al enviar el formulario. Por favor, intenta nuevamente.');
+        submitBtn.disabled = false;
+        submitText.textContent = 'Actualizar sitio histórico';
+        submitSpinner.classList.add('hidden');
+      });
+    });
+  }
+  {% endif %}
 });
 </script>
 
 <style>
-/* Estilos personalizados para el marcador */
 .custom-marker {
   background: none;
   border: none;
 }
 
-/* Ajustar el estilo del mapa para que se vea bien en modo oscuro */
 .dark #map-container {
   filter: brightness(0.9) contrast(1.1);
+}
+
+.dark .filepond--root {
+  background-color: #374151;
+}
+
+.dark .filepond--panel-root {
+  background-color: #1f2937;
+}
+
+.dark .filepond--drop-label {
+  color: #9ca3af;
+}
+
+.dark .filepond--label-action {
+  color: #60a5fa;
+}
+
+.dark .filepond--item {
+  background-color: #374151;
+}
+
+.filepond--root {
+  margin-bottom: 0;
+}
+
+.filepond--drop-label {
+  min-height: 120px;
+}
+
+/* Responsive: FilePond en móviles */
+@media (max-width: 640px) {
+  .filepond--drop-label {
+    min-height: 100px;
+  }
+
+  .filepond--item {
+    width: calc(50% - 0.5em);
+  }
+}
+
+/* Mapa responsive */
+@media (max-width: 1024px) {
+  #map-container {
+    height: 200px !important;
+  }
+
+  .lg\:sticky {
+    position: static !important;
+  }
+}
+
+/* Sortable ghost class */
+.sortable-ghost {
+  opacity: 0.4;
+  background: #e3f2fd;
 }
 </style>
 {% endblock %}

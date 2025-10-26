@@ -83,8 +83,12 @@ def create():
                 is_visible=False
             )
 
-            # Procesar imágenes
+            # Procesar imágenes con metadatos
             uploaded_files = request.files.getlist('images')
+
+            # Obtener el número total de imágenes
+            total_images = request.form.get('total_images', '0')
+            total_images = int(total_images) if total_images.isdigit() else 0
 
             if uploaded_files and any(f.filename for f in uploaded_files):
                 # Filtrar archivos vacíos
@@ -96,13 +100,27 @@ def create():
                     valid_files = valid_files[:10]
 
                 try:
-                    # Subir archivos a MinIO
-                    helpers.create_multiple_images(
+                    # Crear lista de metadatos de imágenes
+                    images_metadata = []
+                    for index in range(len(valid_files)):
+                        description = request.form.get(f'image_description_{index}', '').strip()
+                        order = request.form.get(f'image_order_{index}', str(index))
+
+                        images_metadata.append({
+                            'description': description if description else None,
+                            'order': int(order) if order.isdigit() else index
+                        })
+
+                    # Subir archivos a MinIO con metadatos
+                    helpers.create_multiple_images_with_metadata(
                         user=user,
                         historic_site_id=site.id,
-                        files=valid_files)
+                        files=valid_files,
+                        metadata=images_metadata,
+                        set_first_as_cover=True
+                    )
 
-                    flash(f"Sitio histórico creado con imagen(es).", "success")
+                    flash(f"Sitio histórico creado exitosamente.", "success")
 
                 except Exception as e:
                     flash(f"El sitio fue creado pero hubo un error al subir las imágenes: {str(e)}", "warning")
