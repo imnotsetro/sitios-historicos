@@ -1,95 +1,151 @@
-<script setup>
-import { RouterLink, RouterView } from 'vue-router'
-import HelloWorld from './components/HelloWorld.vue'
-</script>
-
 <template>
-  <header class="leading-normal lg:flex lg:items-center lg:pr-[calc(var(--spacing-section-gap)/2)]">
-    <img
-      alt="Vue logo"
-      class="block mx-auto mb-8 lg:m-0 lg:mr-8"
-      src="@/assets/logo.svg"
-      width="125"
-      height="125"
-    />
+  <div class="min-h-screen bg-slate-50">
+    <section class="bg-white/80 backdrop-blur-sm border-b border-indigo-100 shadow-sm">
+      <div class="container mx-auto px-4 py-10">
+        <div class="flex justify-between items-start mb-10">
+          <p class="text-sm text-indigo-500 font-medium">Hero (opcional)</p>
+          <p class="text-sm text-slate-600 font-medium">Buscador rápido</p>
+        </div>
 
-    <div class="lg:flex lg:items-start lg:flex-wrap">
-      <HelloWorld msg="You did it!" />
+        <h1 class="text-5xl md:text-6xl font-bold text-indigo-600 mb-10">
+          TÍTULO DEL PROYECTO
+        </h1>
 
-      <nav class="w-full text-xs text-center mt-8 lg:text-left lg:-ml-4 lg:text-base lg:py-4 lg:mt-4">
-        <RouterLink
-          to="/"
-          class="inline-block px-4 border-l border-gray-300 dark:border-gray-700 first:border-0 no-underline text-vt-green transition-all duration-400 p-[3px] hover:bg-vt-green-hover router-link-exact-active:text-vt-indigo dark:router-link-exact-active:text-white router-link-exact-active:hover:bg-transparent"
-        >
-          Home
-        </RouterLink>
-        <RouterLink
-          to="/about"
-          class="inline-block px-4 border-l border-gray-300 dark:border-gray-700 first:border-0 no-underline text-vt-green transition-all duration-400 p-[3px] hover:bg-vt-green-hover router-link-exact-active:text-vt-indigo dark:router-link-exact-active:text-white router-link-exact-active:hover:bg-transparent"
-        >
-          About
-        </RouterLink>
-      </nav>
-    </div>
-  </header>
+        <div class="max-w-md ml-auto">
+          <div class="relative group">
+            <input
+              type="search"
+              placeholder="Buscar..."
+              class="w-full px-6 py-4 pr-14 bg-white border-2 border-slate-200 rounded-full
+                     shadow-lg shadow-indigo-100/50 placeholder-slate-400
+                     focus:outline-none focus:border-indigo-400 focus:shadow-xl focus:shadow-indigo-200/50
+                     transition-all duration-300"
+            >
+            <button class="absolute right-2 top-1/2 -translate-y-1/2 p-3
+                           bg-indigo-500 text-white rounded-full
+                           hover:bg-indigo-600 hover:scale-105
+                           transition-all duration-300 shadow-lg">
+              <font-awesome-icon :icon="['fas', 'magnifying-glass']" class="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <RouterView />
+    <section class="py-16 bg-white">
+      <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center mb-10">
+          <h2 class="text-3xl font-bold text-slate-800">Más visitados</h2>
+          <a href="#" class="text-indigo-600 hover:text-indigo-700 flex items-center gap-2
+                             font-medium transition-colors group">
+            Ver todos
+            <font-awesome-icon :icon="['fas', 'chevron-right']"
+                               class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div v-for="i in 4" :key="`visited-${i}`"
+               class="group cursor-pointer transform hover:-translate-y-2 transition-all duration-300">
+            <div class="aspect-square bg-indigo-50
+                        border border-indigo-100 rounded-2xl overflow-hidden mb-4
+                        shadow-lg shadow-indigo-100/50 group-hover:shadow-xl group-hover:shadow-indigo-200/50
+                        transition-all duration-300 relative">
+              <div class="absolute inset-0 bg-linear-to-br from-indigo-300/10 to-purple-300/10"></div>
+              <div class="w-full h-full flex items-center justify-center relative z-10">
+                <font-awesome-icon :icon="['far', 'image']"
+                                   class="text-6xl text-indigo-300" />
+              </div>
+            </div>
+            <div class="space-y-3 px-1">
+              <div class="h-3 bg-slate-300 rounded-full w-3/4 animate-pulse"></div>
+              <div class="h-2 bg-slate-200 rounded-full w-full animate-pulse [animation-delay:200ms]"></div>
+              <div class="h-2 bg-slate-200 rounded-full w-5/6 animate-pulse [animation-delay:400ms]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 bg-slate-50">
+      <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center mb-10">
+          <h2 class="text-3xl font-bold text-slate-800">Mejor puntuados</h2>
+          <a href="#" class="text-indigo-600 hover:text-indigo-700 flex items-center gap-2
+                             font-medium transition-colors group">
+            Ver todos
+            <font-awesome-icon :icon="['fas', 'chevron-right']"
+                               class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div v-for="i in 4" :key="`rated-${i}`"
+               class="group cursor-pointer transform hover:-translate-y-2 transition-all duration-300">
+            <div class="aspect-square bg-purple-50
+                        border border-purple-100 rounded-2xl overflow-hidden mb-4
+                        shadow-lg shadow-purple-100/50 group-hover:shadow-xl group-hover:shadow-purple-200/50
+                        transition-all duration-300 relative">
+              <div class="absolute inset-0 bg-linear-to-br from-purple-300/10 to-pink-300/10"></div>
+              <div class="w-full h-full flex items-center justify-center relative z-10">
+                <font-awesome-icon :icon="['far', 'image']"
+                                   class="text-6xl text-purple-300" />
+              </div>
+            </div>
+            <div class="space-y-3 px-1">
+              <div class="h-3 bg-slate-300 rounded-full w-3/4 animate-pulse"></div>
+              <div class="h-2 bg-slate-200 rounded-full w-full animate-pulse [animation-delay:200ms]"></div>
+              <div v-if="i === 3" class="flex items-center gap-2">
+                <div class="h-2 bg-slate-200 rounded-full w-1/3 animate-pulse [animation-delay:400ms]"></div>
+                <span class="text-slate-400">
+                  <font-awesome-icon :icon="['fas', 'ellipsis']" />
+                </span>
+              </div>
+              <div v-else class="h-2 bg-slate-200 rounded-full w-5/6 animate-pulse [animation-delay:400ms]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 bg-white">
+      <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-slate-800 mb-10">Recientemente agregados</h2>
+
+        <div class="flex justify-center py-16">
+          <div class="relative group">
+            <div class="absolute inset-0 bg-indigo-400 rounded-full blur-xl opacity-10
+                        group-hover:opacity-20 transition-opacity"></div>
+            <div class="relative bg-white border-2 border-indigo-100 rounded-full
+                        px-10 py-6 shadow-xl shadow-indigo-100/50">
+              <div class="flex items-center gap-3">
+                <font-awesome-icon :icon="['far', 'folder-open']" class="text-2xl text-indigo-400" />
+                <p class="text-slate-600 font-medium">No hay contenido</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bg-slate-50 border-t border-slate-200">
+      <div class="container mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div class="space-y-4">
+            <div class="h-4 bg-slate-300 rounded-full w-32 animate-pulse"></div>
+            <div class="h-3 bg-slate-200 rounded-full w-24 animate-pulse [animation-delay:200ms]"></div>
+            <div class="h-3 bg-slate-200 rounded-full w-28 animate-pulse [animation-delay:400ms]"></div>
+          </div>
+          <div class="space-y-4">
+            <div class="h-4 bg-slate-300 rounded-full w-24 animate-pulse"></div>
+            <div class="h-3 bg-slate-200 rounded-full w-20 animate-pulse [animation-delay:200ms]"></div>
+          </div>
+          <div class="space-y-4">
+            <div class="h-4 bg-slate-300 rounded-full w-full animate-pulse"></div>
+            <div class="h-3 bg-slate-200 rounded-full w-full animate-pulse [animation-delay:200ms]"></div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
 </template>
-
-<style>
-/* Estilos globales para el body y la aplicación */
-body {
-  min-height: 100vh;
-  color: var(--color-text, #2c3e50);
-  background: var(--color-background, #ffffff);
-  transition: color 0.5s, background-color 0.5s;
-  line-height: 1.6;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-  font-size: 15px;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-@media (prefers-color-scheme: dark) {
-  body {
-    --color-background: #181818;
-    --color-text: rgba(235, 235, 235, 0.64);
-  }
-}
-
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
-}
-
-#app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
-}
-
-@media (min-width: 1024px) {
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  }
-}
-
-a {
-  text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
-}
-
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
-  }
-}
-</style>
