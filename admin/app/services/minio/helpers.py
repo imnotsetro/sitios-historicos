@@ -1,54 +1,9 @@
-from typing import List, Dict, Optional
+from typing import List, Dict
 from flask import current_app
 from werkzeug.datastructures import FileStorage
 from app.database.models import SiteImage
-
-
-def create_multiple_images(
-        user: int,
-        historic_site_id: int,
-        files: List[FileStorage],
-        set_first_as_cover: bool = True
-) -> List[SiteImage]:
-    """
-    Crea múltiples imágenes para un sitio histórico (versión básica sin metadatos)
-
-    Args:
-        user: ID del usuario
-        historic_site_id: ID del sitio histórico
-        files: Lista de archivos FileStorage
-        set_first_as_cover: Si la primera imagen debe ser portada
-
-    Returns:
-        Lista de SiteImage creadas
-    """
-    if len(files) > 10:
-        raise ValueError("Solo se pueden subir hasta 10 imágenes por sitio.")
-
-    created_images = []
-
-    for index, file in enumerate(files):
-        # Subir a MinIO
-        if file and file.filename:
-            is_cover = (index == 0 and set_first_as_cover)
-            result = current_app.storage.upload_file(
-                file_storage=file,
-                folder=f"public/historic_site/{historic_site_id}",
-                validate=True,
-                public=True
-            )
-
-            image = SiteImage.create(
-                user=user,
-                url=result['url'],
-                historic_site_id=historic_site_id,
-                title=file.filename,
-                display_order=index,
-                is_cover=is_cover
-            )
-            created_images.append(image)
-
-    return created_images
+from app.database.database import db
+import json
 
 
 def create_multiple_images_with_metadata(
@@ -56,7 +11,6 @@ def create_multiple_images_with_metadata(
         historic_site_id: int,
         files: List[FileStorage],
         metadata: List[Dict[str, any]],
-        set_first_as_cover: bool = True
 ) -> List[SiteImage]:
     """
     Crea múltiples imágenes para un sitio histórico con metadatos adicionales
@@ -69,7 +23,6 @@ def create_multiple_images_with_metadata(
                   Cada diccionario debe contener:
                   - 'description': Descripción de la imagen (opcional)
                   - 'order': Orden de visualización (opcional)
-        set_first_as_cover: Si la primera imagen debe ser portada
 
     Returns:
         Lista de SiteImage creadas
@@ -91,8 +44,8 @@ def create_multiple_images_with_metadata(
 
     for index, (file, meta) in enumerate(files_with_metadata):
         if file and file.filename:
-            # Determinar si es portada
-            is_cover = (index == 0 and set_first_as_cover)
+            # Determinar si es portada (primera imagen siempre)
+            is_cover = (index == 0)
 
             # Obtener descripción desde metadatos
             raw_description = meta.get('description')
@@ -130,121 +83,314 @@ def create_multiple_images_with_metadata(
     return created_images
 
 
-def update_image_metadata(
-        user: int,
-        image_id: int,
-        description: Optional[str] = None,
-        display_order: Optional[int] = None,
-        is_cover: Optional[bool] = None
-) -> SiteImage:
+def update_site_images(user_id: int, site_id: int, request) -> tuple[bool, str]:
     """
-    Actualiza los metadatos de una imagen existente
+    Actualiza las imágenes de un sitio histórico:
+    - Elimina imágenes marcadas para borrar (de MinIO y BD)
+    - Actualiza descripciones y orden de imágenes existentes
+    - Sube nuevas imágenes
+    - Asegura que la primera imagen sea siempre la portada
+    - VALIDA que siempre exista al menos 1 imagen
 
     Args:
-        user: ID del usuario
-        image_id: ID de la imagen
-        description: Nueva descripción (opcional)
-        display_order: Nuevo orden de visualización (opcional)
-        is_cover: Si debe ser portada (opcional)
+        user_id: ID del usuario que realiza la actualización
+        site_id: ID del sitio histórico
+        request: Objeto request de Flask con los datos del formulario
 
     Returns:
-        SiteImage actualizada
-
-    Raises:
-        ValueError: Si la imagen no existe
+        Tupla (éxito: bool, mensaje: str)
     """
-    image = SiteImage.find(image_id)
-    if not image:
-        raise ValueError(f"Imagen con ID {image_id} no encontrada.")
+    try:
+        # 1. Obtener metadatos del campo oculto
+        images_metadata_json = request.form.get('images_metadata', '[]')
+        try:
+            images_metadata = json.loads(images_metadata_json)
+        except json.JSONDecodeError:
+            images_metadata = []
 
-    # Preparar datos de actualización
-    update_data = {}
+        # 2. Obtener IDs de imágenes a eliminar
+        deleted_images_json = request.form.get('deleted_images', '[]')
+        try:
+            deleted_image_ids = json.loads(deleted_images_json)
+        except json.JSONDecodeError:
+            deleted_image_ids = []
 
-    if description is not None:
-        description = description.strip()
+        # 3. VALIDAR QUE QUEDE AL MENOS 1 IMAGEN
+        current_count = SiteImage.count_by_site(site_id)
+        deleted_count = len(deleted_image_ids)
+
+        # Contar imágenes existentes que NO serán eliminadas
+        existing_images_metadata = [m for m in images_metadata if m.get('id')]
+        remaining_existing = len(existing_images_metadata)
+
+        # Contar nuevas imágenes a subir
+        uploaded_files = request.files.getlist('images')
+        valid_files = [f for f in uploaded_files if f and f.filename]
+        new_images_count = len(valid_files)
+
+        # Total después de la operación
+        total_after = remaining_existing + new_images_count
+
+        if total_after < 1:
+            return False, "El sitio debe tener al menos 1 imagen. No se pueden eliminar todas."
+
+        # 4. Eliminar imágenes marcadas
+        for img_id in deleted_image_ids:
+            success = _delete_image(img_id, site_id)
+            if not success:
+                print(f"Advertencia: No se pudo eliminar imagen ID {img_id}")
+
+        db.session.flush()
+
+        # 5. Actualizar imágenes existentes (descripciones y orden)
+        _update_existing_images(images_metadata, site_id)
+
+        # 6. Subir nuevas imágenes
+        uploaded_count = _upload_new_images(
+            user_id=user_id,
+            site_id=site_id,
+            images_metadata=images_metadata,
+            request=request
+        )
+
+        # 7. Asegurar que la primera imagen sea portada
+        _ensure_cover_image(site_id)
+
+        db.session.commit()
+
+        # 8. Verificación final (por seguridad)
+        final_count = SiteImage.count_by_site(site_id)
+        if final_count < 1:
+            db.session.rollback()
+            return False, "Error: El sitio quedó sin imágenes. Operación cancelada."
+
+        if uploaded_count > 0:
+            return True, f"Imágenes actualizadas. Total: {final_count} ({uploaded_count} nuevas)"
+        else:
+            return True, f"Imágenes actualizadas. Total: {final_count}"
+
+    except ValueError as e:
+        db.session.rollback()
+        return False, f"Error al procesar imágenes: {str(e)}"
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Error inesperado: {str(e)}"
+
+
+def _delete_image(image_id: int, site_id: int) -> bool:
+    """
+    Elimina una imagen de MinIO y de la base de datos
+
+    Args:
+        image_id: ID de la imagen a eliminar
+        site_id: ID del sitio (para validación)
+
+    Returns:
+        bool: True si se eliminó correctamente
+    """
+    image = SiteImage.find(int(image_id))
+
+    if not image or image.historic_site_id != site_id:
+        return False
+
+    # Eliminar de MinIO usando el helper de storage
+    try:
+        current_app.storage.delete_file(file_url=image.url)
+    except Exception as e:
+        print(f"Error al eliminar de MinIO: {e}")
+        # Continuar con eliminación de BD aunque falle MinIO
+
+    # Eliminar de BD
+    db.session.delete(image)
+    return True
+
+
+def _update_existing_images(images_metadata: List[Dict], site_id: int):
+    """
+    Actualiza descripciones, orden y estado de portada de imágenes existentes
+
+    Args:
+        images_metadata: Lista de metadatos con información actualizada
+        site_id: ID del sitio
+    """
+    existing_images = [m for m in images_metadata if m.get('id')]
+
+    for meta in existing_images:
+        image = SiteImage.find(int(meta['id']))
+
+        if not image or image.historic_site_id != site_id:
+            continue
+
+        order = meta.get('order', 0)
+        description = meta.get('description', '').strip() or None
+        is_cover = (order == 0)  # Primera imagen siempre es portada
+
+        # Actualizar si hay cambios
+        if (image.display_order != order or
+                image.description != description or
+                image.is_cover != is_cover):
+            image.display_order = order
+            image.description = description
+            image.is_cover = is_cover
+            db.session.flush()
+
+
+def _upload_new_images(
+        user_id: int,
+        site_id: int,
+        images_metadata: List[Dict],
+        request
+) -> int:
+    """
+    Sube nuevas imágenes al sitio
+
+    Args:
+        user_id: ID del usuario
+        site_id: ID del sitio
+        images_metadata: Metadatos de todas las imágenes
+        request: Objeto request con los archivos
+
+    Returns:
+        int: Cantidad de imágenes subidas
+    """
+    uploaded_files = request.files.getlist('images')
+    valid_files = [f for f in uploaded_files if f and f.filename]
+
+    if not valid_files:
+        return 0
+
+    # Validar límite de 10 imágenes totales
+    current_count = SiteImage.count_by_site(site_id)
+    if current_count + len(valid_files) > 10:
+        raise ValueError("Excede el límite de 10 imágenes por sitio")
+
+    # Obtener el orden inicial para las nuevas imágenes
+    max_order = max([m.get('order', 0) for m in images_metadata], default=-1)
+
+    uploaded_count = 0
+    for idx, file in enumerate(valid_files):
+        order = max_order + idx + 1
+        is_cover = (order == 0 and current_count == 0)  # Portada si es la primera del sitio
+
+        # Buscar metadatos de la nueva imagen
+        new_meta = next(
+            (m for m in images_metadata
+             if not m.get('id') and m.get('filename') == file.filename),
+            {}
+        )
+
+        description = new_meta.get('description', '').strip() or None
         if description and len(description) > 200:
             description = description[:200]
-        update_data['description'] = description if description else None
 
-    if display_order is not None:
-        update_data['display_order'] = display_order
+        # Subir a MinIO usando el helper de storage
+        result = current_app.storage.upload_file(
+            file_storage=file,
+            folder=f"public/historic_site/{site_id}",
+            validate=True,
+            public=True
+        )
 
-    if is_cover is not None:
-        update_data['is_cover'] = is_cover
+        # Crear registro en BD
+        SiteImage.create(
+            user=user_id,
+            url=result['url'],
+            historic_site_id=site_id,
+            title=file.filename,
+            description=description,
+            display_order=order,
+            is_cover=is_cover
+        )
 
-    # Actualizar la imagen
-    return image.update(user=user, **update_data)
+        uploaded_count += 1
+
+    return uploaded_count
 
 
-def reorder_site_images(
-        user: int,
-        historic_site_id: int,
-        image_ids_in_order: List[int]
-) -> List[SiteImage]:
+def _ensure_cover_image(site_id: int):
     """
-    Reordena todas las imágenes de un sitio según una lista de IDs
+    Asegura que la primera imagen (orden 0) sea la portada del sitio
+    y que las demás no lo sean
 
     Args:
-        user: ID del usuario
-        historic_site_id: ID del sitio histórico
-        image_ids_in_order: Lista de IDs de imágenes en el orden deseado
-
-    Returns:
-        Lista de SiteImage reordenadas
-
-    Raises:
-        ValueError: Si hay inconsistencias en los IDs
+        site_id: ID del sitio histórico
     """
-    # Obtener todas las imágenes del sitio
-    existing_images = SiteImage.find_by_site(historic_site_id)
-    existing_ids = {img.id for img in existing_images}
+    images = SiteImage.find_by_site(site_id)
 
-    # Validar que todos los IDs existen
-    provided_ids = set(image_ids_in_order)
-    if provided_ids != existing_ids:
-        raise ValueError("Los IDs proporcionados no coinciden con las imágenes del sitio.")
+    if not images:
+        return
 
-    # Reordenar
-    updated_images = []
-    for new_order, image_id in enumerate(image_ids_in_order):
-        image = SiteImage.find(image_id)
-        if image:
-            image.update(user=user, display_order=new_order)
-            updated_images.append(image)
+    for idx, image in enumerate(images):
+        should_be_cover = (idx == 0)
 
-    return updated_images
+        if image.is_cover != should_be_cover:
+            image.is_cover = should_be_cover
+            db.session.flush()
 
 
-def delete_site_image(
-        user: int,
-        image_id: int,
-        delete_from_storage: bool = True
-) -> bool:
+def delete_site_images(site_id: int) -> tuple[bool, str]:
     """
-    Elimina una imagen de un sitio
+    Elimina todas las imágenes de un sitio (útil para eliminación en cascada)
 
     Args:
-        user: ID del usuario
-        image_id: ID de la imagen
-        delete_from_storage: Si también debe eliminarse de MinIO
+        site_id: ID del sitio histórico
 
     Returns:
-        True si se eliminó correctamente
-
-    Raises:
-        ValueError: Si la imagen no existe
+        Tupla (éxito: bool, mensaje: str)
     """
-    image = SiteImage.find(image_id)
-    if not image:
-        raise ValueError(f"Imagen con ID {image_id} no encontrada.")
+    try:
+        images = SiteImage.find_by_site(site_id)
+        deleted_count = 0
 
-    # Eliminar de MinIO si se solicita
-    if delete_from_storage:
-        try:
-            current_app.storage.delete_file(file_url=image.url)
-        except Exception as e:
-            current_app.logger.warning(f"No se pudo eliminar la imagen de MinIO: {e}")
+        for image in images:
+            # Eliminar de MinIO
+            try:
+                current_app.storage.delete_file(file_url=image.url)
+            except Exception as e:
+                print(f"Error al eliminar imagen de MinIO: {e}")
 
-    # Eliminar del registro (esto también reordena las demás)
-    image.delete()
-    return True
+            # Eliminar de BD
+            db.session.delete(image)
+            deleted_count += 1
+
+        db.session.commit()
+
+        return True, f"Eliminadas {deleted_count} imágenes"
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Error al eliminar imágenes: {str(e)}"
+
+
+def get_site_cover_url(site_id: int) -> str | None:
+    """
+    Obtiene la URL de la imagen de portada de un sitio
+
+    Args:
+        site_id: ID del sitio histórico
+
+    Returns:
+        str | None: URL de la portada o None si no existe
+    """
+    cover_image = SiteImage.get_cover_image(site_id)
+    return cover_image.url if cover_image else None
+
+
+def validate_image_limit(site_id: int, new_images_count: int) -> tuple[bool, str]:
+    """
+    Valida que no se exceda el límite de 10 imágenes por sitio
+
+    Args:
+        site_id: ID del sitio histórico
+        new_images_count: Cantidad de imágenes nuevas a agregar
+
+    Returns:
+        Tupla (válido: bool, mensaje: str)
+    """
+    current_count = SiteImage.count_by_site(site_id)
+    total = current_count + new_images_count
+
+    if total > 10:
+        return False, f"Excede el límite: {current_count} existentes + {new_images_count} nuevas = {total} (máximo 10)"
+
+    return True, f"OK: {total} imágenes totales"

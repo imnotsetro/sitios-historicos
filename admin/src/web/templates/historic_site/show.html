@@ -32,11 +32,11 @@
     <!-- Columna izquierda: Información del sitio -->
     <div class="lg:col-span-2 space-y-6">
 
-      <!-- Galería de imágenes -->
+      <!-- Galería de imágenes mejorada -->
       {% if site.images %}
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
         <!-- Imagen principal -->
-        <div class="relative h-64 sm:h-80 lg:h-96 bg-gray-100 dark:bg-gray-900">
+        <div class="relative h-64 sm:h-80 lg:h-[28rem] bg-gray-100 dark:bg-gray-900">
           {% set cover = site.get_cover_image() %}
           {% if cover %}
             <img
@@ -45,8 +45,21 @@
               alt="{{ cover.title or site.name }}"
               class="w-full h-full object-cover"
             >
-            <div class="absolute top-4 right-4 bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-medium">
-              <i class="fas fa-star mr-1"></i>Portada
+
+            <!-- Información de la imagen (título y descripción) -->
+            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4 sm:p-6">
+              <h3 id="main-image-title" class="text-white font-semibold text-lg sm:text-xl mb-1">
+                {{ cover.title or 'Sin título' }}
+              </h3>
+              {% if cover.description %}
+              <p id="main-image-description" class="text-gray-200 text-sm sm:text-base line-clamp-2">
+                {{ cover.description }}
+              </p>
+              {% else %}
+              <p id="main-image-description" class="text-gray-400 text-sm italic">
+                Sin descripción
+              </p>
+              {% endif %}
             </div>
           {% else %}
             <div class="w-full h-full flex items-center justify-center">
@@ -58,36 +71,73 @@
           {% endif %}
         </div>
 
-        <!-- Miniaturas -->
+        <!-- Miniaturas con información -->
         {% if site.images|length > 1 %}
-        <div class="p-4 bg-gray-50 dark:bg-gray-900">
-          <div class="flex gap-2 overflow-x-auto pb-2">
+        <div class="p-4 bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
+          <div class="flex gap-3 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 dark:scrollbar-thumb-gray-600 dark:scrollbar-track-gray-800">
             {% for img in site.images %}
-            <button
-              type="button"
-              onclick="changeMainImage('{{ img.url }}', '{{ img.title or site.name }}', {{ img.is_cover|lower }})"
-              class="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 hover:border-blue-500 transition-colors duration-200 {{ 'border-blue-500' if img.is_cover else 'border-gray-300 dark:border-gray-600' }}"
-            >
-              <img
-                src="{{ img.url }}"
-                alt="{{ img.title or 'Imagen ' ~ loop.index }}"
-                class="w-full h-full object-cover"
+            <div class="flex-shrink-0 group">
+              <button
+                type="button"
+                onclick="changeMainImage('{{ img.url }}', '{{ img.title or 'Sin título' }}', '{{ img.description or 'Sin descripción' }}', {{ img.is_cover|lower }})"
+                class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-lg overflow-hidden border-2 transition-all duration-200 {{ 'border-blue-500 ring-2 ring-blue-300 dark:ring-blue-700' if img.is_cover else 'border-gray-300 dark:border-gray-600 hover:border-blue-400 dark:hover:border-blue-500' }}"
               >
-            </button>
+                <img
+                  src="{{ img.url }}"
+                  alt="{{ img.title or 'Imagen ' ~ loop.index }}"
+                  class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-110"
+                >
+                {% if img.is_cover %}
+                <div class="absolute top-1 right-1 bg-blue-600 text-white rounded-full p-1">
+                  <i class="fas fa-star text-xs"></i>
+                </div>
+                {% endif %}
+                <!-- Título en hover -->
+                <div class="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center p-2">
+                  <p class="text-white text-xs text-center line-clamp-3">
+                    {{ img.title or 'Sin título' }}
+                  </p>
+                </div>
+              </button>
+            </div>
             {% endfor %}
           </div>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
-            <i class="fas fa-images mr-1"></i>
-            {{ site.images|length }} imagen{{ 's' if site.images|length > 1 else '' }}
-          </p>
+          <div class="flex items-center justify-between mt-3">
+            <p class="text-xs text-gray-500 dark:text-gray-400">
+              <i class="fas fa-images mr-1"></i>
+              {{ site.images|length }} imagen{{ 's' if site.images|length > 1 else '' }}
+            </p>
+            <button
+              type="button"
+              onclick="openImageModal()"
+              class="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+            >
+              <i class="fas fa-expand-alt"></i>
+              Ver galería completa
+            </button>
+          </div>
         </div>
         {% endif %}
+      </div>
+      {% else %}
+      <!-- Sin imágenes -->
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
+        <div class="h-64 sm:h-80 lg:h-96 flex items-center justify-center bg-gray-100 dark:bg-gray-900">
+          <div class="text-center text-gray-400 dark:text-gray-600">
+            <i class="fas fa-image text-5xl mb-3"></i>
+            <p class="text-base font-medium">Este sitio no tiene imágenes</p>
+            <p class="text-sm mt-1">Las imágenes se mostrarán aquí cuando se agreguen</p>
+          </div>
+        </div>
       </div>
       {% endif %}
 
       <!-- Tarjeta de descripción -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Descripción Completa</h2>
+        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+          <i class="fas fa-align-left text-blue-600"></i>
+          Descripción Completa
+        </h2>
         <p class="text-gray-700 dark:text-gray-300 leading-relaxed">{{ site.full_description }}</p>
       </div>
 
@@ -96,7 +146,8 @@
 
         <!-- Tarjeta: Descripción breve -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-          <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+          <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2 flex items-center gap-2">
+            <i class="fas fa-info-circle"></i>
             Descripción Breve
           </h3>
           <p class="text-gray-900 dark:text-white">{{ site.brief_description }}</p>
@@ -104,7 +155,8 @@
 
         <!-- Tarjeta: Año de inauguración -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-          <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+          <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2 flex items-center gap-2">
+            <i class="fas fa-calendar-alt"></i>
             Año de Inauguración
           </h3>
           <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ site.inauguration_year }}</p>
@@ -114,13 +166,15 @@
 
       <!-- Tarjeta de tags -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-        <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
+        <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3 flex items-center gap-2">
+          <i class="fas fa-tags"></i>
           Tags Asociados
         </h3>
         {% if site.tags %}
           <div class="flex flex-wrap gap-2">
             {% for t in site.tags %}
               <span class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+                <i class="fas fa-tag mr-1 text-xs"></i>
                 {{ t.name }}
               </span>
             {% endfor %}
@@ -137,24 +191,34 @@
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden sticky top-6">
 
         <!-- Mapa -->
-        <div id="map-container" class="h-64 sm:h-80 lg:h-96 w-full aspect-square rounded-lg border-2 border-gray-300 dark:border-gray-600 overflow-hidden shadow-inner"></div>
+        <div id="map-container" class="h-64 sm:h-80 lg:h-96 w-full rounded-t-lg border-b-2 border-gray-300 dark:border-gray-600 overflow-hidden"></div>
 
         <!-- Información de ubicación -->
         <div class="p-6">
-          <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
+          <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3 flex items-center gap-2">
+            <i class="fas fa-map-marker-alt"></i>
             Ubicación
           </h3>
-          <dl class="space-y-2">
-            <div class="flex items-start">
-              <dt class="font-medium text-gray-900 dark:text-white min-w-[80px]">Ciudad:</dt>
+          <dl class="space-y-3">
+            <div class="flex items-start gap-2">
+              <dt class="font-medium text-gray-900 dark:text-white min-w-[90px] flex items-center gap-1">
+                <i class="fas fa-city text-blue-600 text-sm"></i>
+                Ciudad:
+              </dt>
               <dd class="text-gray-700 dark:text-gray-300">{{ site.city }}</dd>
             </div>
-            <div class="flex items-start">
-              <dt class="font-medium text-gray-900 dark:text-white min-w-[80px]">Provincia:</dt>
+            <div class="flex items-start gap-2">
+              <dt class="font-medium text-gray-900 dark:text-white min-w-[90px] flex items-center gap-1">
+                <i class="fas fa-map text-blue-600 text-sm"></i>
+                Provincia:
+              </dt>
               <dd class="text-gray-700 dark:text-gray-300">{{ site.province }}</dd>
             </div>
-            <div class="flex items-start">
-              <dt class="font-medium text-gray-900 dark:text-white min-w-[80px]">Coordenadas:</dt>
+            <div class="flex items-start gap-2">
+              <dt class="font-medium text-gray-900 dark:text-white min-w-[90px] flex items-center gap-1">
+                <i class="fas fa-crosshairs text-blue-600 text-sm"></i>
+                Coordenadas:
+              </dt>
               <dd class="text-gray-700 dark:text-gray-300 text-sm">{{ site.coordinates }}</dd>
             </div>
           </dl>
@@ -171,7 +235,10 @@
   <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
 
     <div class="flex items-center justify-between mb-6">
-      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Historial de Cambios</h2>
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+        <i class="fas fa-history text-blue-600"></i>
+        Historial de Cambios
+      </h2>
       {% if history_pagination and history_pagination.total > 0 %}
         <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
           {{ history_pagination.total }} registros
@@ -377,27 +444,200 @@
 
 </section>
 
+<!-- Modal de galería completa -->
+{% if site.images %}
+<div id="image-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+  <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+    <!-- Overlay -->
+    <div class="fixed inset-0 bg-black bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeImageModal()"></div>
+
+    <!-- Modal panel -->
+    <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-5xl sm:w-full">
+
+      <!-- Header -->
+      <div class="bg-gray-50 dark:bg-gray-900 px-4 py-3 sm:px-6 flex items-center justify-between border-b border-gray-200 dark:border-gray-700">
+        <h3 class="text-lg font-medium text-gray-900 dark:text-white flex items-center gap-2">
+          <i class="fas fa-images text-blue-600"></i>
+          Galería de Imágenes
+        </h3>
+        <button type="button" onclick="closeImageModal()" class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="bg-white dark:bg-gray-800 px-4 py-5 sm:p-6 max-h-[70vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {% for img in site.images %}
+          <div class="group relative bg-gray-100 dark:bg-gray-900 rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-200">
+            <!-- Imagen -->
+            <div class="aspect-w-16 aspect-h-12 relative h-48">
+              <img
+                src="{{ img.url }}"
+                alt="{{ img.title or 'Imagen ' ~ loop.index }}"
+                class="w-full h-full object-cover"
+              >
+              {% if img.is_cover %}
+              <div class="absolute top-2 right-2 bg-blue-600 text-white px-2 py-1 rounded-full text-xs font-medium">
+                <i class="fas fa-star mr-1"></i>Portada
+              </div>
+              {% endif %}
+            </div>
+
+            <!-- Información -->
+            <div class="p-3 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+              <h4 class="font-semibold text-gray-900 dark:text-white text-sm mb-1 truncate" title="{{ img.title or 'Sin título' }}">
+                {{ img.title or 'Sin título' }}
+              </h4>
+              {% if img.description %}
+              <p class="text-gray-600 dark:text-gray-400 text-xs line-clamp-2" title="{{ img.description }}">
+                {{ img.description }}
+              </p>
+              {% else %}
+              <p class="text-gray-400 dark:text-gray-500 text-xs italic">
+                Sin descripción
+              </p>
+              {% endif %}
+              <div class="mt-2 flex items-center justify-between">
+                <span class="text-xs text-gray-500 dark:text-gray-400">
+                  <i class="fas fa-sort-numeric-down mr-1"></i>
+                  Orden: {{ img.display_order + 1 }}
+                </span>
+                <button
+                  type="button"
+                  onclick="viewFullImage('{{ img.url }}', '{{ img.title or 'Sin título' }}', '{{ img.description or '' }}')"
+                  class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-xs font-medium"
+                >
+                  <i class="fas fa-search-plus mr-1"></i>Ver
+                </button>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal de vista completa de imagen -->
+<div id="full-image-modal" class="hidden fixed inset-0 z-[60] overflow-hidden" aria-labelledby="full-image-modal-title" role="dialog" aria-modal="true">
+  <div class="flex items-center justify-center min-h-screen px-4">
+    <!-- Overlay -->
+    <div class="fixed inset-0 bg-black bg-opacity-90 transition-opacity" aria-hidden="true" onclick="closeFullImageModal()"></div>
+
+    <!-- Modal content -->
+    <div class="relative z-10 max-w-7xl w-full">
+      <!-- Close button -->
+      <button
+        type="button"
+        onclick="closeFullImageModal()"
+        class="absolute top-4 right-4 text-white hover:text-gray-300 bg-black bg-opacity-50 rounded-full p-2 z-20"
+      >
+        <i class="fas fa-times text-2xl"></i>
+      </button>
+
+      <!-- Image -->
+      <div class="flex flex-col items-center">
+        <img
+          id="full-image-src"
+          src=""
+          alt=""
+          class="max-h-[80vh] w-auto rounded-lg shadow-2xl"
+        >
+
+        <!-- Image info -->
+        <div class="mt-4 bg-black bg-opacity-70 text-white rounded-lg p-4 max-w-2xl w-full">
+          <h3 id="full-image-title" class="text-xl font-semibold mb-2"></h3>
+          <p id="full-image-description" class="text-sm text-gray-300"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
 <script>
   // Función para cambiar la imagen principal
-  function changeMainImage(url, title, isCover) {
+  function changeMainImage(url, title, description, isCover) {
     const mainImg = document.getElementById('main-image');
+    const mainTitle = document.getElementById('main-image-title');
+    const mainDesc = document.getElementById('main-image-description');
+
     if (mainImg) {
       mainImg.src = url;
       mainImg.alt = title;
     }
 
+    if (mainTitle) {
+      mainTitle.textContent = title || 'Sin título';
+    }
+
+    if (mainDesc) {
+      if (description && description !== 'Sin descripción') {
+        mainDesc.textContent = description;
+        mainDesc.classList.remove('italic', 'text-gray-400');
+        mainDesc.classList.add('text-gray-200');
+      } else {
+        mainDesc.textContent = 'Sin descripción';
+        mainDesc.classList.add('italic', 'text-gray-400');
+        mainDesc.classList.remove('text-gray-200');
+      }
+    }
+
     // Actualizar bordes de las miniaturas
     document.querySelectorAll('[onclick^="changeMainImage"]').forEach(btn => {
-      btn.classList.remove('border-blue-500');
+      btn.classList.remove('border-blue-500', 'ring-2', 'ring-blue-300', 'dark:ring-blue-700');
       btn.classList.add('border-gray-300', 'dark:border-gray-600');
     });
 
     event.currentTarget.classList.remove('border-gray-300', 'dark:border-gray-600');
-    event.currentTarget.classList.add('border-blue-500');
+    event.currentTarget.classList.add('border-blue-500', 'ring-2', 'ring-blue-300', 'dark:ring-blue-700');
   }
+
+  // Funciones del modal de galería
+  function openImageModal() {
+    document.getElementById('image-modal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeImageModal() {
+    document.getElementById('image-modal').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+  }
+
+  // Funciones del modal de imagen completa
+  function viewFullImage(url, title, description) {
+    const modal = document.getElementById('full-image-modal');
+    const img = document.getElementById('full-image-src');
+    const titleEl = document.getElementById('full-image-title');
+    const descEl = document.getElementById('full-image-description');
+
+    img.src = url;
+    img.alt = title;
+    titleEl.textContent = title || 'Sin título';
+    descEl.textContent = description || 'Sin descripción';
+
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeFullImageModal() {
+    document.getElementById('full-image-modal').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+  }
+
+  // Cerrar modales con tecla ESC
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      closeImageModal();
+      closeFullImageModal();
+    }
+  });
 
   // Mapa de Leaflet
   const initLat = {{ site.latitude or -34.9215 }};
@@ -411,7 +651,50 @@
   }).addTo(map);
 
   L.marker([initLat, initLng]).addTo(map)
-      .bindPopup('{{ site.name }}')
+      .bindPopup('<strong>{{ site.name }}</strong>')
       .openPopup();
 </script>
+
+<style>
+  /* Estilos para scrollbar personalizada */
+  .scrollbar-thin::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+
+  .dark .scrollbar-thin::-webkit-scrollbar-track {
+    background: #374151;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #9ca3af;
+    border-radius: 3px;
+  }
+
+  .dark .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #4b5563;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: #6b7280;
+  }
+
+  /* Utilidad para limitar líneas de texto */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
 {% endblock %}

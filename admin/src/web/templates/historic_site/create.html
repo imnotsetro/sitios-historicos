@@ -22,6 +22,9 @@
         {% from 'macros/input.html' import render_field %}
         {{ form.hidden_tag() }}
 
+        <!-- Campo oculto para metadatos de imágenes -->
+        {{ form.images_metadata() }}
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
 
           <!-- Columna izquierda: Formulario principal -->
@@ -53,12 +56,17 @@
               </div>
 
               <div class="mb-4">
-                <div class="flex items-start space-x-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-3">
+                <div class="flex items-start space-x-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
                   <i class="fas fa-info-circle mt-0.5 text-blue-500 flex-shrink-0"></i>
                   <div>
-                    <p><strong>La primera imagen será la portada del sitio.</strong></p>
-                    <p>Puedes arrastrar las imágenes para cambiar el orden. Máximo 10 imágenes.</p>
-                    <p>Formatos: JPG, PNG, GIF, WEBP (máx. 5MB por imagen)</p>
+                    <p class="font-semibold mb-1">Instrucciones:</p>
+                    <ul class="list-disc list-inside space-y-1">
+                      <li><strong>La primera imagen será la portada del sitio.</strong></li>
+                      <li>Arrastra las imágenes para cambiar el orden.</li>
+                      <li>Máximo 10 imágenes por sitio.</li>
+                      <li>Formatos: JPG, PNG, GIF, WEBP (máx. 5MB por imagen).</li>
+                      <li>El título de cada imagen será el nombre del archivo.</li>
+                    </ul>
                   </div>
                 </div>
 
@@ -69,9 +77,6 @@
                        multiple
                        data-max-files="10"
                        accept="image/jpeg,image/jpg,image/png,image/gif,image/webp">
-
-                <!-- Hidden field para datos de imágenes -->
-                <input type="hidden" id="images_data" name="images_data">
               </div>
 
               <!-- Área de imágenes con descripciones -->
@@ -111,7 +116,7 @@
                   <div class="sm:col-span-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
                     <i class="fas fa-tags mr-1"></i>
                     ¿No encuentra el tag que busca?
-                    <a href="{{ url_for('tag.index') }}" class="text-blue-600 dark:text-blue-400 hover:underline">
+                    <a href="{{ url_for('tag.index') }}" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline">
                       Administre los tags aquí
                     </a>
                   </div>
@@ -166,11 +171,9 @@
           <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-end">
             {% from 'macros/buttons.html' import button_default, button_alternative %}
             {{ button_alternative(text="Cancelar", link=url_for('home'), icon_left="fa fa-times", width="w-full sm:w-auto") }}
-            <button type="submit" id="submitBtn" class="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center">
-              <span id="submitText">Crear sitio histórico</span>
-              <span id="submitSpinner" class="hidden ml-2">
-                <i class="fas fa-spinner fa-spin"></i>
-              </span>
+            <button type="submit" class="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center">
+              <i class="fas fa-save mr-2"></i>
+              Crear sitio histórico
             </button>
           </div>
         </div>
@@ -189,7 +192,7 @@
 <link href="https://unpkg.com/filepond-plugin-image-preview@^4/dist/filepond-plugin-image-preview.css" rel="stylesheet" />
 
 <!-- Leaflet JS -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 
 <!-- FilePond JS -->
 <script src="https://unpkg.com/filepond-plugin-file-validate-type@^1/dist/filepond-plugin-file-validate-type.js"></script>
@@ -200,335 +203,371 @@
 
 <!-- Scripts -->
 <script>
-// Configuración de FilePond
-FilePond.registerPlugin(
-  FilePondPluginFileValidateType,
-  FilePondPluginFileValidateSize,
-  FilePondPluginImagePreview,
-  FilePondPluginImageValidateSize
-);
+(function() {
+  'use strict';
 
-// Estado de las imágenes
-let imagesState = [];
+  // Configuración de FilePond
+  FilePond.registerPlugin(
+    FilePondPluginFileValidateType,
+    FilePondPluginFileValidateSize,
+    FilePondPluginImagePreview,
+    FilePondPluginImageValidateSize
+  );
 
-document.addEventListener('DOMContentLoaded', () => {
-  const provinceSelect = document.getElementById('{{ form.province.id }}');
-  const citySelect     = document.getElementById('{{ form.city.id }}');
-  const briefEl        = document.getElementById('{{ form.brief_description.id }}');
-  const fullEl         = document.getElementById('{{ form.full_description.id }}');
-  const latInput       = document.getElementById('{{ form.latitude.id }}');
-  const lngInput       = document.getElementById('{{ form.longitude.id }}');
+  // Estado de las imágenes
+  let imagesState = [];
 
-  const CITIES_BY_PROVINCE = {{ (cities_by_province | default({})) | tojson }};
+  document.addEventListener('DOMContentLoaded', function() {
+    // Elementos del DOM
+    const provinceSelect = document.getElementById('{{ form.province.id }}');
+    const citySelect = document.getElementById('{{ form.city.id }}');
+    const briefEl = document.getElementById('{{ form.brief_description.id }}');
+    const fullEl = document.getElementById('{{ form.full_description.id }}');
+    const latInput = document.getElementById('{{ form.latitude.id }}');
+    const lngInput = document.getElementById('{{ form.longitude.id }}');
+    const imagesMetadataInput = document.getElementById('{{ form.images_metadata.id }}');
 
-  // ---- Provincia → Ciudad
-  function resetCityOptions() {
-    citySelect.innerHTML = '';
-    const opt = document.createElement('option');
-    opt.value = '';
-    opt.textContent = 'Seleccione una ciudad';
-    citySelect.appendChild(opt);
-  }
+    const CITIES_BY_PROVINCE = {{ (cities_by_province | default({})) | tojson }};
 
-  function loadCities(provinceId) {
-    resetCityOptions();
-    const pid = Number(provinceId);
-    if (!pid || pid <= 0) return;
-    const list = CITIES_BY_PROVINCE[pid] || [];
-    list.forEach(c => {
-      const o = document.createElement('option');
-      o.value = c.id;
-      o.textContent = c.name;
-      citySelect.appendChild(o);
-    });
-    const prev = '{{ form.city.data or "" }}';
-    if (prev) citySelect.value = prev;
-  }
-
-  provinceSelect?.addEventListener('change', e => loadCities(e.target.value));
-  if (provinceSelect && Number(provinceSelect.value) > 0) loadCities(provinceSelect.value);
-  else resetCityOptions();
-
-  // ---- Auto-resize textareas
-  function autosize(ta) {
-    if (!ta) return;
-    ta.style.overflow = 'hidden';
-    ta.style.resize   = 'none';
-    ta.style.height   = 'auto';
-    ta.style.height   = ta.scrollHeight + 'px';
-  }
-
-  [briefEl, fullEl].forEach(ta => {
-    if (!ta) return;
-    ['input','change'].forEach(ev => ta.addEventListener(ev, () => autosize(ta)));
-    autosize(ta);
-  });
-
-  // ---- Mapa interactivo con Leaflet
-  const initLat = parseFloat(latInput?.value) || -34.9215;
-  const initLng = parseFloat(lngInput?.value) || -57.9545;
-
-  const map = L.map('map-container').setView([initLat, initLng], 13);
-
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap contributors',
-    maxZoom: 19
-  }).addTo(map);
-
-  const redIcon = L.divIcon({
-    className: 'custom-marker',
-    html: '<i class="fas fa-map-marker-alt text-3xl sm:text-4xl text-red-600 drop-shadow-lg"></i>',
-    iconSize: [32, 32],
-    iconAnchor: [16, 32],
-    popupAnchor: [0, -32]
-  });
-
-  let marker = L.marker([initLat, initLng], {
-    icon: redIcon,
-    draggable: true
-  }).addTo(map);
-
-  function updateInputs(lat, lng) {
-    if (latInput) latInput.value = lat.toFixed(6);
-    if (lngInput) lngInput.value = lng.toFixed(6);
-  }
-
-  map.on('click', (e) => {
-    const lat = e.latlng.lat;
-    const lng = e.latlng.lng;
-    marker.setLatLng([lat, lng]);
-    updateInputs(lat, lng);
-  });
-
-  marker.on('dragend', (e) => {
-    const position = marker.getLatLng();
-    updateInputs(position.lat, position.lng);
-  });
-
-  [latInput, lngInput].forEach(input => {
-    input?.addEventListener('change', () => {
-      const lat = parseFloat(latInput.value);
-      const lng = parseFloat(lngInput.value);
-
-      if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-        marker.setLatLng([lat, lng]);
-        map.setView([lat, lng], map.getZoom());
-      }
-    });
-  });
-
-  setTimeout(() => {
-    map.invalidateSize();
-  }, 100);
-
-  // ---- FilePond Configuration
-  const inputElement = document.querySelector('input[type="file"].filepond');
-
-  const pond = FilePond.create(inputElement, {
-    labelIdle: '<i class="fas fa-cloud-upload-alt text-2xl sm:text-3xl mb-2"></i><br>Arrastra imágenes aquí o <span class="filepond--label-action">Examina</span>',
-    maxFiles: 10,
-    maxFileSize: '5MB',
-    acceptedFileTypes: ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'],
-    allowReorder: true,
-    allowMultiple: true,
-    imagePreviewHeight: 150,
-    imageCropAspectRatio: '1:1',
-    imageResizeTargetWidth: 200,
-    imageResizeTargetHeight: 200,
-    stylePanelLayout: 'compact',
-    styleLoadIndicatorPosition: 'center bottom',
-    styleProgressIndicatorPosition: 'right bottom',
-    styleButtonRemoveItemPosition: 'left bottom',
-    styleButtonProcessItemPosition: 'right bottom',
-
-    // Textos en español
-    labelFileProcessing: 'Subiendo',
-    labelFileProcessingComplete: 'Subida completa',
-    labelFileProcessingAborted: 'Subida cancelada',
-    labelFileProcessingError: 'Error al subir',
-    labelTapToCancel: 'toca para cancelar',
-    labelTapToRetry: 'toca para reintentar',
-    labelTapToUndo: 'toca para deshacer',
-    labelButtonRemoveItem: 'Eliminar',
-    labelButtonAbortItemLoad: 'Abortar',
-    labelButtonRetryItemLoad: 'Reintentar',
-    labelButtonAbortItemProcessing: 'Cancelar',
-    labelButtonUndoItemProcessing: 'Deshacer',
-    labelButtonRetryItemProcessing: 'Reintentar',
-    labelButtonProcessItem: 'Subir',
-
-    // Server configuration - no procesamos en servidor, solo en cliente
-    server: {
-      process: (fieldName, file, metadata, load, error, progress, abort) => {
-        // Simular carga instantánea
-        load(file.name);
-      }
-    },
-
-    // Callbacks
-    onaddfile: (error, file) => {
-      if (!error) {
-        updateImagesState();
-      }
-    },
-    onremovefile: (error, file) => {
-      if (!error) {
-        updateImagesState();
-      }
-    },
-    onreorderfiles: (files) => {
-      updateImagesState();
-    }
-  });
-
-  // Función para actualizar el estado de las imágenes
-  function updateImagesState() {
-    const files = pond.getFiles();
-    imagesState = files.map((fileItem, index) => ({
-      file: fileItem.file,
-      filename: fileItem.file.name,
-      order: index,
-      isCover: index === 0,
-      description: imagesState[index]?.description || ''
-    }));
-
-    renderImagesWithDescriptions();
-  }
-
-  // Función para renderizar las imágenes con campos de descripción
-  function renderImagesWithDescriptions() {
-    const container = document.getElementById('images-with-descriptions');
-    container.innerHTML = '';
-
-    if (imagesState.length === 0) {
-      container.innerHTML = `
-        <div class="text-center py-4 text-gray-500 dark:text-gray-400 text-sm">
-          <i class="fas fa-images text-2xl mb-2"></i>
-          <p>No hay imágenes seleccionadas</p>
-        </div>
-      `;
-      return;
+    // ========================================
+    // GESTIÓN DE PROVINCIA Y CIUDAD
+    // ========================================
+    function resetCityOptions() {
+      citySelect.innerHTML = '<option value="">Seleccione una ciudad</option>';
     }
 
-    imagesState.forEach((img, index) => {
-      const card = document.createElement('div');
-      card.className = 'bg-gray-50 dark:bg-gray-700 rounded-lg p-3 sm:p-4 border-2 ' +
-                       (img.isCover ? 'border-blue-500' : 'border-gray-200 dark:border-gray-600');
+    function loadCities(provinceId) {
+      resetCityOptions();
+      const pid = Number(provinceId);
+      if (!pid || pid <= 0) return;
 
-      card.innerHTML = `
-        <div class="flex items-start space-x-3 sm:space-x-4">
-          <div class="flex-shrink-0">
-            <div class="w-12 h-12 sm:w-16 sm:h-16 bg-gray-200 dark:bg-gray-600 rounded-lg flex items-center justify-center">
-              <i class="fas fa-image text-gray-400 text-xl sm:text-2xl"></i>
-            </div>
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex-1 min-w-0">
-                <h4 class="font-medium text-gray-900 dark:text-white text-sm truncate">
-                  ${img.filename}
-                </h4>
-                <div class="mt-1">
-                  ${img.isCover ? '<span class="px-2 py-0.5 bg-blue-500 text-white text-xs rounded-full inline-flex items-center"><i class="fas fa-star mr-1"></i>Portada</span>' : `<span class="text-gray-500 text-xs">#${index + 1}</span>`}
-                </div>
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Descripción (opcional)
-              </label>
-              <input
-                type="text"
-                class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
-                       bg-white dark:bg-gray-800 text-gray-900 dark:text-white
-                       focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Ej: Vista frontal del edificio"
-                value="${img.description}"
-                data-image-index="${index}"
-                maxlength="200"
-              >
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                ${img.description.length}/200 caracteres
-              </p>
-            </div>
-          </div>
-        </div>
-      `;
+      const list = CITIES_BY_PROVINCE[pid] || [];
+      list.forEach(function(c) {
+        const option = document.createElement('option');
+        option.value = c.id;
+        option.textContent = c.name;
+        citySelect.appendChild(option);
+      });
 
-      container.appendChild(card);
+      const prevValue = '{{ form.city.data or "" }}';
+      if (prevValue) {
+        citySelect.value = prevValue;
+      }
+    }
 
-      // Agregar event listener al input de descripción
-      const input = card.querySelector('input[data-image-index]');
-      input.addEventListener('input', (e) => {
-        const idx = parseInt(e.target.dataset.imageIndex);
-        imagesState[idx].description = e.target.value;
-        // Actualizar contador de caracteres
-        const counter = e.target.nextElementSibling;
-        counter.textContent = `${e.target.value.length}/200 caracteres`;
+    if (provinceSelect) {
+      provinceSelect.addEventListener('change', function(e) {
+        loadCities(e.target.value);
+      });
+
+      if (Number(provinceSelect.value) > 0) {
+        loadCities(provinceSelect.value);
+      } else {
+        resetCityOptions();
+      }
+    }
+
+    // ========================================
+    // AUTO-RESIZE TEXTAREAS
+    // ========================================
+    function autosize(textarea) {
+      if (!textarea) return;
+      textarea.style.overflow = 'hidden';
+      textarea.style.resize = 'none';
+      textarea.style.height = 'auto';
+      textarea.style.height = textarea.scrollHeight + 'px';
+    }
+
+    [briefEl, fullEl].forEach(function(ta) {
+      if (!ta) return;
+      ['input', 'change'].forEach(function(eventType) {
+        ta.addEventListener(eventType, function() {
+          autosize(ta);
+        });
+      });
+      autosize(ta);
+    });
+
+    // ========================================
+    // MAPA INTERACTIVO CON LEAFLET
+    // ========================================
+    const initLat = parseFloat(latInput?.value) || -34.9215;
+    const initLng = parseFloat(lngInput?.value) || -57.9545;
+
+    const map = L.map('map-container').setView([initLat, initLng], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    const redIcon = L.divIcon({
+      className: 'custom-marker',
+      html: '<i class="fas fa-map-marker-alt text-3xl sm:text-4xl text-red-600 drop-shadow-lg"></i>',
+      iconSize: [32, 32],
+      iconAnchor: [16, 32],
+      popupAnchor: [0, -32]
+    });
+
+    let marker = L.marker([initLat, initLng], {
+      icon: redIcon,
+      draggable: true
+    }).addTo(map);
+
+    function updateCoordinateInputs(lat, lng) {
+      if (latInput) latInput.value = lat.toFixed(6);
+      if (lngInput) lngInput.value = lng.toFixed(6);
+    }
+
+    // Evento: clic en el mapa
+    map.on('click', function(e) {
+      const lat = e.latlng.lat;
+      const lng = e.latlng.lng;
+      marker.setLatLng([lat, lng]);
+      updateCoordinateInputs(lat, lng);
+    });
+
+    // Evento: arrastre del marcador
+    marker.on('dragend', function() {
+      const position = marker.getLatLng();
+      updateCoordinateInputs(position.lat, position.lng);
+    });
+
+    // Evento: cambio manual en inputs de coordenadas
+    [latInput, lngInput].forEach(function(input) {
+      if (!input) return;
+      input.addEventListener('change', function() {
+        const lat = parseFloat(latInput.value);
+        const lng = parseFloat(lngInput.value);
+
+        if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+          marker.setLatLng([lat, lng]);
+          map.setView([lat, lng], map.getZoom());
+        }
       });
     });
-  }
 
-  // ✅ SOLUCIÓN: Submit tradicional con FormData preparado
-  document.getElementById('siteForm').addEventListener('submit', function(e) {
-    e.preventDefault();
+    // Forzar actualización del tamaño del mapa después de la carga
+    setTimeout(function() {
+      map.invalidateSize();
+    }, 100);
 
-    const submitBtn = document.getElementById('submitBtn');
-    const submitText = document.getElementById('submitText');
-    const submitSpinner = document.getElementById('submitSpinner');
+    // ========================================
+    // FILEPOND CONFIGURATION
+    // ========================================
+    const inputElement = document.querySelector('input[type="file"].filepond');
 
-    // Deshabilitar botón y mostrar spinner
-    submitBtn.disabled = true;
-    submitText.textContent = 'Creando...';
-    submitSpinner.classList.remove('hidden');
+    const pond = FilePond.create(inputElement, {
+      labelIdle: '<i class="fas fa-cloud-upload-alt text-2xl sm:text-3xl mb-2"></i><br>Arrastra imágenes aquí o <span class="filepond--label-action">Examina</span>',
+      maxFiles: 10,
+      maxFileSize: '5MB',
+      acceptedFileTypes: ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'],
+      allowReorder: true,
+      allowMultiple: true,
+      imagePreviewHeight: 150,
+      imageCropAspectRatio: '1:1',
+      imageResizeTargetWidth: 200,
+      imageResizeTargetHeight: 200,
+      stylePanelLayout: 'compact',
+      styleLoadIndicatorPosition: 'center bottom',
+      styleProgressIndicatorPosition: 'right bottom',
+      styleButtonRemoveItemPosition: 'left bottom',
+      styleButtonProcessItemPosition: 'right bottom',
 
-    // Crear FormData desde el formulario
-    const formData = new FormData(this);
+      // Textos en español
+      labelFileProcessing: 'Procesando',
+      labelFileProcessingComplete: 'Procesado',
+      labelFileProcessingAborted: 'Cancelado',
+      labelFileProcessingError: 'Error al procesar',
+      labelTapToCancel: 'toca para cancelar',
+      labelTapToRetry: 'toca para reintentar',
+      labelTapToUndo: 'toca para deshacer',
+      labelButtonRemoveItem: 'Eliminar',
+      labelButtonAbortItemLoad: 'Abortar',
+      labelButtonRetryItemLoad: 'Reintentar',
+      labelButtonAbortItemProcessing: 'Cancelar',
+      labelButtonUndoItemProcessing: 'Deshacer',
+      labelButtonRetryItemProcessing: 'Reintentar',
+      labelButtonProcessItem: 'Procesar',
 
-    // Remover el campo filepond original
-    formData.delete('filepond');
+      // No procesamos en servidor, solo validamos en cliente
+      instantUpload: false,
 
-    // Agregar las imágenes en orden con sus metadatos
-    imagesState.forEach((img, index) => {
-      formData.append('images', img.file);
-      formData.append(`image_description_${index}`, img.description);
-      formData.append(`image_order_${index}`, index);
+      // Callbacks
+      onaddfile: function(error, file) {
+        if (!error) {
+          updateImagesState();
+        }
+      },
+      onremovefile: function(error, file) {
+        if (!error) {
+          updateImagesState();
+        }
+      },
+      onreorderfiles: function(files) {
+        updateImagesState();
+      }
     });
 
-    // Agregar el número total de imágenes
-    formData.append('total_images', imagesState.length);
+    // ========================================
+    // GESTIÓN DEL ESTADO DE IMÁGENES
+    // ========================================
+    function updateImagesState() {
+      const files = pond.getFiles();
 
-    // Enviar con fetch pero permitir que los flash messages funcionen
-    fetch(this.action, {
-      method: 'POST',
-      body: formData,
-      // No enviamos headers de Content-Type, fetch lo maneja automáticamente con FormData
-    })
-    .then(response => {
-      if (response.ok || response.redirected) {
-        // Si fue exitoso, recargar la página para que se muestren los mensajes flash
-        window.location.href = response.url || window.location.href;
-      } else {
-        // Si hubo error, procesar la respuesta como HTML
-        return response.text().then(html => {
-          // Reemplazar el contenido de la página con la respuesta del servidor
-          document.open();
-          document.write(html);
-          document.close();
-        });
+      // Mantener las descripciones existentes
+      const oldDescriptions = {};
+      imagesState.forEach(function(img) {
+        oldDescriptions[img.filename] = img.description;
+      });
+
+      imagesState = files.map(function(fileItem, index) {
+        return {
+          file: fileItem.file,
+          filename: fileItem.file.name,
+          order: index,
+          isCover: index === 0,
+          description: oldDescriptions[fileItem.file.name] || ''
+        };
+      });
+
+      renderImagesWithDescriptions();
+      updateMetadataField();
+    }
+
+    function updateMetadataField() {
+      // Actualizar el campo oculto con los metadatos
+      const metadata = imagesState.map(function(img) {
+        return {
+          filename: img.filename,
+          order: img.order,
+          description: img.description
+        };
+      });
+
+      if (imagesMetadataInput) {
+        imagesMetadataInput.value = JSON.stringify(metadata);
       }
-    })
-    .catch(error => {
-      console.error('Error:', error);
-      alert('Hubo un error al enviar el formulario. Por favor, intenta nuevamente.');
+    }
 
-      // Rehabilitar botón
-      submitBtn.disabled = false;
-      submitText.textContent = 'Crear sitio histórico';
-      submitSpinner.classList.add('hidden');
+    // ========================================
+    // RENDERIZAR IMÁGENES CON DESCRIPCIONES
+    // ========================================
+    function renderImagesWithDescriptions() {
+      const container = document.getElementById('images-with-descriptions');
+      container.innerHTML = '';
+
+      if (imagesState.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 text-gray-500 dark:text-gray-400 text-sm">
+            <i class="fas fa-images text-3xl mb-2"></i>
+            <p>No hay imágenes seleccionadas</p>
+            <p class="text-xs mt-1">Arrastra imágenes arriba para comenzar</p>
+          </div>
+        `;
+        return;
+      }
+
+      imagesState.forEach(function(img, index) {
+        const card = document.createElement('div');
+        card.className = 'bg-gray-50 dark:bg-gray-700 rounded-lg p-3 sm:p-4 border-2 transition-all ' +
+                         (img.isCover ? 'border-blue-500 shadow-md' : 'border-gray-200 dark:border-gray-600');
+
+        const coverBadge = img.isCover
+          ? '<span class="px-2 py-0.5 bg-blue-500 text-white text-xs rounded-full inline-flex items-center"><i class="fas fa-star mr-1"></i>Portada</span>'
+          : '<span class="text-gray-500 dark:text-gray-400 text-xs">#' + (index + 1) + '</span>';
+
+        card.innerHTML = `
+          <div class="flex items-start space-x-3 sm:space-x-4">
+            <div class="flex-shrink-0">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gray-200 dark:bg-gray-600 rounded-lg flex items-center justify-center overflow-hidden">
+                <i class="fas fa-image text-gray-400 text-2xl"></i>
+              </div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="mb-2">
+                <h4 class="font-medium text-gray-900 dark:text-white text-sm truncate mb-1" title="${escapeHtml(img.filename)}">
+                  <i class="fas fa-file-image mr-1 text-blue-500"></i>
+                  ${escapeHtml(img.filename)}
+                </h4>
+                ${coverBadge}
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Descripción (opcional)
+                </label>
+                <textarea
+                  class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
+                         bg-white dark:bg-gray-800 text-gray-900 dark:text-white
+                         focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                  placeholder="Ej: Vista frontal del edificio histórico"
+                  data-image-index="${index}"
+                  maxlength="200"
+                  rows="2"
+                >${escapeHtml(img.description)}</textarea>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  <span class="char-counter">${img.description.length}</span>/200 caracteres
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+
+        // Event listener para la descripción
+        const textarea = card.querySelector('textarea[data-image-index]');
+        const charCounter = card.querySelector('.char-counter');
+
+        textarea.addEventListener('input', function(e) {
+          const idx = parseInt(e.target.dataset.imageIndex);
+          imagesState[idx].description = e.target.value;
+          charCounter.textContent = e.target.value.length;
+          updateMetadataField();
+        });
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ========================================
+    // ENVÍO DEL FORMULARIO
+    // ========================================
+    const siteForm = document.getElementById('siteForm');
+
+    siteForm.addEventListener('submit', function(e) {
+      // Actualizar metadatos antes de enviar
+      updateMetadataField();
+
+      // Crear inputs ocultos para las imágenes
+      const existingImageInputs = siteForm.querySelectorAll('input[name="images"]');
+      existingImageInputs.forEach(function(input) {
+        input.remove();
+      });
+
+      // Agregar las imágenes como archivos reales
+      imagesState.forEach(function(img) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.name = 'images';
+        input.style.display = 'none';
+
+        // Crear un DataTransfer para asignar el archivo
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(img.file);
+        input.files = dataTransfer.files;
+
+        siteForm.appendChild(input);
+      });
+
+      // El formulario se enviará normalmente con POST tradicional
     });
   });
-});
+})();
 </script>
 
 <style>
@@ -593,6 +632,22 @@ document.addEventListener('DOMContentLoaded', () => {
 @media (max-width: 1024px) {
   .lg\:sticky {
     position: static !important;
+  }
+}
+
+/* Animación para las tarjetas de imágenes */
+#images-with-descriptions > div {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 </style>
