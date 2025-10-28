@@ -10,7 +10,6 @@ from app.database.models.tag import Tag
 from app.forms.historic_site.create import HistoricSiteForm
 from app.controllers.historic_site import historic_site_bp
 from app.services.minio import helpers
-import json
 
 
 def _get_province_choices():
@@ -52,69 +51,6 @@ def _get_cities_by_province_dict():
             "name": city.name
         })
     return cities_by_province
-
-
-def _process_images_from_request(user_id: int, site_id: int):
-    """
-    Procesa las imágenes subidas desde el formulario
-
-    Args:
-        user_id: ID del usuario
-        site_id: ID del sitio histórico
-
-    Returns:
-        Tupla (éxito: bool, mensaje: str, cantidad: int)
-    """
-    try:
-        # Obtener archivos de imágenes
-        uploaded_files = request.files.getlist('images')
-
-        # Filtrar archivos válidos
-        valid_files = [f for f in uploaded_files if f and f.filename]
-
-        if not valid_files:
-            return True, "Sitio creado sin imágenes", 0
-
-        # Validar límite de 10 imágenes
-        if len(valid_files) > 10:
-            valid_files = valid_files[:10]
-
-        # Obtener metadatos desde el campo oculto
-        images_metadata_json = request.form.get('images_metadata', '[]')
-
-        try:
-            images_metadata_list = json.loads(images_metadata_json)
-        except json.JSONDecodeError:
-            images_metadata_list = []
-
-        # Crear lista de metadatos compatible con el helper
-        metadata = []
-        for index in range(len(valid_files)):
-            # Buscar metadatos correspondientes
-            img_meta = next(
-                (item for item in images_metadata_list if item.get('order') == index),
-                {}
-            )
-
-            metadata.append({
-                'description': img_meta.get('description', '').strip() or None,
-                'order': index
-            })
-
-        # Subir imágenes con metadatos
-        created_images = helpers.create_multiple_images_with_metadata(
-            user=user_id,
-            historic_site_id=site_id,
-            files=valid_files,
-            metadata=metadata,
-        )
-
-        return True, f"Sitio creado con {len(created_images)} imagen(es)", len(created_images)
-
-    except ValueError as e:
-        return False, f"Error al procesar imágenes: {str(e)}", 0
-    except Exception as e:
-        return False, f"Error inesperado al subir imágenes: {str(e)}", 0
 
 
 @historic_site_bp.route("/create", methods=["GET", "POST"])
@@ -174,13 +110,22 @@ def create():
                 is_visible=False
             )
 
-            # Procesar imágenes
-            success, message, img_count = _process_images_from_request(user_id, site.id)
+            # Procesar imágenes usando el helper (OBLIGATORIO al menos 1 imagen)
+            try:
+                success, message, img_count = helpers.process_images_from_request(user_id, site.id)
 
-            if success:
+                # Si llegamos aquí, las imágenes se procesaron correctamente
                 flash(f"Sitio histórico '{site.name}' creado exitosamente. {message}", "success")
-            else:
-                flash(f"Sitio histórico '{site.name}' creado, pero: {message}", "warning")
+
+            except ValueError as img_error:
+                # Error de validación de imágenes (ej: no se subió ninguna)
+                db.session.rollback()
+                flash(f"Error: {str(img_error)}", "danger")
+                return render_template(
+                    "historic_site/create.html",
+                    form=form,
+                    cities_by_province=cities_by_province
+                )
 
             # Redirigir al listado o a crear otro
             return redirect(url_for("historic_site.create"))

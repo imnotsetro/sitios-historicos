@@ -195,9 +195,23 @@ class SiteImage(Base):
         )
         return db.session.execute(stmt).scalar_one_or_none()
 
-    def update(self, user, url: str | None = None, description: str | None = None,
-               display_order: int | None = None, is_cover: bool | None = None):
-        """Actualiza una imagen"""
+    def update(self, user, url: str | None = None, title: str | None = None,
+               description: str | None = None, display_order: int | None = None,
+               is_cover: bool | None = None):
+        """
+        Actualiza una imagen
+
+        Args:
+            user: Usuario que realiza la actualización (User o int)
+            url: Nueva URL de la imagen
+            title: Nuevo título de la imagen
+            description: Nueva descripción de la imagen
+            display_order: Nuevo orden de visualización
+            is_cover: Si la imagen es portada
+
+        Returns:
+            SiteImage: La instancia actualizada
+        """
         from app.database.models.user import User
         if isinstance(user, int):
             user = User.find_by_id(user)
@@ -206,6 +220,7 @@ class SiteImage(Base):
         else:
             raise ValueError("El usuario debe ser una instancia de User o un ID entero")
 
+        # Actualizar URL
         if url is not None:
             old_url = self.url
             self.url = self._validate_url(url)
@@ -214,7 +229,6 @@ class SiteImage(Base):
                 from app.database.models.action_type import ActionType
                 from app.database.models.site_history import SiteHistory
 
-                # Buscar o crear ActionType
                 action_type = ActionType.find_by_name('image_updated')
                 if not action_type:
                     action_type = ActionType.create(
@@ -222,7 +236,6 @@ class SiteImage(Base):
                         description=f"Imagen actualizada"
                     )
 
-                # Crear SiteHistory
                 SiteHistory.create(
                     site_id=self.historic_site_id,
                     user_id=user.id,
@@ -230,7 +243,30 @@ class SiteImage(Base):
                     description=f"URL cambiada de '{old_url}' a '{self.url}'"
                 )
 
+        # Actualizar título
+        if title is not None:
+            old_title = self.title
+            self.title = self._validate_title(title)
 
+            if old_title != self.title:
+                from app.database.models.action_type import ActionType
+                from app.database.models.site_history import SiteHistory
+
+                action_type = ActionType.find_by_name('image_updated')
+                if not action_type:
+                    action_type = ActionType.create(
+                        name='image_updated',
+                        description=f"Imagen actualizada"
+                    )
+
+                SiteHistory.create(
+                    site_id=self.historic_site_id,
+                    user_id=user.id,
+                    action_type_id=action_type.id,
+                    description=f"Título cambiado de '{old_title}' a '{self.title}'"
+                )
+
+        # Actualizar descripción
         if description is not None:
             old_description = self.description
             self.description = self._validate_description(description)
@@ -239,7 +275,6 @@ class SiteImage(Base):
                 from app.database.models.action_type import ActionType
                 from app.database.models.site_history import SiteHistory
 
-                # Buscar o crear ActionType
                 action_type = ActionType.find_by_name('image_updated')
                 if not action_type:
                     action_type = ActionType.create(
@@ -247,7 +282,6 @@ class SiteImage(Base):
                         description=f"Imagen actualizada"
                     )
 
-                # Crear SiteHistory
                 SiteHistory.create(
                     site_id=self.historic_site_id,
                     user_id=user.id,
@@ -255,6 +289,7 @@ class SiteImage(Base):
                     description=f"Descripción cambiada de '{old_description}' a '{self.description}'"
                 )
 
+        # Actualizar orden de visualización
         if display_order is not None:
             old_order = self.display_order
             self.display_order = display_order
@@ -263,7 +298,6 @@ class SiteImage(Base):
                 from app.database.models.action_type import ActionType
                 from app.database.models.site_history import SiteHistory
 
-                # Buscar o crear ActionType
                 action_type = ActionType.find_by_name('image_updated')
                 if not action_type:
                     action_type = ActionType.create(
@@ -271,7 +305,6 @@ class SiteImage(Base):
                         description=f"Imagen actualizada"
                     )
 
-                # Crear SiteHistory
                 SiteHistory.create(
                     site_id=self.historic_site_id,
                     user_id=user.id,
@@ -279,28 +312,28 @@ class SiteImage(Base):
                     description=f"Orden de visualización cambiado de '{old_order}' a '{self.display_order}'"
                 )
 
-        old_is_cover = self.is_cover
-        self.is_cover = is_cover
+        # Actualizar estado de portada
+        if is_cover is not None:
+            old_is_cover = self.is_cover
+            self.is_cover = is_cover
 
-        if old_is_cover != self.is_cover and self.is_cover:
-            from app.database.models.action_type import ActionType
-            from app.database.models.site_history import SiteHistory
+            if old_is_cover != self.is_cover and self.is_cover:
+                from app.database.models.action_type import ActionType
+                from app.database.models.site_history import SiteHistory
 
-            # Buscar o crear ActionType
-            action_type = ActionType.find_by_name('image_updated')
-            if not action_type:
-                action_type = ActionType.create(
-                    name='image_updated',
-                    description=f"Imagen actualizada"
+                action_type = ActionType.find_by_name('image_updated')
+                if not action_type:
+                    action_type = ActionType.create(
+                        name='image_updated',
+                        description=f"Imagen actualizada"
+                    )
+
+                SiteHistory.create(
+                    site_id=self.historic_site_id,
+                    user_id=user.id,
+                    action_type_id=action_type.id,
+                    description=f"Imagen marcada como portada"
                 )
-
-            # Crear SiteHistory
-            SiteHistory.create(
-                site_id=self.historic_site_id,
-                user_id=user.id,
-                action_type_id=action_type.id,
-                description=f"Imagen marcada como portada"
-            )
 
         db.session.commit()
         return self

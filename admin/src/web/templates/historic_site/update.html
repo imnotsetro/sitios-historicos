@@ -427,6 +427,7 @@
   // Estado de las imágenes
   let imagesState = [];
   let deletedImageIds = [];
+  let pond = null;
 
   document.addEventListener('DOMContentLoaded', function() {
     // Elementos del DOM
@@ -441,6 +442,9 @@
 
     const CITIES_BY_PROVINCE = {{ (cities_by_province | default({})) | tojson }};
     const SITE_IMAGES = {{ site_images_json | safe }};
+    const SITE_IMAGES_REVERSED = (Array.isArray(SITE_IMAGES) ? SITE_IMAGES.slice() : []).sort(function(a, b) {
+      return (Number(b.order) || 0) - (Number(a.order) || 0);
+    });
 
     // ========================================
     // GESTIÓN DE PROVINCIA Y CIUDAD
@@ -566,8 +570,8 @@
     // ========================================
     const inputElement = document.querySelector('input[type="file"].filepond');
 
-    // Crear FilePond primero (sin archivos iniciales)
-    const pond = FilePond.create(inputElement, {
+    // Crear FilePond
+    pond = FilePond.create(inputElement, {
       labelIdle: '<i class="fas fa-cloud-upload-alt text-2xl sm:text-3xl mb-2"></i><br>Arrastra imágenes aquí o <span class="filepond--label-action">Examina</span>',
       maxFiles: 10,
       maxFileSize: '5MB',
@@ -604,19 +608,12 @@
 
       server: {
         load: function(source, load, error, progress, abort) {
-          // Cargar imagen existente desde URL con CORS habilitado
-          fetch(source, {
-            mode: 'cors'
-          })
+          fetch(source, { mode: 'cors' })
             .then(function(res) {
-              if (!res.ok) {
-                throw new Error('Error al cargar la imagen');
-              }
+              if (!res.ok) throw new Error('Error al cargar la imagen');
               return res.blob();
             })
-            .then(function(blob) {
-              load(blob);
-            })
+            .then(load)
             .catch(function(err) {
               console.error('Error cargando imagen:', err);
               error(err.message);
@@ -638,15 +635,12 @@
       },
       onremovefile: function(error, file) {
         if (!error) {
-          // Si tiene ID, es una imagen existente que debe eliminarse
           const metadata = file.getMetadata();
           if (metadata && metadata.id) {
             deletedImageIds.push(metadata.id);
             updateDeletedImagesField();
           }
           updateImagesState();
-
-          // Validar que quede al menos 1 imagen
           validateMinimumImages();
         }
       },
@@ -655,19 +649,26 @@
       }
     });
 
-    // Cargar imágenes existentes después de crear FilePond
-    SITE_IMAGES.forEach(function(img) {
-      pond.addFile(img.url, {
-        type: 'local',
-        metadata: {
-          id: img.id,
-          description: img.description,
-          order: img.order
+    // Cargar imágenes existentes
+    async function loadExistingImages() {
+      for (const img of SITE_IMAGES_REVERSED) {
+        try {
+          await pond.addFile(img.url, {
+            type: 'local',
+            metadata: {
+              id: img.id,
+              description: img.description || '',
+              order: typeof img.order !== 'undefined' ? Number(img.order) : null
+            }
+          });
+        } catch (error) {
+          console.error('Error loading image:', img.url, error);
         }
-      }).catch(function(error) {
-        console.error('Error al cargar imagen:', img.url, error);
-      });
-    });
+      }
+      updateImagesState();
+    }
+
+    loadExistingImages();
 
     // ========================================
     // GESTIÓN DEL ESTADO DE IMÁGENES
@@ -690,10 +691,10 @@
 
         return {
           id: existingId || null,
-          file: existingId ? null : fileItem.file,
+          fileItem: fileItem, // Guardar referencia al fileItem completo
           filename: filename,
           order: index,
-          isCover: index === 0,
+          isCover: index === 0, // Primera imagen siempre es portada
           description: oldDescriptions[key] || (metadata && metadata.description) || ''
         };
       });
@@ -757,8 +758,8 @@
           : '<span class="text-gray-500 dark:text-gray-400 text-xs">#' + (index + 1) + '</span>';
 
         const statusBadge = img.id
-          ? '<span class="px-2 py-0.5 bg-green-100 text-green-800 text-xs rounded-full dark:bg-green-900 dark:text-green-200">Existente</span>'
-          : '<span class="px-2 py-0.5 bg-yellow-100 text-yellow-800 text-xs rounded-full dark:bg-yellow-900 dark:text-yellow-200">Nueva</span>';
+          ? ''
+          : '<span class="px-2 py-0.5 bg-green-100 text-green-800 text-xs rounded-full dark:bg-green-900 dark:text-green-200">Nueva</span>';
 
         card.innerHTML = `
           <div class="flex items-start space-x-3 sm:space-x-4">
@@ -817,7 +818,6 @@
       return div.innerHTML;
     }
 
-    // Inicializar el estado con las imágenes existentes
     updateImagesState();
 
     // ========================================
@@ -828,24 +828,17 @@
       const currentImages = pond.getFiles().length;
 
       if (currentImages < 1) {
-        // Deshabilitar botón de envío
         submitButton.disabled = true;
         submitButton.classList.add('opacity-50', 'cursor-not-allowed');
-
-        // Mostrar advertencia
         showImageWarning('El sitio debe tener al menos 1 imagen');
       } else {
-        // Habilitar botón de envío
         submitButton.disabled = false;
         submitButton.classList.remove('opacity-50', 'cursor-not-allowed');
-
-        // Ocultar advertencia
         hideImageWarning();
       }
     }
 
     function showImageWarning(message) {
-      // Buscar o crear elemento de advertencia
       let warningDiv = document.getElementById('image-warning');
 
       if (!warningDiv) {
@@ -862,7 +855,6 @@
           </div>
         `;
 
-        // Insertar después del FilePond
         const pondContainer = document.querySelector('.filepond--root');
         if (pondContainer) {
           pondContainer.parentNode.insertBefore(warningDiv, pondContainer.nextSibling);
@@ -880,7 +872,6 @@
       }
     }
 
-    // Validar al cargar la página
     validateMinimumImages();
 
     // ========================================
@@ -889,46 +880,43 @@
     const siteForm = document.getElementById('siteForm');
 
     siteForm.addEventListener('submit', function(e) {
-      // Validar mínimo de imágenes antes de enviar
       const currentImages = pond.getFiles().length;
+
       if (currentImages < 1) {
         e.preventDefault();
         showImageWarning('No puede guardar un sitio sin imágenes. Agregue al menos 1 imagen.');
-
-        // Scroll hacia el FilePond
         document.querySelector('.filepond--root').scrollIntoView({
           behavior: 'smooth',
           block: 'center'
         });
-
         return false;
       }
 
-      // Actualizar metadatos antes de enviar
+      // Actualizar metadatos y campos ocultos
       updateMetadataField();
       updateDeletedImagesField();
 
-      // Crear inputs ocultos para las nuevas imágenes
-      const existingImageInputs = siteForm.querySelectorAll('input[name="images"]');
-      existingImageInputs.forEach(function(input) {
-        input.remove();
-      });
+      // Limpiar inputs de imágenes previos
 
-      // Solo agregar las nuevas imágenes (las que no tienen ID)
-      imagesState.forEach(function(img) {
-        if (!img.id && img.file) {
+      // Agregar nuevas imágenes al formulario
+      imagesState.forEach(function(img, index) {
+        if (!img.id && img.fileItem && img.fileItem.file) {
           const input = document.createElement('input');
           input.type = 'file';
-          input.name = 'images';
+          input.name = 'images'; // Sin corchetes, Flask maneja múltiples archivos
           input.style.display = 'none';
 
+          // Usar DataTransfer para crear un FileList válido
           const dataTransfer = new DataTransfer();
-          dataTransfer.items.add(img.file);
+          dataTransfer.items.add(img.fileItem.file);
           input.files = dataTransfer.files;
 
           siteForm.appendChild(input);
         }
       });
+
+      // Permitir el envío del formulario
+      return true;
     });
   });
 })();
