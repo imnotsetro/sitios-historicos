@@ -195,6 +195,14 @@ class SiteImage(Base):
         )
         return db.session.execute(stmt).scalar_one_or_none()
 
+    @staticmethod
+    def _unset_all_covers(historic_site_id: int):
+        images = SiteImage.find_by_site(historic_site_id)
+        for img in images:
+            if img.is_cover:
+                img.is_cover = False
+        db.session.flush()
+
     def update(self, user, url: str | None = None, title: str | None = None,
                description: str | None = None, display_order: int | None = None,
                is_cover: bool | None = None):

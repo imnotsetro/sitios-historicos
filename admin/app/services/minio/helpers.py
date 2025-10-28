@@ -99,7 +99,7 @@ def process_images_from_request(user_id: int, site_id: int) -> tuple[bool, str, 
     """
     try:
         # Obtener archivos de imágenes desde el request
-        uploaded_files = request.files.getlist('images')
+        uploaded_files = _get_uploaded_images_from_request(request)
 
         # Filtrar archivos válidos
         valid_files = [f for f in uploaded_files if f and f.filename]
@@ -151,6 +151,14 @@ def process_images_from_request(user_id: int, site_id: int) -> tuple[bool, str, 
         raise Exception(f"Error inesperado al subir imágenes: {str(e)}")
 
 
+def _get_uploaded_images_from_request(req):
+    # Soporta 'images' y 'images[]'
+    files = req.files.getlist('images')
+    if not files:
+        files = req.files.getlist('images[]')
+    return [f for f in files if f and f.filename]
+
+
 def update_site_images(user_id: int, site_id: int, request) -> tuple[bool, str]:
     """
     Actualiza las imágenes de un sitio histórico:
@@ -191,7 +199,7 @@ def update_site_images(user_id: int, site_id: int, request) -> tuple[bool, str]:
         remaining_existing = len(existing_images_metadata)
 
         # 5. Contar nuevas imágenes a subir
-        uploaded_files = request.files.getlist('images')
+        uploaded_files = _get_uploaded_images_from_request(request)
         valid_files = [f for f in uploaded_files if f and f.filename]
         new_images_count = len(valid_files)
 
@@ -353,7 +361,7 @@ def _upload_new_images(
     """
     try:
         # Obtener archivos válidos
-        uploaded_files = request.files.getlist('images')
+        uploaded_files = _get_uploaded_images_from_request(request)
         valid_files = [f for f in uploaded_files if f and f.filename]
 
         if not valid_files:
@@ -364,15 +372,12 @@ def _upload_new_images(
         if current_count + len(valid_files) > 10:
             raise ValueError("Excede el límite de 10 imágenes por sitio")
 
-        # Obtener el orden máximo actual
-        max_order = max([m.get('order', -1) for m in images_metadata], default=-1)
-
         uploaded_count = 0
 
         # Procesar cada archivo nuevo
         for idx, file in enumerate(valid_files):
             # El orden de la nueva imagen
-            order = max_order + idx + 1
+            order = idx
 
             # Primera imagen del sitio será portada
             is_cover = (order == 0 and current_count == 0)

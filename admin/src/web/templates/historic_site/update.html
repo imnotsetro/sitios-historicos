@@ -872,8 +872,6 @@
       }
     }
 
-    validateMinimumImages();
-
     // ========================================
     // ENVÍO DEL FORMULARIO
     // ========================================
@@ -914,6 +912,8 @@
           siteForm.appendChild(input);
         }
       });
+
+      validateMinimumImages();
 
       // Permitir el envío del formulario
       return true;
