@@ -376,11 +376,6 @@ def _upload_new_images(
 
         # Procesar cada archivo nuevo
         for idx, file in enumerate(valid_files):
-            # El orden de la nueva imagen
-            order = idx
-
-            # Primera imagen del sitio será portada
-            is_cover = (order == 0 and current_count == 0)
 
             # Buscar metadatos de la nueva imagen por nombre de archivo
             new_meta = next(
@@ -388,6 +383,12 @@ def _upload_new_images(
                  if not m.get('id') and m.get('filename') == file.filename),
                 {}
             )
+
+            # El orden de la nueva imagen
+            order = new_meta.get('order')
+
+            # Primera imagen del sitio será portada
+            is_cover = (order == 0 and current_count == 0)
 
             description = new_meta.get('description', '').strip() or None
             if description and len(description) > 200:

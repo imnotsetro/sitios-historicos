@@ -93,6 +93,15 @@ def create():
             selected_tags = form.tag_ids.data or []
             tag_ids = [int(t) for t in selected_tags if str(t).isdigit()]
 
+            # Revisar que se haya enviado al menos una imagen
+            if 'images' not in request.files or len(request.files.getlist('images')) == 0:
+                flash("Debe subir al menos una imagen del sitio histórico.", "danger")
+                return render_template(
+                    "historic_site/create.html",
+                    form=form,
+                    cities_by_province=cities_by_province
+                )
+
             # Crear el sitio histórico
             site = HistoricSite.create(
                 user=user_id,
@@ -110,7 +119,7 @@ def create():
                 is_visible=False
             )
 
-            # Procesar imágenes usando el helper (OBLIGATORIO al menos 1 imagen)
+            # Procesar imágenes usando el helper
             try:
                 success, message, img_count = helpers.process_images_from_request(user_id, site.id)
 
@@ -118,8 +127,7 @@ def create():
                 flash(f"Sitio histórico '{site.name}' creado exitosamente. {message}", "success")
 
             except ValueError as img_error:
-                # Error de validación de imágenes (ej: no se subió ninguna)
-                db.session.rollback()
+                # Error de validación de imágenes
                 flash(f"Error: {str(img_error)}", "danger")
                 return render_template(
                     "historic_site/create.html",
@@ -131,13 +139,20 @@ def create():
             return redirect(url_for("historic_site.create"))
 
         except ValueError as e:
-            db.session.rollback()
             flash(f"Error al crear el sitio: {str(e)}", "danger")
+            return render_template(
+                "historic_site/create.html",
+                form=form,
+                cities_by_province=cities_by_province
+            ), 400
 
         except Exception as e:
-            db.session.rollback()
             flash("No fue posible crear el sitio histórico. Error interno.", "danger")
-            print(f"Error en create: {e}")  # Para debugging
+            return render_template(
+                "historic_site/create.html",
+                form=form,
+                cities_by_province=cities_by_province
+            ), 400
 
     # Mostrar errores de validación
     if form.errors:
