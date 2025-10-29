@@ -17,3 +17,55 @@ def get_site():
         import traceback
         traceback.print_exc()  # Muestra el traceback completo
         return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
+
+@api_bp.get('/site/reviews')
+def get_reviews():
+    '''Consulta y devuelve las reseñas paginadas y aprobadas de un sitio histórico por su ID.'''
+    site_id = request.args.get('site_id')
+    page = int(request.args.get('page', 1))
+    per_page = int(request.args.get('per_page', 10))
+
+    try:
+        sitio = HistoricSite.find(site_id)
+        if not sitio:
+            return jsonify({"error": "Sitio histórico no encontrado"}), 404
+
+        # Obtener las reseñas paginadas
+        reviews_page = sitio.get_reviews_paginated(
+            page=page,
+            per_page=per_page,
+            status='aceptada'
+        )
+
+        # Convertir los objetos Review a diccionarios
+        reviews_dict = [
+            {
+                'id': review.id,
+                'rating': review.rating,
+                'comment': review.comment,
+                'user_name': review.get_user_name(),
+                'user_avatar': review.get_user_avatar(),
+                'created_at': review.created_at.isoformat(),
+                'updated_at': review.updated_at.isoformat()
+            }
+            for review in reviews_page['data']
+        ]
+
+        # Construir la respuesta
+        response = {
+            'reviews': reviews_dict,
+            'page': reviews_page['page'],
+            'per_page': reviews_page['per_page'],
+            'total': reviews_page['total'],
+            'total_pages': reviews_page['total_pages'],
+            'has_next': reviews_page['has_next'],
+            'has_prev': reviews_page['has_prev']
+        }
+
+        return jsonify(response), 200
+
+    except Exception as e:
+        print(f"Error en get_reviews: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
