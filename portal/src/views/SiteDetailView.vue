@@ -26,12 +26,12 @@
       <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
         <!-- Encabezado -->
         <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 md:p-8">
-          <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-800 dark:text-white mb-4">
+          <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
             {{ site.name }}
           </h1>
 
           <!-- Ubicación -->
-          <div class="flex items-center text-gray-700 dark:text-white/90 mb-4">
+          <div class="flex items-center text-gray-800 mb-4">
             <font-awesome-icon :icon="['fas', 'location-dot']" class="w-5 h-5 mr-2 flex-shrink-0" />
             <span class="text-lg md:text-xl">
               {{ site.city }}, {{ site.province }}
@@ -42,7 +42,7 @@
           <div class="inline-flex items-center">
             <span
               :class="getStatusColor(site.conservation_status)"
-              class="px-4 py-2 rounded-full text-sm font-semibold border-2 backdrop-blur-sm"
+              class="px-4 py-2 rounded-full text-sm font-semibold border-2 backdrop-blur-sm bg-white/10"
             >
               Estado: {{ site.conservation_status }}
             </span>
@@ -51,28 +51,153 @@
 
         <!-- Contenido -->
         <div class="p-6 md:p-8">
-          <!-- Descripción colapsable -->
+          <!-- Galería de Imágenes -->
+          <div class="mb-8">
+            <div class="flex items-center mb-5">
+              <div class="p-2 bg-emerald-100 rounded-lg mr-3">
+                <font-awesome-icon :icon="['fas', 'images']" class="w-5 h-5 text-emerald-600" />
+              </div>
+              <h2 class="text-xl md:text-2xl font-semibold text-slate-800">
+                Galería de Imágenes
+              </h2>
+            </div>
+
+            <!-- Imagen de Portada -->
+            <div class="mb-6 rounded-xl overflow-hidden shadow-lg border-2 border-slate-200">
+              <img
+                :src="coverImage.url"
+                :alt="coverImage.alt"
+                class="w-full h-64 md:h-96 object-cover hover:scale-105 transition-transform duration-500"
+              />
+              <div class="bg-slate-50 px-4 py-3 border-t border-slate-200">
+                <p class="text-sm text-slate-600 italic">{{ coverImage.caption }}</p>
+              </div>
+            </div>
+
+            <!-- Carrusel de Imágenes -->
+            <div class="relative">
+              <div class="overflow-hidden rounded-xl">
+                <div class="flex transition-transform duration-500 ease-in-out"
+                     :style="{ transform: `translateX(-${currentImageIndex * 100}%)` }">
+                  <div
+                    v-for="(image, index) in carouselImages"
+                    :key="index"
+                    class="min-w-full"
+                  >
+                    <div class="relative group">
+                      <img
+                        :src="image.url"
+                        :alt="image.alt"
+                        class="w-full h-48 md:h-64 object-cover rounded-xl shadow-md"
+                      />
+                      <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent
+                                  p-4 rounded-b-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <p class="text-white text-sm font-medium">{{ image.caption }}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Controles del Carrusel -->
+              <button
+                @click="previousImage"
+                class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white
+                       rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110
+                       focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                aria-label="Imagen anterior"
+              >
+                <font-awesome-icon :icon="['fas', 'chevron-left']" class="w-5 h-5 text-slate-700" />
+              </button>
+
+              <button
+                @click="nextImage"
+                class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white
+                       rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110
+                       focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                aria-label="Imagen siguiente"
+              >
+                <font-awesome-icon :icon="['fas', 'chevron-right']" class="w-5 h-5 text-slate-700" />
+              </button>
+
+              <!-- Indicadores -->
+              <div class="flex justify-center gap-2 mt-4">
+                <button
+                  v-for="(image, index) in carouselImages"
+                  :key="index"
+                  @click="currentImageIndex = index"
+                  :class="[
+                    'w-2.5 h-2.5 rounded-full transition-all duration-300',
+                    currentImageIndex === index
+                      ? 'bg-emerald-600 w-8'
+                      : 'bg-slate-300 hover:bg-slate-400'
+                  ]"
+                  :aria-label="`Ir a imagen ${index + 1}`"
+                ></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Descripción breve -->
+          <div class="mb-6">
+            <button
+              @click="isbriefDescriptionExpanded = !isbriefDescriptionExpanded"
+              class="w-full flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-cyan-50
+                     hover:from-blue-100 hover:to-cyan-100 rounded-xl transition-all duration-300
+                     border-2 border-blue-200 hover:border-blue-300 hover:shadow-md group"
+            >
+              <h2 class="text-xl md:text-2xl font-semibold text-blue-800 flex items-center gap-3">
+                <div class="p-2 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors">
+                  <font-awesome-icon :icon="['fas', 'file-lines']" class="w-5 h-5 text-blue-600" />
+                </div>
+                Descripción Breve
+              </h2>
+              <font-awesome-icon
+                :icon="['fas', isbriefDescriptionExpanded ? 'chevron-up' : 'chevron-down']"
+                class="w-6 h-6 text-blue-600 flex-shrink-0 transition-transform duration-300"
+                :class="{ 'rotate-180': isbriefDescriptionExpanded }"
+              />
+            </button>
+
+            <transition name="fade-slide">
+              <div
+                v-if="isbriefDescriptionExpanded"
+                class="mt-4 p-6 bg-gradient-to-r from-blue-50/50 to-cyan-50/50 border-l-4 border-blue-500
+                       rounded-r-xl shadow-sm"
+              >
+                <p class="text-slate-700 leading-relaxed text-base md:text-lg">
+                  {{ site.brief_description }}
+                </p>
+              </div>
+            </transition>
+          </div>
+
+          <!-- Descripción completa -->
           <div class="mb-8">
             <button
               @click="isDescriptionExpanded = !isDescriptionExpanded"
-              class="w-full flex items-center justify-between p-4 bg-slate-50 hover:bg-slate-100
-                     rounded-xl transition-all duration-300 border border-slate-200
-                     hover:shadow-md hover:border-indigo-200"
+              class="w-full flex items-center justify-between p-4 bg-gradient-to-r from-purple-50 to-pink-50
+                     hover:from-purple-100 hover:to-pink-100 rounded-xl transition-all duration-300
+                     border-2 border-purple-200 hover:border-purple-300 hover:shadow-md group"
             >
-              <h2 class="text-xl md:text-2xl font-semibold text-slate-800 flex items-center gap-2">
-                <font-awesome-icon :icon="['fas', 'align-left']" class="w-5 h-5 text-indigo-500" />
-                Descripción
+              <h2 class="text-xl md:text-2xl font-semibold text-purple-800 flex items-center gap-3">
+                <div class="p-2 bg-purple-100 rounded-lg group-hover:bg-purple-200 transition-colors">
+                  <font-awesome-icon :icon="['fas', 'book-open']" class="w-5 h-5 text-purple-600" />
+                </div>
+                Descripción Completa
               </h2>
               <font-awesome-icon
                 :icon="['fas', isDescriptionExpanded ? 'chevron-up' : 'chevron-down']"
-                class="w-6 h-6 text-slate-600 flex-shrink-0 transition-transform duration-300"
+                class="w-6 h-6 text-purple-600 flex-shrink-0 transition-transform duration-300"
+                :class="{ 'rotate-180': isDescriptionExpanded }"
               />
             </button>
 
             <transition name="fade-slide">
               <div
                 v-if="isDescriptionExpanded"
-                class="mt-4 p-5 bg-white border-l-4 border-indigo-500 rounded-r-xl shadow-sm"
+                class="mt-4 p-6 bg-gradient-to-r from-purple-50/50 to-pink-50/50 border-l-4 border-purple-500
+                       rounded-r-xl shadow-sm"
               >
                 <p class="text-slate-700 leading-relaxed text-base md:text-lg">
                   {{ site.full_description }}
@@ -81,10 +206,45 @@
             </transition>
           </div>
 
+          <!-- Mapa -->
+          <div v-if="site.latitude && site.longitude" class="mb-8">
+            <div class="flex items-center mb-4">
+              <div class="p-2 bg-green-100 rounded-lg mr-3">
+                <font-awesome-icon :icon="['fas', 'map-location-dot']" class="w-5 h-5 text-green-600" />
+              </div>
+              <h2 class="text-xl md:text-2xl font-semibold text-slate-800">
+                Ubicación en el Mapa
+              </h2>
+            </div>
+            <div class="rounded-xl overflow-hidden shadow-lg border-2 border-slate-200">
+              <l-map
+                ref="map"
+                v-model:zoom="zoom"
+                :center="[site.latitude, site.longitude]"
+                style="height: 400px; width: 100%"
+              >
+                <l-tile-layer
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  layer-type="base"
+                  name="OpenStreetMap"
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                ></l-tile-layer>
+                <l-marker :lat-lng="[site.latitude, site.longitude]">
+                  <l-popup>
+                    <strong>{{ site.name }}</strong><br>
+                    {{ site.city }}, {{ site.province }}
+                  </l-popup>
+                </l-marker>
+              </l-map>
+            </div>
+          </div>
+
           <!-- Tags -->
-          <div v-if="site.tags" class="mt-8">
+          <div v-if="site.tags && site.tags.length > 0" class="mt-8">
             <div class="flex items-center mb-5">
-              <font-awesome-icon :icon="['fas', 'tags']" class="w-5 h-5 text-indigo-600 mr-2" />
+              <div class="p-2 bg-indigo-100 rounded-lg mr-3">
+                <font-awesome-icon :icon="['fas', 'tags']" class="w-5 h-5 text-indigo-600" />
+              </div>
               <h2 class="text-xl md:text-2xl font-semibold text-slate-800">
                 Etiquetas
               </h2>
@@ -121,14 +281,70 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
+import "leaflet/dist/leaflet.css"
+import { LMap, LTileLayer, LMarker, LPopup } from "@vue-leaflet/vue-leaflet"
+import L from 'leaflet'
+
+// Fix para los iconos de Leaflet
+delete L.Icon.Default.prototype._getIconUrl
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+})
 
 const route = useRoute()
 const site = ref(null)
 const loading = ref(true)
 const error = ref(null)
 const isDescriptionExpanded = ref(false)
+const isbriefDescriptionExpanded = ref(false)
+const zoom = ref(13)
+const map = ref(null)
+
+// Imágenes hardcodeadas
+const coverImage = ref({
+  url: 'https://images.unsplash.com/photo-1568454537842-d933259bb258?w=1200&h=800&fit=crop',
+  alt: 'Vista panorámica del sitio histórico',
+  caption: 'Vista principal del sitio histórico y sus alrededores'
+})
+
+const carouselImages = ref([
+  {
+    url: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&h=600&fit=crop',
+    alt: 'Detalle arquitectónico del sitio',
+    caption: 'Detalles arquitectónicos del período colonial'
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=800&h=600&fit=crop',
+    alt: 'Interior del edificio histórico',
+    caption: 'Interior preservado con elementos originales'
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=800&h=600&fit=crop',
+    alt: 'Elementos decorativos antiguos',
+    caption: 'Ornamentación característica de la época'
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1504609773096-104ff2c73ba4?w=800&h=600&fit=crop',
+    alt: 'Fachada lateral del sitio',
+    caption: 'Fachada lateral con elementos restaurados'
+  }
+])
+
+const currentImageIndex = ref(0)
+
+const nextImage = () => {
+  currentImageIndex.value = (currentImageIndex.value + 1) % carouselImages.value.length
+}
+
+const previousImage = () => {
+  currentImageIndex.value = currentImageIndex.value === 0
+    ? carouselImages.value.length - 1
+    : currentImageIndex.value - 1
+}
 
 const getStatusColor = (status) => {
   const colors = {
@@ -150,8 +366,8 @@ const handleTagClick = (tag) => {
 onMounted(async () => {
   try {
     loading.value = true
-    const params = new URLSearchParams();
-    params.append("site_id", route.params.siteId);
+    const params = new URLSearchParams()
+    params.append("site_id", route.params.siteId)
     const res = await fetch(`http://localhost:5000/api/site/get?${params}`)
 
     if (!res.ok) {
@@ -166,6 +382,14 @@ onMounted(async () => {
     }
 
     site.value = data
+
+    // Esperar a que el DOM se actualice antes de invalidar el tamaño del mapa
+    await nextTick()
+    if (map.value && map.value.leafletObject) {
+      setTimeout(() => {
+        map.value.leafletObject.invalidateSize()
+      }, 100)
+    }
   } catch (err) {
     console.error("Error al obtener el sitio:", err)
     error.value = err.message || "No se pudo cargar el sitio histórico"
@@ -192,5 +416,10 @@ onMounted(async () => {
 .fade-slide-leave-to {
   opacity: 0;
   transform: translateY(-5px);
+}
+
+/* Asegurar que el mapa se renderice correctamente */
+:deep(.leaflet-container) {
+  font-family: inherit;
 }
 </style>
