@@ -1,2 +1,25 @@
 @import "tailwindcss";
 @import "flowbite";
+
+@utility container {
+
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+
+    @variant sm {
+        max-width: 100%;
+    }
+
+    @variant md {
+        max-width: 100%;
+    }
+
+    @variant lg {
+        max-width: 1024px;
+    }
+
+    @variant xl {
+        max-width: 1280px;
+    }
+}
