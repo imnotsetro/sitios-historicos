@@ -4,80 +4,119 @@
 
 {% block content %}
 <section>
-  <div class="flex justify-center px-4 sm:px-6 lg:px-8">
-    <div class="w-full max-w-6xl">
+  <div class="flex justify-center px-2 sm:px-4 lg:px-8">
+    <div class="w-full max-w-7xl">
 
       <!-- Header -->
-      <div class="text-center mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+      <div class="text-center mb-6 sm:mb-8">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">
           <i class="fas fa-landmark mr-2 text-blue-600"></i>
           Crear nuevo sitio histórico
         </h1>
-        <p class="text-gray-600 dark:text-gray-400">
+        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">
           Complete el formulario para registrar un nuevo sitio patrimonial
         </p>
       </div>
 
-      <form method="POST" enctype="multipart/form-data">
+      <form method="POST" enctype="multipart/form-data" id="siteForm">
         {% from 'macros/input.html' import render_field %}
         {{ form.hidden_tag() }}
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Campo oculto para metadatos de imágenes -->
+        {{ form.images_metadata() }}
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
 
           <!-- Columna izquierda: Formulario principal -->
-          <div class="lg:col-span-2 space-y-6">
+          <div class="lg:col-span-2 space-y-4 sm:space-y-6">
 
             <!-- Card: Información básica -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
-                <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center mr-3">
-                  <i class="fas fa-info-circle text-blue-600 dark:text-blue-400"></i>
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-info-circle text-blue-600 dark:text-blue-400 text-sm sm:text-base"></i>
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Información básica</h2>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Información básica</h2>
               </div>
 
-              <div class="space-y-4">
+              <div class="space-y-3 sm:space-y-4">
                 <div>{{ render_field(form.name) }}</div>
                 <div>{{ render_field(form.brief_description) }}</div>
                 <div>{{ render_field(form.full_description) }}</div>
               </div>
             </div>
 
-            <!-- Card: Ubicación -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
-                <div class="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center mr-3">
-                  <i class="fas fa-map-marker-alt text-green-600 dark:text-green-400"></i>
+            <!-- Card: Imágenes con FilePond -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-images text-purple-600 dark:text-purple-400 text-sm sm:text-base"></i>
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Ubicación</h2>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Imágenes del sitio</h2>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="mb-4">
+                <div class="flex items-start space-x-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                  <i class="fas fa-info-circle mt-0.5 text-blue-500 flex-shrink-0"></i>
+                  <div>
+                    <p class="font-semibold mb-1">Instrucciones:</p>
+                    <ul class="list-disc list-inside space-y-1">
+                      <li><strong>La primera imagen será la portada del sitio.</strong></li>
+                      <li>Arrastra las imágenes para cambiar el orden.</li>
+                      <li>Máximo 10 imágenes por sitio.</li>
+                      <li>Formatos: JPG, PNG, GIF, WEBP (máx. 5MB por imagen).</li>
+                      <li>El título de cada imagen será el nombre del archivo.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- FilePond container -->
+                <input type="file"
+                       class="filepond"
+                       name="filepond"
+                       multiple
+                       data-max-files="10"
+                       accept="image/jpeg,image/jpg,image/png,image/gif,image/webp">
+              </div>
+
+              <!-- Área de imágenes con descripciones -->
+              <div id="images-with-descriptions" class="space-y-3 sm:space-y-4 mt-4"></div>
+            </div>
+
+            <!-- Card: Ubicación -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-map-marker-alt text-green-600 dark:text-green-400 text-sm sm:text-base"></i>
+                </div>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Ubicación</h2>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>{{ render_field(form.province) }}</div>
                 <div>{{ render_field(form.city) }}</div>
               </div>
             </div>
 
             <!-- Card: Detalles adicionales -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
-                <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mr-3">
-                  <i class="fas fa-clipboard-list text-purple-600 dark:text-purple-400"></i>
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-clipboard-list text-purple-600 dark:text-purple-400 text-sm sm:text-base"></i>
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Detalles adicionales</h2>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Detalles adicionales</h2>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>{{ render_field(form.inauguration_year) }}</div>
                 <div>{{ render_field(form.category_id) }}</div>
-                <div class="md:col-span-2">{{ render_field(form.conservation_status_id) }}</div>
-                <div class="md:col-span-2">{{ render_field(form.tag_ids) }}</div>
-                <!-- Esto se muestra solo si el usuario tiene permisos para gestionar tags -->
+                <div class="sm:col-span-2">{{ render_field(form.conservation_status_id) }}</div>
+                <div class="sm:col-span-2">{{ render_field(form.tag_ids) }}</div>
                 {% if user.has_permission('tag_index') %}
-                  <div class="md:col-span-2 text-sm text-gray-600 dark:text-gray-400">
+                  <div class="sm:col-span-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
                     <i class="fas fa-tags mr-1"></i>
                     ¿No encuentra el tag que busca?
-                    <a href="{{ url_for('tag.index') }}" class="text-blue-600 dark:text-blue-400 hover:underline">
+                    <a href="{{ url_for('tag.index') }}" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline">
                       Administre los tags aquí
                     </a>
                   </div>
@@ -88,24 +127,24 @@
 
           <!-- Columna derecha: Mapa de coordenadas -->
           <div class="lg:col-span-1">
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 sticky top-8">
-              <div class="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
-                <div class="w-10 h-10 bg-red-100 dark:bg-red-900 rounded-lg flex items-center justify-center mr-3">
-                  <i class="fas fa-map text-red-600 dark:text-red-400"></i>
+            <div class="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700 lg:sticky lg:top-8">
+              <div class="flex items-center mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-200 dark:border-gray-700">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-red-100 dark:bg-red-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="fas fa-map text-red-600 dark:text-red-400 text-sm sm:text-base"></i>
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Coordenadas</h2>
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Coordenadas</h2>
               </div>
 
               <!-- Mapa interactivo con Leaflet -->
               <div class="mb-4">
-                <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-3">
                   <i class="fas fa-hand-pointer mr-1"></i>
                   Haz clic en el mapa para seleccionar la ubicación
                 </p>
                 <div
                   id="map-container"
-                  class="relative w-full aspect-square rounded-lg border-2 border-gray-300 dark:border-gray-600 overflow-hidden shadow-inner"
-                  style="height: 300px;">
+                  class="relative w-full rounded-lg border-2 border-gray-300 dark:border-gray-600 overflow-hidden shadow-inner"
+                  style="height: 250px;">
                 </div>
               </div>
 
@@ -116,7 +155,7 @@
               </div>
 
               <!-- Info adicional -->
-              <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+              <div class="mt-4 p-2 sm:p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
                 <p class="text-xs text-blue-800 dark:text-blue-300">
                   <i class="fas fa-info-circle mr-1"></i>
                   También puedes ingresar las coordenadas manualmente en los campos de texto.
@@ -128,11 +167,14 @@
         </div>
 
         <!-- Botones de acción -->
-        <div class="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-          <div class="flex flex-col sm:flex-row gap-4 justify-end">
+        <div class="mt-6 sm:mt-8 bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-end">
             {% from 'macros/buttons.html' import button_default, button_alternative %}
             {{ button_alternative(text="Cancelar", link=url_for('home'), icon_left="fa fa-times", width="w-full sm:w-auto") }}
-            {{ button_default(text="Crear sitio histórico", type="submit", width="w-full sm:w-auto px-8") }}
+            <button type="submit" class="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center">
+              <i class="fas fa-save mr-2"></i>
+              Crear sitio histórico
+            </button>
           </div>
         </div>
 
@@ -145,144 +187,468 @@
 <!-- Leaflet CSS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 
+<!-- FilePond CSS -->
+<link href="https://unpkg.com/filepond@^4/dist/filepond.css" rel="stylesheet" />
+<link href="https://unpkg.com/filepond-plugin-image-preview@^4/dist/filepond-plugin-image-preview.css" rel="stylesheet" />
+
 <!-- Leaflet JS -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+
+<!-- FilePond JS -->
+<script src="https://unpkg.com/filepond-plugin-file-validate-type@^1/dist/filepond-plugin-file-validate-type.js"></script>
+<script src="https://unpkg.com/filepond-plugin-file-validate-size@^2/dist/filepond-plugin-file-validate-size.js"></script>
+<script src="https://unpkg.com/filepond-plugin-image-preview@^4/dist/filepond-plugin-image-preview.js"></script>
+<script src="https://unpkg.com/filepond-plugin-image-validate-size@^1/dist/filepond-plugin-image-validate-size.js"></script>
+<script src="https://unpkg.com/filepond@^4/dist/filepond.js"></script>
 
 <!-- Scripts -->
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-  const provinceSelect = document.getElementById('{{ form.province.id }}');
-  const citySelect     = document.getElementById('{{ form.city.id }}');
-  const briefEl        = document.getElementById('{{ form.brief_description.id }}');
-  const fullEl         = document.getElementById('{{ form.full_description.id }}');
-  const latInput       = document.getElementById('{{ form.latitude.id }}');
-  const lngInput       = document.getElementById('{{ form.longitude.id }}');
+(function() {
+  'use strict';
 
-  const CITIES_BY_PROVINCE = {{ (cities_by_province | default({})) | tojson }};
+  // Configuración de FilePond
+  FilePond.registerPlugin(
+    FilePondPluginFileValidateType,
+    FilePondPluginFileValidateSize,
+    FilePondPluginImagePreview,
+    FilePondPluginImageValidateSize
+  );
 
-  // ---- Provincia → Ciudad
-  function resetCityOptions() {
-    citySelect.innerHTML = '';
-    const opt = document.createElement('option');
-    opt.value = '';
-    opt.textContent = 'Seleccione una ciudad';
-    citySelect.appendChild(opt);
-  }
+  // Estado de las imágenes
+  let imagesState = [];
 
-  function loadCities(provinceId) {
-    resetCityOptions();
-    const pid = Number(provinceId);
-    if (!pid || pid <= 0) return;
-    const list = CITIES_BY_PROVINCE[pid] || [];
-    list.forEach(c => {
-      const o = document.createElement('option');
-      o.value = c.id;
-      o.textContent = c.name;
-      citySelect.appendChild(o);
+  document.addEventListener('DOMContentLoaded', function() {
+    // Elementos del DOM
+    const provinceSelect = document.getElementById('{{ form.province.id }}');
+    const citySelect = document.getElementById('{{ form.city.id }}');
+    const briefEl = document.getElementById('{{ form.brief_description.id }}');
+    const fullEl = document.getElementById('{{ form.full_description.id }}');
+    const latInput = document.getElementById('{{ form.latitude.id }}');
+    const lngInput = document.getElementById('{{ form.longitude.id }}');
+    const imagesMetadataInput = document.getElementById('{{ form.images_metadata.id }}');
+
+    const CITIES_BY_PROVINCE = {{ (cities_by_province | default({})) | tojson }};
+
+    // ========================================
+    // GESTIÓN DE PROVINCIA Y CIUDAD
+    // ========================================
+    function resetCityOptions() {
+      citySelect.innerHTML = '<option value="">Seleccione una ciudad</option>';
+    }
+
+    function loadCities(provinceId) {
+      resetCityOptions();
+      const pid = Number(provinceId);
+      if (!pid || pid <= 0) return;
+
+      const list = CITIES_BY_PROVINCE[pid] || [];
+      list.forEach(function(c) {
+        const option = document.createElement('option');
+        option.value = c.id;
+        option.textContent = c.name;
+        citySelect.appendChild(option);
+      });
+
+      const prevValue = '{{ form.city.data or "" }}';
+      if (prevValue) {
+        citySelect.value = prevValue;
+      }
+    }
+
+    if (provinceSelect) {
+      provinceSelect.addEventListener('change', function(e) {
+        loadCities(e.target.value);
+      });
+
+      if (Number(provinceSelect.value) > 0) {
+        loadCities(provinceSelect.value);
+      } else {
+        resetCityOptions();
+      }
+    }
+
+    // ========================================
+    // AUTO-RESIZE TEXTAREAS
+    // ========================================
+    function autosize(textarea) {
+      if (!textarea) return;
+      textarea.style.overflow = 'hidden';
+      textarea.style.resize = 'none';
+      textarea.style.height = 'auto';
+      textarea.style.height = textarea.scrollHeight + 'px';
+    }
+
+    [briefEl, fullEl].forEach(function(ta) {
+      if (!ta) return;
+      ['input', 'change'].forEach(function(eventType) {
+        ta.addEventListener(eventType, function() {
+          autosize(ta);
+        });
+      });
+      autosize(ta);
     });
-    const prev = '{{ form.city.data or "" }}';
-    if (prev) citySelect.value = prev;
-  }
 
-  provinceSelect?.addEventListener('change', e => loadCities(e.target.value));
-  if (provinceSelect && Number(provinceSelect.value) > 0) loadCities(provinceSelect.value);
-  else resetCityOptions();
+    // ========================================
+    // MAPA INTERACTIVO CON LEAFLET
+    // ========================================
+    const initLat = parseFloat(latInput?.value) || -34.9215;
+    const initLng = parseFloat(lngInput?.value) || -57.9545;
 
-  // ---- Auto-resize textareas
-  function autosize(ta) {
-    if (!ta) return;
-    ta.style.overflow = 'hidden';
-    ta.style.resize   = 'none';
-    ta.style.height   = 'auto';
-    ta.style.height   = ta.scrollHeight + 'px';
-  }
+    const map = L.map('map-container').setView([initLat, initLng], 13);
 
-  [briefEl, fullEl].forEach(ta => {
-    if (!ta) return;
-    ['input','change'].forEach(ev => ta.addEventListener(ev, () => autosize(ta)));
-    autosize(ta);
-  });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
 
-  // ---- Mapa interactivo con Leaflet
-  // Valores por defecto o valores existentes del formulario
-  const initLat = parseFloat(latInput?.value) || -34.9215;
-  const initLng = parseFloat(lngInput?.value) || -57.9545;
+    const redIcon = L.divIcon({
+      className: 'custom-marker',
+      html: '<i class="fas fa-map-marker-alt text-3xl sm:text-4xl text-red-600 drop-shadow-lg"></i>',
+      iconSize: [32, 32],
+      iconAnchor: [16, 32],
+      popupAnchor: [0, -32]
+    });
 
-  // Inicializar mapa
-  const map = L.map('map-container').setView([initLat, initLng], 13);
+    let marker = L.marker([initLat, initLng], {
+      icon: redIcon,
+      draggable: true
+    }).addTo(map);
 
-  // Agregar capa de tiles
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap contributors',
-    maxZoom: 19
-  }).addTo(map);
+    function updateCoordinateInputs(lat, lng) {
+      if (latInput) latInput.value = lat.toFixed(6);
+      if (lngInput) lngInput.value = lng.toFixed(6);
+    }
 
-  // Crear marcador personalizado con ícono rojo
-  const redIcon = L.divIcon({
-    className: 'custom-marker',
-    html: '<i class="fas fa-map-marker-alt text-4xl text-red-600 drop-shadow-lg"></i>',
-    iconSize: [32, 32],
-    iconAnchor: [16, 32],
-    popupAnchor: [0, -32]
-  });
+    // Evento: clic en el mapa
+    map.on('click', function(e) {
+      const lat = e.latlng.lat;
+      const lng = e.latlng.lng;
+      marker.setLatLng([lat, lng]);
+      updateCoordinateInputs(lat, lng);
+    });
 
-  // Agregar marcador
-  let marker = L.marker([initLat, initLng], {
-    icon: redIcon,
-    draggable: true
-  }).addTo(map);
+    // Evento: arrastre del marcador
+    marker.on('dragend', function() {
+      const position = marker.getLatLng();
+      updateCoordinateInputs(position.lat, position.lng);
+    });
 
-  // Función para actualizar inputs con coordenadas
-  function updateInputs(lat, lng) {
-    if (latInput) latInput.value = lat.toFixed(6);
-    if (lngInput) lngInput.value = lng.toFixed(6);
-  }
+    // Evento: cambio manual en inputs de coordenadas
+    [latInput, lngInput].forEach(function(input) {
+      if (!input) return;
+      input.addEventListener('change', function() {
+        const lat = parseFloat(latInput.value);
+        const lng = parseFloat(lngInput.value);
 
-  // Evento: click en el mapa
-  map.on('click', (e) => {
-    const lat = e.latlng.lat;
-    const lng = e.latlng.lng;
+        if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+          marker.setLatLng([lat, lng]);
+          map.setView([lat, lng], map.getZoom());
+        }
+      });
+    });
 
-    marker.setLatLng([lat, lng]);
-    updateInputs(lat, lng);
-  });
+    // Forzar actualización del tamaño del mapa después de la carga
+    setTimeout(function() {
+      map.invalidateSize();
+    }, 100);
 
-  // Evento: arrastrar marcador
-  marker.on('dragend', (e) => {
-    const position = marker.getLatLng();
-    updateInputs(position.lat, position.lng);
-  });
+    // ========================================
+    // FILEPOND CONFIGURATION
+    // ========================================
+    const inputElement = document.querySelector('input[type="file"].filepond');
 
-  // Actualizar marcador cuando se escriben coordenadas manualmente
-  [latInput, lngInput].forEach(input => {
-    input?.addEventListener('change', () => {
-      const lat = parseFloat(latInput.value);
-      const lng = parseFloat(lngInput.value);
+    const pond = FilePond.create(inputElement, {
+      labelIdle: '<i class="fas fa-cloud-upload-alt text-2xl sm:text-3xl mb-2"></i><br>Arrastra imágenes aquí o <span class="filepond--label-action">Examina</span>',
+      maxFiles: 10,
+      maxFileSize: '5MB',
+      acceptedFileTypes: ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'],
+      allowReorder: true,
+      allowMultiple: true,
+      imagePreviewHeight: 150,
+      imageCropAspectRatio: '1:1',
+      imageResizeTargetWidth: 200,
+      imageResizeTargetHeight: 200,
+      stylePanelLayout: 'compact',
+      styleLoadIndicatorPosition: 'center bottom',
+      styleProgressIndicatorPosition: 'right bottom',
+      styleButtonRemoveItemPosition: 'left bottom',
+      styleButtonProcessItemPosition: 'right bottom',
 
-      if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-        marker.setLatLng([lat, lng]);
-        map.setView([lat, lng], map.getZoom());
+      // Textos en español
+      labelFileProcessing: 'Procesando',
+      labelFileProcessingComplete: 'Procesado',
+      labelFileProcessingAborted: 'Cancelado',
+      labelFileProcessingError: 'Error al procesar',
+      labelTapToCancel: 'toca para cancelar',
+      labelTapToRetry: 'toca para reintentar',
+      labelTapToUndo: 'toca para deshacer',
+      labelButtonRemoveItem: 'Eliminar',
+      labelButtonAbortItemLoad: 'Abortar',
+      labelButtonRetryItemLoad: 'Reintentar',
+      labelButtonAbortItemProcessing: 'Cancelar',
+      labelButtonUndoItemProcessing: 'Deshacer',
+      labelButtonRetryItemProcessing: 'Reintentar',
+      labelButtonProcessItem: 'Procesar',
+
+      // No procesamos en servidor, solo validamos en cliente
+      instantUpload: false,
+
+      // Callbacks
+      onaddfile: function(error, file) {
+        if (!error) {
+          updateImagesState();
+        }
+      },
+      onremovefile: function(error, file) {
+        if (!error) {
+          updateImagesState();
+        }
+      },
+      onreorderfiles: function(files) {
+        updateImagesState();
       }
     });
-  });
 
-  // Ajustar el tamaño del mapa después de que se cargue completamente
-  setTimeout(() => {
-    map.invalidateSize();
-  }, 100);
-});
+    // ========================================
+    // GESTIÓN DEL ESTADO DE IMÁGENES
+    // ========================================
+    function updateImagesState() {
+      const files = pond.getFiles();
+
+      // Mantener las descripciones existentes
+      const oldDescriptions = {};
+      imagesState.forEach(function(img) {
+        oldDescriptions[img.filename] = img.description;
+      });
+
+      imagesState = files.map(function(fileItem, index) {
+        return {
+          file: fileItem.file,
+          filename: fileItem.file.name,
+          order: index,
+          isCover: index === 0,
+          description: oldDescriptions[fileItem.file.name] || ''
+        };
+      });
+
+      renderImagesWithDescriptions();
+      updateMetadataField();
+    }
+
+    function updateMetadataField() {
+      // Actualizar el campo oculto con los metadatos
+      const metadata = imagesState.map(function(img) {
+        return {
+          filename: img.filename,
+          order: img.order,
+          description: img.description
+        };
+      });
+
+      if (imagesMetadataInput) {
+        imagesMetadataInput.value = JSON.stringify(metadata);
+      }
+    }
+
+    // ========================================
+    // RENDERIZAR IMÁGENES CON DESCRIPCIONES
+    // ========================================
+    function renderImagesWithDescriptions() {
+      const container = document.getElementById('images-with-descriptions');
+      container.innerHTML = '';
+
+      if (imagesState.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 text-gray-500 dark:text-gray-400 text-sm">
+            <i class="fas fa-images text-3xl mb-2"></i>
+            <p>No hay imágenes seleccionadas</p>
+            <p class="text-xs mt-1">Arrastra imágenes arriba para comenzar</p>
+          </div>
+        `;
+        return;
+      }
+
+      imagesState.forEach(function(img, index) {
+        const card = document.createElement('div');
+        card.className = 'bg-gray-50 dark:bg-gray-700 rounded-lg p-3 sm:p-4 border-2 transition-all ' +
+                         (img.isCover ? 'border-blue-500 shadow-md' : 'border-gray-200 dark:border-gray-600');
+
+        const coverBadge = img.isCover
+          ? '<span class="px-2 py-0.5 bg-blue-500 text-white text-xs rounded-full inline-flex items-center"><i class="fas fa-star mr-1"></i>Portada</span>'
+          : '<span class="text-gray-500 dark:text-gray-400 text-xs">#' + (index + 1) + '</span>';
+
+        card.innerHTML = `
+          <div class="flex items-start space-x-3 sm:space-x-4">
+            <div class="flex-shrink-0">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gray-200 dark:bg-gray-600 rounded-lg flex items-center justify-center overflow-hidden">
+                <i class="fas fa-image text-gray-400 text-2xl"></i>
+              </div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="mb-2">
+                <h4 class="font-medium text-gray-900 dark:text-white text-sm truncate mb-1" title="${escapeHtml(img.filename)}">
+                  <i class="fas fa-file-image mr-1 text-blue-500"></i>
+                  ${escapeHtml(img.filename)}
+                </h4>
+                ${coverBadge}
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Descripción (opcional)
+                </label>
+                <textarea
+                  class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
+                         bg-white dark:bg-gray-800 text-gray-900 dark:text-white
+                         focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                  placeholder="Ej: Vista frontal del edificio histórico"
+                  data-image-index="${index}"
+                  maxlength="200"
+                  rows="2"
+                >${escapeHtml(img.description)}</textarea>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  <span class="char-counter">${img.description.length}</span>/200 caracteres
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+
+        // Event listener para la descripción
+        const textarea = card.querySelector('textarea[data-image-index]');
+        const charCounter = card.querySelector('.char-counter');
+
+        textarea.addEventListener('input', function(e) {
+          const idx = parseInt(e.target.dataset.imageIndex);
+          imagesState[idx].description = e.target.value;
+          charCounter.textContent = e.target.value.length;
+          updateMetadataField();
+        });
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ========================================
+    // ENVÍO DEL FORMULARIO
+    // ========================================
+    const siteForm = document.getElementById('siteForm');
+
+    siteForm.addEventListener('submit', function(e) {
+      // Actualizar metadatos antes de enviar
+      updateMetadataField();
+
+      // Crear inputs ocultos para las imágenes
+      const existingImageInputs = siteForm.querySelectorAll('input[name="images"]');
+      existingImageInputs.forEach(function(input) {
+        input.remove();
+      });
+
+      // Agregar las imágenes como archivos reales
+      imagesState.forEach(function(img) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.name = 'images';
+        input.style.display = 'none';
+
+        // Crear un DataTransfer para asignar el archivo
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(img.file);
+        input.files = dataTransfer.files;
+
+        siteForm.appendChild(input);
+      });
+
+      // El formulario se enviará normalmente con POST tradicional
+    });
+  });
+})();
 </script>
 
 <style>
-/* Estilos personalizados para el marcador */
 .custom-marker {
   background: none;
   border: none;
 }
 
-/* Ajustar el estilo del mapa para que se vea bien en modo oscuro */
 .dark #map-container {
   filter: brightness(0.9) contrast(1.1);
+}
+
+/* Estilos para FilePond en modo oscuro */
+.dark .filepond--root {
+  background-color: #374151;
+}
+
+.dark .filepond--panel-root {
+  background-color: #1f2937;
+}
+
+.dark .filepond--drop-label {
+  color: #9ca3af;
+}
+
+.dark .filepond--label-action {
+  color: #60a5fa;
+}
+
+.dark .filepond--item {
+  background-color: #374151;
+}
+
+/* Mejorar la visualización de FilePond */
+.filepond--root {
+  margin-bottom: 0;
+}
+
+.filepond--drop-label {
+  min-height: 120px;
+}
+
+/* Responsive: ajustar FilePond en móviles */
+@media (max-width: 640px) {
+  .filepond--drop-label {
+    min-height: 100px;
+  }
+
+  .filepond--item {
+    width: calc(50% - 0.5em);
+  }
+}
+
+/* Mejorar el mapa en móviles */
+@media (max-width: 1024px) {
+  #map-container {
+    height: 200px !important;
+  }
+}
+
+/* Sticky solo en desktop */
+@media (max-width: 1024px) {
+  .lg\:sticky {
+    position: static !important;
+  }
+}
+
+/* Animación para las tarjetas de imágenes */
+#images-with-descriptions > div {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 </style>
 {% endblock %}

@@ -16,7 +16,7 @@ class Config:
     POSTGRES_USER = values.get('POSTGRES_USER', 'admin')
     POSTGRES_PASSWORD = values.get('POSTGRES_PASSWORD', 'password')
 
-    MINIO_SERVER = values.get('MINIO_SERVER')
+    MINIO_SERVER = values.get('MINIO_SERVER', 'localhost:9000')
     MINIO_ACCESS_KEY = values.get('MINIO_ACCESS_KEY')
     MINIO_SECRET_KEY = values.get('MINIO_SECRET_KEY')
     MINIO_SECURE = values.get('MINIO_SECURE')
