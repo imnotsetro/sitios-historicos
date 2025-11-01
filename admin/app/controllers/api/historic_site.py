@@ -1,22 +1,29 @@
 from flask import jsonify, request
 from app.controllers.api import api_bp
 from app.database.models.historic_site import HistoricSite
+from app.database.models.review import Review
 
 @api_bp.get('/site/get')
 def get_site():
     '''Consulta y devuelve un sitio histórico por su ID.'''
     site_id = request.args.get('site_id')
     try:
-        sitio = HistoricSite.find(site_id)
+        sitio = HistoricSite.find(site_id, include_stats=True)
         if sitio:
             data = sitio.to_dict(include_relations=True)
+            # Agregar el promedio de calificaciones
+            data['reviews_average'] = sitio.reviews_average if hasattr(sitio,
+                                                                       'reviews_average') else sitio.get_reviews_average()
+            data['reviews_count'] = sitio.reviews_count if hasattr(sitio,
+                                                                   'reviews_count') else sitio.get_reviews_count()
             return jsonify(data), 200
         return jsonify({"error": "Sitio histórico no encontrado"}), 404
     except Exception as e:
-        print(f"Error en get_site: {str(e)}")  # Log del error
+        print(f"Error en get_site: {str(e)}")
         import traceback
-        traceback.print_exc()  # Muestra el traceback completo
+        traceback.print_exc()
         return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
+
 
 @api_bp.get('/site/reviews')
 def get_reviews():
@@ -69,3 +76,13 @@ def get_reviews():
         import traceback
         traceback.print_exc()
         return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
+
+
+@api_bp.post('/site/reviews/create')
+def post_review():
+    if request.is_json:
+        data = request.get_json()
+        Review.create(data['rating'], data['comment'], data['userID'], data['siteID'])
+        return jsonify({"success": True}), 201
+    else:
+        return jsonify({"error": "El cuerpo de la solicitud debe estar en formato JSON"}), 400
