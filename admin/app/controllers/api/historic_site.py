@@ -2,6 +2,7 @@ from flask import jsonify, request
 from app.controllers.api import api_bp
 from app.database.models.historic_site import HistoricSite
 from app.database.models.review import Review
+from app.database.models.site_image import SiteImage
 
 @api_bp.get('/site/get')
 def get_site():
@@ -80,9 +81,46 @@ def get_reviews():
 
 @api_bp.post('/site/reviews/create')
 def post_review():
+    '''Crea una nueva reseña para un sitio histórico.'''
+
     if request.is_json:
         data = request.get_json()
         Review.create(data['rating'], data['comment'], data['userID'], data['siteID'])
         return jsonify({"success": True}), 201
     else:
         return jsonify({"error": "El cuerpo de la solicitud debe estar en formato JSON"}), 400
+
+
+@api_bp.get('/site/image/cover')
+def get_cover():
+    '''Devuelve la imagen de portada de un sitio histórico por su ID.'''
+
+    site_id = request.args.get('site_id')
+
+    try:
+        cover_image = SiteImage.get_cover_image(site_id)
+        if cover_image:
+            return jsonify(cover_image.to_dict()), 200
+        return jsonify({"error": "Imagen de portada no encontrada"}), 404
+    except Exception as e:
+        print(f"Error en get_cover: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
+
+
+@api_bp.get('/site/images/get')
+def get_images():
+    '''Devuelve todas las imágenes de un sitio histórico por su ID.'''
+
+    site_id = request.args.get('site_id')
+
+    try:
+        images = SiteImage.find_by_site(site_id)
+        images_dict = [image.to_dict() for image in images]
+        return jsonify(images_dict), 200
+    except Exception as e:
+        print(f"Error en get_images: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500

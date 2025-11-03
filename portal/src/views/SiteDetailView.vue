@@ -82,78 +82,100 @@
                 </h2>
               </div>
 
-              <!-- Imagen de Portada -->
-              <div class="mb-6 rounded-xl overflow-hidden shadow-lg border-2 border-slate-200 dark:border-slate-700">
-                <img
-                  :src="coverImage.url"
-                  :alt="coverImage.alt"
-                  class="w-full h-64 md:h-96 object-cover hover:scale-105 transition-transform duration-500"
-                />
-                <div class="bg-slate-50 dark:bg-slate-700 px-4 py-3 border-t border-slate-200 dark:border-slate-600">
-                  <p class="text-sm text-slate-600 dark:text-slate-300 italic">{{ coverImage.caption }}</p>
+              <!-- Loading state para imágenes -->
+              <div v-if="imagesLoading" class="space-y-4">
+                <div class="animate-pulse">
+                  <div class="bg-slate-200 dark:bg-slate-700 h-64 md:h-96 rounded-xl"></div>
                 </div>
               </div>
 
-              <!-- Carrusel de Imágenes -->
-              <div class="relative">
-                <div class="overflow-hidden rounded-xl">
-                  <div class="flex transition-transform duration-500 ease-in-out"
-                       :style="{ transform: `translateX(-${currentImageIndex * 100}%)` }">
-                    <div
-                      v-for="(image, index) in carouselImages"
-                      :key="index"
-                      class="min-w-full"
-                    >
-                      <div class="relative group">
-                        <img
-                          :src="image.url"
-                          :alt="image.alt"
-                          class="w-full h-48 md:h-64 object-cover rounded-xl shadow-md"
-                        />
-                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent
-                                    p-4 rounded-b-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          <p class="text-white text-sm font-medium">{{ image.caption }}</p>
+              <!-- Error state para imágenes -->
+              <div v-else-if="imagesError" class="text-center py-12 bg-red-50 dark:bg-red-900/20 rounded-xl">
+                <font-awesome-icon :icon="['fas', 'exclamation-triangle']" class="w-12 h-12 text-red-500 dark:text-red-400 mb-4" />
+                <p class="text-red-600 dark:text-red-400">{{ imagesError }}</p>
+              </div>
+
+              <!-- Imágenes cargadas -->
+              <div v-else>
+                <!-- Imagen de Portada -->
+                <div v-if="coverImage" class="mb-6 rounded-xl overflow-hidden shadow-lg border-2 border-slate-200 dark:border-slate-700">
+                  <img
+                    :src="coverImage.url"
+                    :alt="coverImage.alt"
+                    class="w-full h-64 md:h-96 object-cover hover:scale-105 transition-transform duration-500"
+                  />
+                  <div class="bg-slate-50 dark:bg-slate-700 px-4 py-3 border-t border-slate-200 dark:border-slate-600">
+                    <p class="text-sm text-slate-600 dark:text-slate-300 italic">{{ coverImage.caption }}</p>
+                  </div>
+                </div>
+
+                <!-- Carrusel de Imágenes -->
+                <div v-if="carouselImages.length > 0" class="relative">
+                  <div class="overflow-hidden rounded-xl">
+                    <div class="flex transition-transform duration-500 ease-in-out"
+                         :style="{ transform: `translateX(-${currentImageIndex * 100}%)` }">
+                      <div
+                        v-for="(image, index) in carouselImages"
+                        :key="index"
+                        class="min-w-full"
+                      >
+                        <div class="relative group">
+                          <img
+                            :src="image.url"
+                            :alt="image.alt"
+                            class="w-full h-48 md:h-64 object-cover rounded-xl shadow-md"
+                          />
+                          <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent
+                                      p-4 rounded-b-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <p class="text-white text-sm font-medium">{{ image.caption }}</p>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
+
+                  <!-- Controles del Carrusel -->
+                  <button
+                    @click="previousImage"
+                    class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700
+                           rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110
+                           focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    aria-label="Imagen anterior"
+                  >
+                    <font-awesome-icon :icon="['fas', 'chevron-left']" class="w-5 h-5 text-slate-700 dark:text-slate-200" />
+                  </button>
+
+                  <button
+                    @click="nextImage"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700
+                           rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110
+                           focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    aria-label="Imagen siguiente"
+                  >
+                    <font-awesome-icon :icon="['fas', 'chevron-right']" class="w-5 h-5 text-slate-700 dark:text-slate-200" />
+                  </button>
+
+                  <!-- Indicadores -->
+                  <div class="flex justify-center gap-2 mt-4">
+                    <button
+                      v-for="(image, index) in carouselImages"
+                      :key="index"
+                      @click="currentImageIndex = index"
+                      :class="[
+                        'w-2.5 h-2.5 rounded-full transition-all duration-300',
+                        currentImageIndex === index
+                          ? 'bg-emerald-600 dark:bg-emerald-500 w-8'
+                          : 'bg-slate-300 dark:bg-slate-600 hover:bg-slate-400 dark:hover:bg-slate-500'
+                      ]"
+                      :aria-label="`Ir a imagen ${index + 1}`"
+                    ></button>
+                  </div>
                 </div>
 
-                <!-- Controles del Carrusel -->
-                <button
-                  @click="previousImage"
-                  class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700
-                         rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110
-                         focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  aria-label="Imagen anterior"
-                >
-                  <font-awesome-icon :icon="['fas', 'chevron-left']" class="w-5 h-5 text-slate-700 dark:text-slate-200" />
-                </button>
-
-                <button
-                  @click="nextImage"
-                  class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700
-                         rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110
-                         focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  aria-label="Imagen siguiente"
-                >
-                  <font-awesome-icon :icon="['fas', 'chevron-right']" class="w-5 h-5 text-slate-700 dark:text-slate-200" />
-                </button>
-
-                <!-- Indicadores -->
-                <div class="flex justify-center gap-2 mt-4">
-                  <button
-                    v-for="(image, index) in carouselImages"
-                    :key="index"
-                    @click="currentImageIndex = index"
-                    :class="[
-                      'w-2.5 h-2.5 rounded-full transition-all duration-300',
-                      currentImageIndex === index
-                        ? 'bg-emerald-600 dark:bg-emerald-500 w-8'
-                        : 'bg-slate-300 dark:bg-slate-600 hover:bg-slate-400 dark:hover:bg-slate-500'
-                    ]"
-                    :aria-label="`Ir a imagen ${index + 1}`"
-                  ></button>
+                <!-- Mensaje si no hay imágenes -->
+                <div v-if="!coverImage && carouselImages.length === 0" class="text-center py-12 bg-slate-50 dark:bg-slate-800 rounded-xl">
+                  <font-awesome-icon :icon="['fas', 'image']" class="w-16 h-16 text-slate-300 dark:text-slate-600 mb-4" />
+                  <p class="text-slate-500 dark:text-slate-400">No hay imágenes disponibles para este sitio</p>
                 </div>
               </div>
             </div>
@@ -591,37 +613,12 @@ const isbriefDescriptionExpanded = ref(false)
 const zoom = ref(13)
 const map = ref(null)
 
-// Imágenes hardcodeadas
-const coverImage = ref({
-  url: 'https://images.unsplash.com/photo-1568454537842-d933259bb258?w=1200&h=800&fit=crop',
-  alt: 'Vista panorámica del sitio histórico',
-  caption: 'Vista principal del sitio histórico y sus alrededores'
-})
-
-const carouselImages = ref([
-  {
-    url: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&h=600&fit=crop',
-    alt: 'Detalle arquitectónico del sitio',
-    caption: 'Detalles arquitectónicos del período colonial'
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=800&h=600&fit=crop',
-    alt: 'Interior del edificio histórico',
-    caption: 'Interior preservado con elementos originales'
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=800&h=600&fit=crop',
-    alt: 'Elementos decorativos antiguos',
-    caption: 'Ornamentación característica de la época'
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1504609773096-104ff2c73ba4?w=800&h=600&fit=crop',
-    alt: 'Fachada lateral del sitio',
-    caption: 'Fachada lateral con elementos restaurados'
-  }
-])
-
+// Imágenes desde la API
+const coverImage = ref(null)
+const carouselImages = ref([])
 const currentImageIndex = ref(0)
+const imagesLoading = ref(true)
+const imagesError = ref(null)
 
 // Estados para reseñas
 const reviews = ref([])
@@ -823,6 +820,80 @@ const loadReviews = async (page = 1) => {
   }
 }
 
+// Función para cargar imagen de portada
+const loadCoverImage = async () => {
+  if (!route.params.siteId) return
+
+  try {
+    const params = new URLSearchParams()
+    params.append('site_id', route.params.siteId)
+
+    const res = await fetch(`http://localhost:5000/api/site/image/cover?${params}`)
+
+    if (!res.ok) {
+      if (res.status === 404) {
+        console.log('No se encontró imagen de portada')
+        return
+      }
+      throw new Error(`Error ${res.status}: ${res.statusText}`)
+    }
+
+    const data = await res.json()
+
+    if (data.error) {
+      throw new Error(data.error)
+    }
+
+    coverImage.value = {
+      url: data.url,
+      alt: data.alt || 'Imagen de portada del sitio histórico',
+      caption: data.caption || 'Imagen principal del sitio'
+    }
+
+  } catch (err) {
+    console.error('Error al cargar imagen de portada:', err)
+    imagesError.value = err.message
+  }
+}
+
+// Función para cargar imágenes del carrusel
+const loadCarouselImages = async () => {
+  if (!route.params.siteId) return
+
+  try {
+    imagesLoading.value = true
+    const params = new URLSearchParams()
+    params.append('site_id', route.params.siteId)
+
+    const res = await fetch(`http://localhost:5000/api/site/images/get?${params}`)
+
+    if (!res.ok) {
+      throw new Error(`Error ${res.status}: ${res.statusText}`)
+    }
+
+    const data = await res.json()
+
+    if (data.error) {
+      throw new Error(data.error)
+    }
+
+    // Filtrar la imagen de portada del carrusel
+    carouselImages.value = data
+      .filter(img => !img.is_cover)
+      .map(img => ({
+        url: img.url,
+        alt: img.alt || 'Imagen del sitio histórico',
+        caption: img.caption || ''
+      }))
+
+  } catch (err) {
+    console.error('Error al cargar imágenes del carrusel:', err)
+    imagesError.value = err.message
+  } finally {
+    imagesLoading.value = false
+  }
+}
+
 onMounted(async () => {
   try {
     loading.value = true
@@ -841,6 +912,12 @@ onMounted(async () => {
     }
 
     site.value = data
+
+    // Cargar imágenes
+    await Promise.all([
+      loadCoverImage(),
+      loadCarouselImages()
+    ])
 
     await nextTick()
     if (map.value && map.value.leafletObject) {
