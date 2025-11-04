@@ -1,18 +1,47 @@
 <template>
-  <div class="min-h-screen bg-slate-50">
+    <div class="min-h-screen bg-slate-50">
+
     <section class="bg-white/80 backdrop-blur-sm border-b border-indigo-100 shadow-sm">
       <div class="container mx-auto px-4 py-10">
-        <div class="flex justify-between items-start mb-10">
-          <p class="text-sm text-indigo-500 font-medium">Hero (opcional)</p>
-          <p class="text-sm text-slate-600 font-medium">Buscador rápido</p>
-        </div>
 
+        <div class="flex justify-between p-4 border-b border-slate-200">
+          <p class="text-sm text-indigo-500 font-medium text-left">Hero (opcional)</p>
+          <template v-if="!userStore.user">
+            <button
+              @click="loginWithGoogle"
+              class="px-6 py-2 bg-red-500 text-white font-semibold rounded-full shadow-md
+                     hover:bg-red-600 hover:scale-105 transition-transform"
+            >
+              Iniciar sesión con Google
+            </button>
+          </template>
+          <template v-else>
+            <div class="flex items-center gap-4">
+              <img
+                :src="userStore.user.picture"
+                alt="Avatar"
+                class="w-10 h-10 rounded-full border"
+              />
+              <span class="text-slate-700 font-medium">{{ userStore.user.name }}</span>
+              <button
+                @click="logout"
+                class="px-4 py-2 bg-slate-200 rounded-full hover:bg-slate-300 transition"
+              >
+                Cerrar sesión
+              </button>
+            </div>
+          </template>
+        </div>
         <h1 class="text-5xl md:text-6xl font-bold text-indigo-600 mb-10">
           TÍTULO DEL PROYECTO
         </h1>
 
         <div class="max-w-md ml-auto">
           <div class="relative group">
+            <div class="flex items-center justify-between w-full gap-4">
+            <p class="text-sm text-slate-600 font-medium whitespace-nowrap">
+              Buscador rápido
+            </p>
             <input
               type="search"
               placeholder="Buscar..."
@@ -29,6 +58,7 @@
             </button>
           </div>
         </div>
+      </div>
       </div>
     </section>
 
@@ -149,3 +179,37 @@
     </footer>
   </div>
 </template>
+<script setup>
+import { onMounted } from "vue";
+import { useUserStore } from "@/stores/user";
+
+const userStore = useUserStore();
+
+onMounted(() => {
+  userStore.fetchUser(); // chequea si hay sesión activa al cargar
+});
+
+const loginWithGoogle = () => {
+  window.location.href = import.meta.env.VITE_API_URL + "/auth/google";
+};
+
+const logout = async () => {
+  try {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/logout`, {
+      method: 'POST',
+      credentials: 'include'
+    });
+
+    if (response.ok) {
+      userStore.user = null; // limpiamos el usuario en el store
+      // Opcional: recargamos o redirigimos al home
+      window.location.href = '/';
+    } else {
+      console.error("Error al cerrar sesión:", response.status);
+    }
+  } catch (err) {
+    console.error("Error en logout:", err);
+  }
+};
+
+</script>

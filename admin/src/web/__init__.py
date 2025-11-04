@@ -1,3 +1,4 @@
+from authlib.integrations.flask_client import OAuth
 from flask import Flask, render_template, redirect, url_for, request, abort, session
 from datetime import datetime
 
@@ -18,6 +19,8 @@ from src.web.handlers.error import register_error_handlers
 from src.web.handlers.error import register_error_handlers
 from app.controllers.tag import tag_bp
 from app.services.minio.storage import storage
+from src.web.extensions import oauth
+from flask_cors import CORS
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -33,6 +36,18 @@ def create_app(env="development", static_folder="../../static"):
 
     s = Session()
     s.init_app(app)
+
+    # Permitir CORS con envío de cookies
+    CORS(app, supports_credentials=True, origins=["http://localhost:5173"])
+
+    oauth.init_app(app)
+    oauth.register(
+        name="google",
+        client_id=app.config["GOOGLE_CLIENT_ID"],
+        client_secret=app.config["GOOGLE_CLIENT_SECRET"],
+        server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
+        client_kwargs={"scope": "openid email profile"},
+    )
 
     @app.context_processor
     def inject_user_data():
@@ -92,8 +107,15 @@ def create_app(env="development", static_folder="../../static"):
 
         # En caso de no estar logueado
         if 'user_id' not in session:
-            # Permitir acceso a rutas exentas
-            if request.endpoint in ['loginController.login']:
+            # Permitir acceso a rutas exentas, que no requieren login (públicas o parte del flujo OAuth)
+            public_endpoints = [
+                'loginController.login',
+                'loginController.logout',
+                'loginController.login_google',
+                'loginController.auth_callback',
+                'loginController.get_user'
+            ]
+            if request.endpoint in public_endpoints:
                 return None
             # Otras rutas, a casa pete
             else:
@@ -135,12 +157,11 @@ def create_app(env="development", static_folder="../../static"):
         return render_template('home.html', current_year=datetime.now().year)
 
     app.register_blueprint(feature_flags_blueprint)
-    app.register_blueprint(login_bp, url_prefix="/auth")
+    app.register_blueprint(login_bp)
     app.register_blueprint(reset_db_bp)
 
     # Blueprints nuevos y/o ya actualizados
     app.register_blueprint(historic_site_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(tag_bp)
-
     return app

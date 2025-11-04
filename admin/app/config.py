@@ -16,13 +16,19 @@ class Config:
     POSTGRES_USER = values.get('POSTGRES_USER', 'admin')
     POSTGRES_PASSWORD = values.get('POSTGRES_PASSWORD', 'password')
 
-    MINIO_SERVER = values.get('MINIO_SERVER')
+    MINIO_SERVER = values.get('MINIO_SERVER', 'localhost:9000')
     MINIO_ACCESS_KEY = values.get('MINIO_ACCESS_KEY')
     MINIO_SECRET_KEY = values.get('MINIO_SECRET_KEY')
     MINIO_SECURE = values.get('MINIO_SECURE')
     MINIO_BUCKET = values.get('MINIO_BUCKET')
 
     SQLALCHEMY_DATABASE_URI = f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_NAME}"
+
+    GOOGLE_CLIENT_ID = values.get('GOOGLE_CLIENT_ID')
+    GOOGLE_CLIENT_SECRET = values.get('GOOGLE_CLIENT_SECRET')
+
+    REDIRECT_URI = 'http://localhost:5000/auth/callback'
+    FRONTEND_URL = 'http://localhost:5173'
 
 class ProductionConfig(Config):
     ENV = 'production'
@@ -34,6 +40,9 @@ class ProductionConfig(Config):
     SESSION_COOKIE_SAMESITE = 'Lax'
 
     SQLALCHEMY_DATABASE_URI = environ.get("DATABASE_URL", Config.SQLALCHEMY_DATABASE_URI)
+
+    REDIRECT_URI = 'https://grupo04.proyecto2025.linti.unlp.edu.ar/login/callback'
+    FRONTEND_URL = 'https://grupo04.proyecto2025.linti.unlp.edu.ar'
 
 class DevelopmentConfig(Config):
     ENV = 'development'

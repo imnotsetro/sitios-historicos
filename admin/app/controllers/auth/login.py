@@ -1,8 +1,9 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort, current_app, jsonify
 
-from app.database.models import feature_flag
+from app.database.models import feature_flag, PublicUser
 from app.database.models.user import User
 from app.forms.auth.login import LoginForm
+from src.web.extensions import oauth
 
 login_bp = Blueprint("loginController", __name__, url_prefix="/auth")
 
@@ -44,8 +45,52 @@ def login():
     return render_template("login.html", form=form)
 
 
-# Ruta para logout
-@login_bp.route("/logout")
+# ---- Ruta para logout COMPARTIDA (logout tanto para front como para back) ---
+@login_bp.route("/logout", methods=["POST", "GET"])
 def logout():
     session.clear()
-    return redirect(url_for("loginController.login"))
+    # Si lo llama el front (fetch POST)
+    if request.method == "POST" or request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({"message": "logged_out"}), 200
+    else:
+        # Si fue una visita directa (GET desde navegador)
+        return redirect(url_for("loginController.login"))
+    #return redirect(url_for("loginController.login"))
+
+# ================= LOGIN PÚBLICO (portal) ==============================
+@login_bp.route("/google")
+def login_google():
+    google = oauth.create_client("google")
+    redirect_uri = url_for("loginController.auth_callback", _external=True, _scheme="http")
+    return google.authorize_redirect(redirect_uri)
+
+@login_bp.route("/callback")
+def auth_callback():
+    google = oauth.create_client("google")
+    try:
+        token = google.authorize_access_token()
+        user_info = google.get("https://openidconnect.googleapis.com/v1/userinfo").json()
+        user = PublicUser.find_by_email(user_info.get('email'))
+        if user is None:
+            user = PublicUser.create(user_info.get('name'), user_info.get('email'),user_info.get('picture'))
+        else:
+            user.update(user_info.get('name'), user_info.get('email'), user_info.get('picture'))
+        session["user"] = user_info
+        frontend_url = current_app.config.get("FRONTEND_URL", "http://localhost:5173")
+        return redirect(frontend_url)
+    except Exception as e:
+        print("Error en auth_callback:", e)
+        error_url = current_app.config.get("FRONTEND_URL") +"/auth/login-error"
+        return redirect(error_url)
+
+# --- RUTA PÚBLICA ---
+@login_bp.route("/user", methods=["GET"])
+def get_user():
+    """Devuelve info del usuario PUBLICO logueado o error si no hay sesión"""
+    user = session.get("user")
+    if user:
+        return jsonify(user)
+    else:
+        return jsonify({"error": "not_logged_in"}), 401
+
+

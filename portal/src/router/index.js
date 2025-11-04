@@ -17,6 +17,14 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/AboutView.vue'),
     },
+    {
+      path: '/auth',
+      component: HomeView,
+      children: [
+        { path: 'login-error', component: () => import('../views/LoginErrorView.vue') },
+        { path: 'logout', component: HomeView }
+      ]
+    },
   ],
 })
 
