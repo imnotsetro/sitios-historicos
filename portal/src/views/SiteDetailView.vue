@@ -24,11 +24,11 @@
       <!-- Content -->
       <div v-else-if="site" class="max-w-4xl mx-auto">
         <!-- Card principal -->
-        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+        <div class="dark:bg-slate-800 rounded-2xl shadow-xl overflow-hidden border border-slate-200 dark:border-slate-700">
           <!-- Encabezado -->
           <div class="bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-700 dark:to-purple-700 p-6 md:p-8">
             <div class="flex justify-between items-start mb-4">
-              <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 flex-1">
+              <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white flex-1">
                 {{ site.name }}
               </h1>
 
@@ -51,7 +51,7 @@
             </div>
 
             <!-- Ubicación -->
-            <div class="flex items-center text-gray-700 mb-4">
+            <div class="flex items-center text-gray-700 dark:text-gray-200 mb-4">
               <font-awesome-icon :icon="['fas', 'location-dot']" class="w-5 h-5 mr-2 flex-shrink-0" />
               <span class="text-lg md:text-xl">
                 {{ site.city }}, {{ site.province }}
@@ -62,7 +62,7 @@
             <div class="inline-flex items-center">
               <span
                 :class="getStatusColor(site.conservation_status)"
-                class="px-4 py-2 rounded-full text-sm font-semibold border-2 backdrop-blur-sm bg-white/10"
+                class="px-4 py-2 rounded-full text-sm font-semibold border-2 backdrop-blur-sm bg-white/10 dark:bg-gray-900"
               >
                 Estado: {{ site.conservation_status }}
               </span>
@@ -184,13 +184,13 @@
             <div class="mb-6">
               <button
                 @click="isbriefDescriptionExpanded = !isbriefDescriptionExpanded"
-                class="w-full flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-cyan-50
-                       dark:from-blue-900/20 dark:to-cyan-900/20 hover:from-blue-100 hover:to-cyan-100
-                       dark:hover:from-blue-900/30 dark:hover:to-cyan-900/30 rounded-xl transition-all duration-300
+                class="w-full flex items-center justify-between p-4 bg-blue-50
+                       hover:from-blue-100 hover:to-cyan-100 dark:bg-gray-900
+                       dark:hover:bg-blue-900/30 rounded-xl transition-all duration-300
                        border-2 border-blue-200 dark:border-blue-800 hover:border-blue-300 dark:hover:border-blue-700 hover:shadow-md group"
               >
                 <h2 class="text-xl md:text-2xl font-semibold text-blue-800 dark:text-blue-300 flex items-center gap-3">
-                  <div class="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-lg group-hover:bg-blue-200 dark:group-hover:bg-blue-900/60 transition-colors">
+                  <div class="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg group-hover:bg-blue-200 dark:group-hover:bg-blue-950 transition-colors">
                     <font-awesome-icon :icon="['fas', 'file-lines']" class="w-5 h-5 text-blue-600 dark:text-blue-400" />
                   </div>
                   Descripción Breve
@@ -219,13 +219,13 @@
             <div class="mb-8">
               <button
                 @click="isDescriptionExpanded = !isDescriptionExpanded"
-                class="w-full flex items-center justify-between p-4 bg-gradient-to-r from-purple-50 to-pink-50
-                       dark:from-purple-900/20 dark:to-pink-900/20 hover:from-purple-100 hover:to-pink-100
-                       dark:hover:from-purple-900/30 dark:hover:to-pink-900/30 rounded-xl transition-all duration-300
+                class="w-full flex items-center justify-between p-4 bg-purple-50
+                       dark:bg-gray-900 hover:bg-purple-100
+                       dark:hover:bg-purple-950 rounded-xl transition-all duration-300
                        border-2 border-purple-200 dark:border-purple-800 hover:border-purple-300 dark:hover:border-purple-700 hover:shadow-md group"
               >
                 <h2 class="text-xl md:text-2xl font-semibold text-purple-800 dark:text-purple-300 flex items-center gap-3">
-                  <div class="p-2 bg-purple-100 dark:bg-purple-900/40 rounded-lg group-hover:bg-purple-200 dark:group-hover:bg-purple-900/60 transition-colors">
+                  <div class="p-2 bg-purple-100 dark:bg-purple-900 rounded-lg group-hover:bg-purple-200 dark:group-hover:bg-purple-900/60 transition-colors">
                     <font-awesome-icon :icon="['fas', 'book-open']" class="w-5 h-5 text-purple-600 dark:text-purple-400" />
                   </div>
                   Descripción Completa
@@ -253,7 +253,7 @@
             <!-- Mapa -->
             <div v-if="site.latitude && site.longitude" class="mb-8">
               <div class="flex items-center mb-4">
-                <div class="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg mr-3">
+                <div class="p-2 bg-green-100 dark:bg-green-900 rounded-lg mr-3">
                   <font-awesome-icon :icon="['fas', 'map-location-dot']" class="w-5 h-5 text-green-600 dark:text-green-400" />
                 </div>
                 <h2 class="text-xl md:text-2xl font-semibold text-slate-800 dark:text-slate-200">
@@ -286,7 +286,7 @@
             <!-- Tags -->
             <div v-if="site.tags && site.tags.length > 0" class="mt-8">
               <div class="flex items-center mb-5">
-                <div class="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg mr-3">
+                <div class="p-2 bg-indigo-100 dark:bg-indigo-900 rounded-lg mr-3">
                   <font-awesome-icon :icon="['fas', 'tags']" class="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
                 </div>
                 <h2 class="text-xl md:text-2xl font-semibold text-slate-800 dark:text-slate-200">
@@ -300,7 +300,7 @@
                   :key="index"
                   href="#"
                   @click.prevent="handleTagClick(tag)"
-                  class="px-4 py-2 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50
+                  class="px-4 py-2 bg-indigo-50 dark:bg-indigo-900 hover:bg-indigo-100 dark:hover:bg-indigo-900/50
                          text-indigo-700 dark:text-indigo-300 rounded-full text-sm md:text-base font-medium
                          transition-all duration-300 hover:shadow-lg hover:shadow-indigo-200/50 dark:hover:shadow-indigo-900/50
                          border border-indigo-100 dark:border-indigo-800 hover:border-indigo-300 dark:hover:border-indigo-600
@@ -325,36 +325,36 @@
 
     <!-- Sección de Reseñas -->
     <div class="container mx-auto px-4 py-10">
-      <div class="max-w-4xl mx-auto bg-white dark:bg-slate-800 rounded-2xl shadow-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+      <div class="max-w-4xl mx-auto bg-white dark:bg-gray-900 rounded-2xl shadow-xl overflow-hidden border border-slate-200 dark:border-slate-700">
         <div class="bg-gradient-to-r from-amber-500 to-orange-500 dark:from-amber-600 dark:to-orange-600 p-6 md:p-8">
           <div class="flex items-center justify-between flex-wrap gap-4">
             <div class="flex items-center gap-4">
-              <div class="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
-                <font-awesome-icon :icon="['fas', 'star']" class="w-7 h-7 text-gray-900" />
+              <div class="p-3 rounded-xl backdrop-blur-sm">
+                <font-awesome-icon :icon="['fas', 'star']" class="w-7 h-7 text-gray-900 dark:text-gray-300" />
               </div>
               <div>
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-1">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-1">
                   Reseñas
                 </h2>
-                <p class="text-gray-900 text-sm md:text-base">
+                <p class="text-gray-900 dark:text-gray-400 text-sm md:text-base">
                   Lo que dicen los visitantes
                 </p>
               </div>
             </div>
             <div class="flex items-center gap-4">
               <!-- Calificación promedio -->
-              <div v-if="averageRating !== null" class="text-center bg-white/20 rounded-xl px-4 py-3 backdrop-blur-sm">
+              <div v-if="averageRating !== null" class="text-center rounded-xl px-4 py-3 backdrop-blur-sm">
                 <div class="flex items-center gap-2 mb-1">
                   <font-awesome-icon :icon="['fas', 'star']" class="w-5 h-5 text-yellow-300" />
-                  <span class="text-3xl font-bold text-gray-600">{{ averageRating.toFixed(1) }}</span>
+                  <span class="text-3xl font-bold text-gray-600 dark:text-white">{{ averageRating.toFixed(1) }}</span>
                 </div>
-                <div class="text-gray-600 text-xs">de 5.0</div>
+                <div class="text-gray-600 dark:text-gray-300 text-xs">de 5.0</div>
               </div>
 
               <!-- Total de reseñas -->
               <div v-if="reviewsData" class="text-center">
-                <div class="text-3xl font-bold text-gray-600">{{ reviewsData.total }}</div>
-                <div class="text-gray-600 text-sm">reseñas</div>
+                <div class="text-3xl font-bold text-gray-600 dark:text-white">{{ reviewsData.total }}</div>
+                <div class="text-gray-600 dark:text-white text-sm">reseñas</div>
               </div>
             </div>
           </div>
@@ -363,7 +363,7 @@
           <div class="mt-6">
             <button
               @click="showReviewModal = true"
-              class="w-full md:w-auto px-6 py-3 bg-amber-100 hover:bg-amber-200 text-amber-600 font-semibold
+              class="w-full md:w-auto px-6 py-3 bg-amber-100 hover:bg-amber-200 text-amber-600 dark:bg-blue-950 dark:hover:bg-blue-800 dark:text-blue-100 font-semibold
                      rounded-xl transition-all duration-300 hover:shadow-lg hover:scale-105 active:scale-95
                      flex items-center justify-center gap-2"
             >
@@ -486,16 +486,16 @@
 
     <!-- Modal de Nueva Reseña -->
     <transition name="modal">
-      <div v-if="showReviewModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+      <div v-if="showReviewModal" class="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
            @click.self="showReviewModal = false">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
           <!-- Header del Modal -->
           <div class="bg-gradient-to-r from-amber-500 to-orange-500 dark:from-amber-600 dark:to-orange-600 p-6 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <div class="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                <font-awesome-icon :icon="['fas', 'pen-to-square']" class="w-6 h-6 text-gray-900" />
+                <font-awesome-icon :icon="['fas', 'pen-to-square']" class="w-6 h-6 text-gray-900 dark:text-white" />
               </div>
-              <h3 class="text-2xl font-bold text-gray-900">Escribir una reseña</h3>
+              <h3 class="text-2xl font-bold text-gray-900 dark:text-white">Escribir una reseña</h3>
             </div>
             <button
               @click="showReviewModal = false"
@@ -543,8 +543,8 @@
                 placeholder="Comparte tu experiencia visitando este sitio histórico..."
                 class="w-full px-4 py-3 border-2 border-slate-300 dark:border-slate-600 rounded-xl
                        focus:border-amber-500 dark:focus:border-amber-400 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900/50
-                       bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-200
-                       placeholder-slate-400 dark:placeholder-slate-500
+                       bg-white dark:bg-gray-700 text-slate-800 dark:text-slate-200
+                       placeholder-slate-400 dark:placeholder-gray-400
                        transition-colors duration-200 resize-none"
               ></textarea>
               <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
@@ -574,8 +574,8 @@
                 @click="submitReview"
                 type="button"
                 :disabled="!isReviewValid"
-                class="flex-1 px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600
-                       text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg
+                class="flex-1 px-6 py-3 bg-gradient-to-bl from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600
+                       text-gray-900 dark:text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg
                        disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none
                        hover:scale-105 active:scale-95 disabled:hover:scale-100"
               >
