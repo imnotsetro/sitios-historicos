@@ -98,16 +98,17 @@
               <!-- Imágenes cargadas -->
               <div v-else>
                 <!-- Imagen de Portada -->
-                <div v-if="coverImage" class="mb-6 rounded-xl overflow-hidden shadow-lg border-2 border-slate-200 dark:border-slate-700">
+                <div v-if="coverImage" class="mb-6 rounded-xl overflow-hidden shadow-lg border-2 border-slate-200 dark:border-slate-700 cursor-pointer group"
+                   @click="openImageModal(coverImage)">
                   <img
                     :src="coverImage.url"
                     :alt="coverImage.alt"
-                    class="w-full h-64 md:h-96 object-cover hover:scale-105 transition-transform duration-500"
+                    class="w-full h-64 md:h-96 object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div class="bg-slate-50 dark:bg-slate-700 px-4 py-3 border-t border-slate-200 dark:border-slate-600">
                     <p class="text-sm text-slate-600 dark:text-slate-300 italic">{{ coverImage.caption }}</p>
                   </div>
-                </div>
+              </div>
 
                 <!-- Carrusel de Imágenes -->
                 <div v-if="carouselImages.length > 0" class="relative">
@@ -119,7 +120,7 @@
                         :key="index"
                         class="min-w-full"
                       >
-                        <div class="relative group">
+                        <div class="relative group cursor-pointer" @click="openImageModal(image)">
                           <img
                             :src="image.url"
                             :alt="image.alt"
@@ -416,7 +417,7 @@
               <div class="flex items-start justify-between mb-4">
                 <div class="flex items-center gap-3">
                   <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-full
-                             flex items-center justify-center text-gray-800 font-bold text-lg">
+                             flex items-center justify-center text-gray-800 dark:text-white font-bold text-lg">
                     {{ getInitials(review.user_name) }}
                   </div>
                   <div>
@@ -586,6 +587,34 @@
         </div>
       </div>
     </transition>
+    <!-- Modal de Imagen Ampliada -->
+    <transition name="modal">
+      <div v-if="showImageModal && selectedImage"
+           class="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm"
+           @click.self="closeImageModal">
+        <div class="relative max-w-7xl w-full max-h-[90vh]">
+          <!-- Botón cerrar -->
+          <button
+            @click="closeImageModal"
+            class="absolute -top-12 right-0 p-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors z-10"
+          >
+            <font-awesome-icon :icon="['fas', 'times']" class="w-6 h-6 text-white" />
+          </button>
+
+          <!-- Imagen -->
+          <div class="bg-gray-100 dark:bg-gray-800 rounded-2xl overflow-hidden shadow-2xl">
+            <img
+              :src="selectedImage.url"
+              :alt="selectedImage.alt"
+              class="w-full h-auto max-h-[80vh] object-contain"
+            />
+            <div v-if="selectedImage.caption" class="p-4 bg-slate-50 dark:bg-slate-700">
+              <p class="text-slate-700 dark:text-slate-300 text-center">{{ selectedImage.caption }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -639,6 +668,22 @@ const newReview = ref({
 
 // Estado de favoritos
 const isFavorite = ref(false)
+
+// Estado para modal de imagen ampliada
+const showImageModal = ref(false)
+const selectedImage = ref(null)
+
+// Función para abrir imagen en grande
+const openImageModal = (image) => {
+  selectedImage.value = image
+  showImageModal.value = true
+}
+
+// Función para cerrar modal de imagen
+const closeImageModal = () => {
+  showImageModal.value = false
+  selectedImage.value = null
+}
 
 const nextImage = () => {
   currentImageIndex.value = (currentImageIndex.value + 1) % carouselImages.value.length
