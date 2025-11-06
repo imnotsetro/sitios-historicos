@@ -30,6 +30,10 @@ class Config:
     REDIRECT_URI = 'http://localhost:5000/auth/callback'
     FRONTEND_URL = 'http://localhost:5173'
 
+    JWT_SECRET_KEY=values.get('JWT_SECRET_KEY')
+    JWT_TOKEN_LOCATION = ["cookies"]
+    JWT_ACCESS_COOKIE_NAME="access_token_cookie"
+
 class ProductionConfig(Config):
     ENV = 'production'
     DEBUG = False

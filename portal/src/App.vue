@@ -190,12 +190,12 @@ onMounted(() => {
 });
 
 const loginWithGoogle = () => {
-  window.location.href = import.meta.env.VITE_API_URL + "/auth/google";
+  window.location.href = import.meta.env.VITE_API_URL + "/api/auth";
 };
 
 const logout = async () => {
   try {
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/logout`, {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/logout`, {
       method: 'POST',
       credentials: 'include'
     });

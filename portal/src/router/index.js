@@ -18,7 +18,7 @@ const router = createRouter({
       component: () => import('../views/AboutView.vue'),
     },
     {
-      path: '/auth',
+      path: '/api',
       component: HomeView,
       children: [
         { path: 'login-error', component: () => import('../views/LoginErrorView.vue') },

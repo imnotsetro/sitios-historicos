@@ -21,6 +21,7 @@ from app.controllers.tag import tag_bp
 from app.services.minio.storage import storage
 from src.web.extensions import oauth
 from flask_cors import CORS
+from flask_jwt_extended import JWTManager
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -33,6 +34,14 @@ def create_app(env="development", static_folder="../../static"):
 
     init_db(app)
     storage.init_app(app)
+    app.config["JWT_SECRET_KEY"] = app.config.get("SECRET_KEY")
+    app.config["JWT_TOKEN_LOCATION"] = ["cookies"]
+    app.config["JWT_ALGORITHM"] = ["HS256"]
+    app.config["JWT_COOKIE_SECURE"] = False  # True si usás HTTPS
+    app.config["JWT_COOKIE_SAMESITE"] = "Lax"  # o "None" si el front está en otro dominio
+    app.config["JWT_ACCESS_COOKIE_PATH"] = "/api/auth"
+    app.config["JWT_COOKIE_CSRF_PROTECT"] = False  # solo para desarrollo
+    jwt = JWTManager(app)
 
     s = Session()
     s.init_app(app)
@@ -111,9 +120,9 @@ def create_app(env="development", static_folder="../../static"):
             public_endpoints = [
                 'loginController.login',
                 'loginController.logout',
-                'loginController.login_google',
-                'loginController.auth_callback',
-                'loginController.get_user'
+                'google_login_controller.api.auth',
+                'google_login_controller.api.callback',
+                'google_login_controller.api.get_user'
             ]
             if request.endpoint in public_endpoints:
                 return None
@@ -164,4 +173,7 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(historic_site_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(tag_bp)
+    from app.controllers.auth.google_login import google_login_bp
+    app.register_blueprint(google_login_bp)
+
     return app

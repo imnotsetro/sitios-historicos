@@ -3,13 +3,16 @@ import axios from "axios";
 
 export const useUserStore = defineStore("user", {
   state: () => ({
-    user: null, // { name, email, picture }
+    user: {}, // { name, email, picture }
+    isLoggedIn: false,
   }),
   actions: {
+
+
     async fetchUser() {
       try {
         const response = await axios.get(
-          import.meta.env.VITE_API_URL + "/auth/user",
+          import.meta.env.VITE_API_URL + "/api/user",
           { withCredentials: true }
         );
         this.user = response.data;
@@ -19,7 +22,7 @@ export const useUserStore = defineStore("user", {
     },
     logout() {
       this.user = null;
-      window.location.href = import.meta.env.VITE_API_URL + "/auth/logout";
+      window.location.href = import.meta.env.VITE_API_URL + "/api/logout";
     },
   },
 });
