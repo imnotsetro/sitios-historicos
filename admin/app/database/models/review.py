@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Integer, DateTime, ForeignKey, select, UniqueConstraint, Text, and_
+from sqlalchemy import String, Integer, DateTime, ForeignKey, select, UniqueConstraint, Text, and_ , or_
 
 from app.database.database import db, Base
 
@@ -273,6 +273,124 @@ class Review(Base):
             data['site_name'] = self.get_site_name()
 
         return data
+
+    @classmethod
+    def search_reviews(cls, text: str = None, status: str = None, site_id: int = None,
+                       rating: int = None, date_from: datetime = None, date_to: datetime = None,
+                       page: int = 1, per_page: int = 25,
+                       order_by: str = 'created_at', order_direction: str = 'desc',include_deleted: bool = False,force_limit: bool = True, user_email: str = None  ):
+
+        from app.database.models.public_user import PublicUser
+        from app.database.models.review_status import ReviewStatus
+        import math
+
+        # Preparar execution_options
+        exec_options = {"include_deleted": True} if include_deleted else {}
+
+        stmt = select(cls)
+
+        # Join con usuario para búsqueda por texto
+        if text or user_email:
+            stmt = stmt.join(PublicUser)
+
+
+        conditions  = []
+
+        if text:
+            text_filter = f'%{text.strip()}%'
+
+            conditions.append(
+                or_(
+                    PublicUser.email.ilike(f'%{text_filter}%'),
+                    PublicUser.name.ilike(f'%{text_filter}%')
+                )
+            )
+        # Filtro explícito por email
+        if user_email:
+            email_filter = f'%{user_email.strip()}%'
+            conditions.append(PublicUser.email.ilike(email_filter))
+
+        if status:
+            status_obj = ReviewStatus.find_by_name(status.lower())
+            if status_obj:
+                conditions.append(cls.status_id == status_obj.id)
+
+        if site_id:
+            conditions.append(cls.historic_site_id == site_id)
+
+        if rating:
+            conditions.append(cls.rating == rating)
+
+        if date_from:
+            conditions.append(cls.created_at >= date_from)
+
+        if date_to:
+            conditions.append(cls.created_at <= date_to)
+
+        if conditions:
+            stmt = stmt.where(and_(*conditions))
+
+        stmt = stmt.distinct()
+
+        # Aplicar orden
+        if order_by == 'rating':
+            stmt = stmt.order_by(
+                cls.rating.desc() if order_direction == 'desc' else cls.rating.asc()
+            )
+        else:  # default: created_at
+            stmt = stmt.order_by(
+                cls.created_at.desc() if order_direction == 'desc' else cls.created_at.asc()
+            )
+
+
+        if force_limit:
+            per_page = min(per_page, 25)
+
+        # Contar registros únicos
+        from sqlalchemy import func
+        count_stmt = select(func.count(func.distinct(cls.id)))
+
+        if conditions:
+            count_stmt = count_stmt.where(and_(*conditions))
+
+
+
+        # Obtener total de resultados
+        total = db.session.execute(count_stmt, execution_options=exec_options).scalar()
+
+        offset = (page - 1) * per_page
+
+        # Obtener página actual
+        stmt = stmt.limit(per_page).offset(offset)
+        itens = db.session.execute(stmt, execution_options=exec_options).scalars().all()
+
+        class SimplePagination:
+            def __init__(self, items, page, per_page, total):
+                self.items = items
+                self.page = page
+                self.per_page = per_page
+                self.total = total
+                self.pages = math.ceil(total / per_page) if per_page > 0 else 0
+                self.has_prev = page > 1
+                self.has_next = page < self.pages
+                self.prev_num = page - 1 if self.has_prev else None
+                self.next_num = page + 1 if self.has_next else None
+                self.first = (page - 1) * per_page + 1 if total > 0 else 0
+                self.last = min(page * per_page, total)
+
+            def iter_pages(self, left_edge=2, left_current=2, right_current=3, right_edge=2):
+                """Genera números de página para la paginación"""
+                last = 0
+                for num in range(1, self.pages + 1):
+                    if (num <= left_edge or
+                            (num >= self.page - left_current and num <= self.page + right_current) or
+                            num > self.pages - right_edge):
+                        if last + 1 != num:
+                            yield None
+                        yield num
+                        last = num
+
+        return SimplePagination(itens, page, per_page, total)
 
     def __repr__(self) -> str:
         return f'<Review {self.id} - Rating: {self.rating} - Status: {self.status.name if self.status else "N/A"}>'
