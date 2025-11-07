@@ -6,7 +6,7 @@
 
         <div class="flex justify-between p-4 border-b border-slate-200">
           <p class="text-sm text-indigo-500 font-medium text-left">Hero (opcional)</p>
-          <template v-if="!userStore.user">
+          <template v-if="!isLoggedIn">
             <button
               @click="loginWithGoogle"
               class="px-6 py-2 bg-red-500 text-white font-semibold rounded-full shadow-md
@@ -24,7 +24,7 @@
               />
               <span class="text-slate-700 font-medium">{{ userStore.user.name }}</span>
               <button
-                @click="logout"
+                @click="handleLogout"
                 class="px-4 py-2 bg-slate-200 rounded-full hover:bg-slate-300 transition"
               >
                 Cerrar sesión
@@ -180,36 +180,20 @@
   </div>
 </template>
 <script setup>
-import { onMounted } from "vue";
 import { useUserStore } from "@/stores/user";
+import { storeToRefs} from "pinia";
 
 const userStore = useUserStore();
 
-onMounted(() => {
-  userStore.fetchUser(); // chequea si hay sesión activa al cargar
-});
+//Acceso reactivo a state y getters
+const { isLoggedIn, user } = storeToRefs(userStore);
 
 const loginWithGoogle = () => {
   window.location.href = import.meta.env.VITE_API_URL + "/api/auth";
+  userStore.loginSuccess();
 };
 
-const logout = async () => {
-  try {
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/logout`, {
-      method: 'POST',
-      credentials: 'include'
-    });
-
-    if (response.ok) {
-      userStore.user = null; // limpiamos el usuario en el store
-      // Opcional: recargamos o redirigimos al home
-      window.location.href = '/';
-    } else {
-      console.error("Error al cerrar sesión:", response.status);
-    }
-  } catch (err) {
-    console.error("Error en logout:", err);
-  }
+const handleLogout = () => {
+  userStore.logoutUser();
 };
-
 </script>

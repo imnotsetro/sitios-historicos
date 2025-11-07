@@ -1,28 +1,39 @@
 import { defineStore } from "pinia";
-import axios from "axios";
+import { apiService } from "../api";
 
 export const useUserStore = defineStore("user", {
   state: () => ({
     user: {}, // { name, email, picture }
     isLoggedIn: false,
   }),
+  getters: {
+    isLoggedIn: (state) => state.isLoggedIn,
+    user: (state) => state.user,
+  },
   actions: {
-
-
+    async loginSuccess () {
+      await this.fetchUser();
+    },
     async fetchUser() {
       try {
-        const response = await axios.get(
-          import.meta.env.VITE_API_URL + "/api/user",
-          { withCredentials: true }
+        const { data } = await apiService.get(
+          import.meta.env.VITE_API_URL + "/api/user"
         );
-        this.user = response.data;
+        this.user = data;
+        this.isLoggedIn = true;
       } catch (error) {
-        this.user = null; // No hay sesión
+        console.error('Error al cargar datos del usuario: ',error);
+        //Si falla la carga (ej: JWT expirado), se fuerza el logout
+        this.logoutUserState();
       }
     },
-    logout() {
-      this.user = null;
-      window.location.href = import.meta.env.VITE_API_URL + "/api/logout";
+    async logoutUser() {
+      await apiService.get('/api/logout');
+      this.logoutUserState();
     },
+    logoutUserState() {
+      this.isLoggedIn = false;
+      this.user = {};
+    }
   },
 });
