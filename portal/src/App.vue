@@ -18,7 +18,7 @@
           <template v-else>
             <div class="flex items-center gap-4">
               <img
-                :src="userStore.user.picture"
+                :src="userStore.user.avatar"
                 alt="Avatar"
                 class="w-10 h-10 rounded-full border"
               />
@@ -182,11 +182,16 @@
 <script setup>
 import { useUserStore } from "@/stores/user";
 import { storeToRefs} from "pinia";
+import { onMounted } from 'vue'
 
 const userStore = useUserStore();
 
 //Acceso reactivo a state y getters
 const { isLoggedIn, user } = storeToRefs(userStore);
+
+onMounted(() => {
+  userStore.checkAuth()
+})
 
 const loginWithGoogle = () => {
   window.location.href = import.meta.env.VITE_API_URL + "/api/auth";

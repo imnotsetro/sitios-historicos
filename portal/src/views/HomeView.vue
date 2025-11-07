@@ -11,7 +11,7 @@
 import TheWelcome from '../components/TheWelcome.vue'
 const loginWithGoogle = () => {
   // Redirige al backend Flask para iniciar OAuth con Google
-  window.location.href = import.meta.env.VITE_API_URL + "/api/auth";
+  window.location.href = "/api/auth";
 };
 console.log("HomeView cargado");
 </script>

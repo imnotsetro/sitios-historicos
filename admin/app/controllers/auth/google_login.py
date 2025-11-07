@@ -16,7 +16,7 @@ def login_jwt():
     redirect_uri = url_for("google_login_controller.auth_callback", _external=True, _scheme="http")
     return google.authorize_redirect(redirect_uri)
 
-@google_login_bp.route("/callback")
+@google_login_bp.route("/auth/callback")
 def auth_callback():
     google = oauth.create_client("google")
     error = request.args.get("error")
@@ -31,14 +31,17 @@ def auth_callback():
                 user.update(user_info.get('name'), user_info.get('email'), user_info.get('picture'))
 
             # Creacion de JWT cookie
-            access_token = create_access_token(identity=user.id)
-            #frontend_url = current_app.config.get("FRONTEND_URL", "http://localhost:5173")
+            access_token = create_access_token(identity=str(user.id))
+            print(f"Token creado: {access_token[:20]}...")
 
-            #response = redirect(frontend_url)
-            response = jsonify()
+            frontend_url = current_app.config.get("FRONTEND_URL", "http://localhost:5173")
+            print(f"Redirigiendo a: {frontend_url}")
 
+            response = make_response(redirect(frontend_url))
             set_access_cookies(response, access_token)
-            return response, 201
+
+            print(f"Headers de respuesta: {response.headers}")
+            return response
 
         except Exception as e:
             print("Error en auth_callback:", e)
@@ -55,7 +58,7 @@ def auth_callback():
 def get_user():
    current_user = get_jwt_identity()
    user = PublicUser.find_by_id(current_user)
-   response = jsonify(user)
+   response = jsonify(user.to_dict())
    return response, 200
 
 @google_login_bp.get('/logout')

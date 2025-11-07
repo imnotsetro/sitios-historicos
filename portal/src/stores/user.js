@@ -1,39 +1,33 @@
-import { defineStore } from "pinia";
-import { apiService } from "../api";
+// stores/user.js
+import { defineStore } from 'pinia'
+import axios from 'axios'
 
-export const useUserStore = defineStore("user", {
+export const useUserStore = defineStore('user', {
   state: () => ({
-    user: {}, // { name, email, picture }
-    isLoggedIn: false,
+    user: null,
   }),
+  
   getters: {
-    isLoggedIn: (state) => state.isLoggedIn,
-    user: (state) => state.user,
+    isLoggedIn: (state) => state.user !== null,
   },
+  
   actions: {
-    async loginSuccess () {
-      await this.fetchUser();
-    },
-    async fetchUser() {
+    async checkAuth() {
       try {
-        const { data } = await apiService.get(
-          import.meta.env.VITE_API_URL + "/api/user"
-        );
-        this.user = data;
-        this.isLoggedIn = true;
+        const response = await axios.get(import.meta.env.VITE_API_URL + '/api/user')
+        this.user = response.data
       } catch (error) {
-        console.error('Error al cargar datos del usuario: ',error);
-        //Si falla la carga (ej: JWT expirado), se fuerza el logout
-        this.logoutUserState();
+        this.user = null
       }
     },
+    
     async logoutUser() {
-      await apiService.get('/api/logout');
-      this.logoutUserState();
-    },
-    logoutUserState() {
-      this.isLoggedIn = false;
-      this.user = {};
+      try {
+        await axios.get(import.meta.env.VITE_API_URL + '/api/logout')
+        this.user = null
+      } catch (error) {
+        console.error('Error al cerrar sesión:', error)
+      }
     }
-  },
-});
+  }
+})

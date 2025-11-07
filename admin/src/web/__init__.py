@@ -36,11 +36,12 @@ def create_app(env="development", static_folder="../../static"):
     storage.init_app(app)
     app.config["JWT_SECRET_KEY"] = app.config.get("SECRET_KEY")
     app.config["JWT_TOKEN_LOCATION"] = ["cookies"]
-    app.config["JWT_ALGORITHM"] = ["HS256"]
-    app.config["JWT_COOKIE_SECURE"] = False  # True si usás HTTPS
+    app.config["JWT_ALGORITHM"] = "HS256"
+    app.config["JWT_COOKIE_SECURE"] = env == "production"
     app.config["JWT_COOKIE_SAMESITE"] = "Lax"  # o "None" si el front está en otro dominio
-    app.config["JWT_ACCESS_COOKIE_PATH"] = "/api/auth"
+    app.config["JWT_COOKIE_PATH"] = "/"
     app.config["JWT_COOKIE_CSRF_PROTECT"] = False  # solo para desarrollo
+    app.config['JWT_COOKIE_DOMAIN'] = 'localhost'  # Sin puerto
     jwt = JWTManager(app)
 
     s = Session()
