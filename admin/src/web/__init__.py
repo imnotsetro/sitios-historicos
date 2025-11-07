@@ -1,11 +1,13 @@
 from authlib.integrations.flask_client import OAuth
 from flask import Flask, render_template, redirect, url_for, request, abort, session
 from datetime import datetime
+from flask_cors import CORS
 
 from flask_session import Session
 
 from app.config import config
 from app.controllers.database.reset_db import reset_db_bp
+from app.controllers.review import review_bp
 from app.database.database import init_db, db
 from app.database.models import User
 from app.database.models import FeatureFlag as feature_flag
@@ -19,13 +21,14 @@ from src.web.handlers.error import register_error_handlers
 from src.web.handlers.error import register_error_handlers
 from app.controllers.tag import tag_bp
 from app.services.minio.storage import storage
+from app.controllers.api import api_bp
 from src.web.extensions import oauth
-from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
+    CORS(app, resources="/api/*")
 
     input_filters.register_template_filters(app)
     text_filters.register_template_filters(app)
@@ -117,15 +120,8 @@ def create_app(env="development", static_folder="../../static"):
 
         # En caso de no estar logueado
         if 'user_id' not in session:
-            # Permitir acceso a rutas exentas, que no requieren login (públicas o parte del flujo OAuth)
-            public_endpoints = [
-                'loginController.login',
-                'loginController.logout',
-                'google_login_controller.api.auth',
-                'google_login_controller.api.callback',
-                'google_login_controller.api.get_user'
-            ]
-            if request.endpoint in public_endpoints:
+            # Permitir acceso a rutas exentas
+            if request.endpoint in ['loginController.login']:
                 return None
             # Otras rutas, a casa pete
             else:
@@ -174,6 +170,8 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(historic_site_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(tag_bp)
+    app.register_blueprint(api_bp)
+    app.register_blueprint(review_bp)
     from app.controllers.auth.google_login import google_login_bp
     app.register_blueprint(google_login_bp)
 

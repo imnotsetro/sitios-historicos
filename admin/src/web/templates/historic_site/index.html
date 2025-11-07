@@ -392,6 +392,22 @@
                  rounded-xl p-5 hover:shadow-lg transition-all"
                  {% if not s.deleted %}onclick='window.location="{{ url_for("historic_site.show", site_id=s.id) }}"'{% endif %}>
               <div class="flex items-start justify-between gap-4">
+                <!-- Miniatura de portada -->
+                <div class="flex-shrink-0" onclick="event.stopPropagation()">
+                  {% set cover = s.get_cover_image() %}
+                  {% if cover %}
+                    <img src="{{ cover.url }}"
+                         alt="Portada de {{ s.name }}"
+                         class="w-24 h-24 object-cover rounded-lg border-2 border-gray-300 dark:border-gray-600 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                         onclick='window.location="{{ url_for("historic_site.show", site_id=s.id) }}"'>
+                  {% else %}
+                    <div class="w-24 h-24 flex flex-col items-center justify-center bg-gray-200 dark:bg-gray-700 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400">
+                      <i class="fas fa-image text-2xl mb-1"></i>
+                      <span class="text-xs font-medium">Sin portada</span>
+                    </div>
+                  {% endif %}
+                </div>
+
                 <!-- Columna principal: Nombre y ubicación -->
                 <div class="flex-1 min-w-0">
                   <h3 class="font-bold text-gray-900 dark:text-white text-lg mb-2">{{ s.name }}</h3>
@@ -522,6 +538,22 @@
                rounded-xl p-4 hover:shadow-lg transition-all"
                {% if not s.deleted %}onclick='window.location="{{ url_for("historic_site.show", site_id=s.id) }}"'{% endif %}>
               <div class="flex items-start justify-between gap-3">
+                <!-- Miniatura de portada -->
+                <div class="flex-shrink-0" onclick="event.stopPropagation()">
+                  {% set cover = s.get_cover_image() %}
+                  {% if cover %}
+                    <img src="{{ cover.url }}"
+                         alt="Portada de {{ s.name }}"
+                         class="w-20 h-20 object-cover rounded-lg border-2 border-gray-300 dark:border-gray-600 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                         onclick='window.location="{{ url_for("historic_site.show", site_id=s.id) }}"'>
+                  {% else %}
+                    <div class="w-20 h-20 flex flex-col items-center justify-center bg-gray-200 dark:bg-gray-700 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400">
+                      <i class="fas fa-image text-xl mb-0.5"></i>
+                      <span class="text-[10px] font-medium">Sin portada</span>
+                    </div>
+                  {% endif %}
+                </div>
+
                 <!-- Información principal -->
                 <div class="flex-1 min-w-0">
                   <div class="flex items-start justify-between mb-2">
@@ -635,6 +667,23 @@
                {% endif %}
                rounded-xl p-5 hover:shadow-lg transition-all"
                {% if not s.deleted %}onclick='window.location="{{ url_for("historic_site.show", site_id=s.id) }}"'{% endif %}>
+
+                <!-- Miniatura de portada -->
+                <div class="flex justify-center mb-3" onclick="event.stopPropagation()">
+                  {% set cover = s.get_cover_image() %}
+                  {% if cover %}
+                    <img src="{{ cover.url }}"
+                         alt="Portada de {{ s.name }}"
+                         class="w-full h-40 object-cover rounded-lg border-2 border-gray-300 dark:border-gray-600 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                         onclick='window.location="{{ url_for("historic_site.show", site_id=s.id) }}"'>
+                  {% else %}
+                    <div class="w-full h-40 flex flex-col items-center justify-center bg-gray-200 dark:bg-gray-700 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400">
+                      <i class="fas fa-image text-4xl mb-2"></i>
+                      <span class="text-sm font-medium">Sin portada</span>
+                    </div>
+                  {% endif %}
+                </div>
+
                 <div class="flex justify-between items-start mb-3">
                   <h3 class="font-bold text-gray-900 dark:text-white text-lg flex-1">{{ s.name }}</h3>
                   {% if s.is_visible %}
@@ -753,6 +802,23 @@
                {% endif %}
                rounded-xl p-4 hover:shadow-lg transition-all"
                {% if not s.deleted %}onclick='window.location="{{ url_for("historic_site.show", site_id=s.id) }}"'{% endif %}>
+
+                <!-- Miniatura de portada -->
+                <div class="flex justify-center mb-3" onclick="event.stopPropagation()">
+                  {% set cover = s.get_cover_image() %}
+                  {% if cover %}
+                    <img src="{{ cover.url }}"
+                         alt="Portada de {{ s.name }}"
+                         class="w-full h-32 object-cover rounded-lg border-2 border-gray-300 dark:border-gray-600 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                         onclick='window.location="{{ url_for("historic_site.show", site_id=s.id) }}"'>
+                  {% else %}
+                    <div class="w-full h-32 flex flex-col items-center justify-center bg-gray-200 dark:bg-gray-700 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400">
+                      <i class="fas fa-image text-3xl mb-1"></i>
+                      <span class="text-xs font-medium">Sin portada</span>
+                    </div>
+                  {% endif %}
+                </div>
+
                 <div class="flex justify-between items-start mb-3">
                   <h3 class="font-bold text-gray-900 dark:text-white flex-1 pr-2">{{ s.name }}</h3>
                   {% if s.is_visible %}
@@ -831,7 +897,7 @@
                     {% endif %}
                   {% else %}
                     {% if can_delete %}
-                    <div onclick="openDeleteModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')" class="flex-1">
+                    <div onclick="openRestoreModal({{ s.id }}, '{{ s.name|replace("'", "\\'") }}')" class="flex-1">
                       {% from 'macros/buttons.html' import button_red %}
                       {{ button_red(text="Eliminar", type="button", icon_left="fas fa-trash", alt="Eliminar", width="w-full justify-center text-sm !m-0") }}
                     </div>

@@ -1,5 +1,5 @@
 <!-- Sidebar -->
-<aside id="default-sidebar" class="fixed top-0 left-0 z-40 w-64 h-screen transition-transform -translate-x-full lg:translate-x-0" aria-label="Sidebar">
+<aside id="default-sidebar" class="fixed top-0 left-0 z-40 w-64 h-dvh transition-transform -translate-x-full lg:translate-x-0" aria-label="Sidebar">
     <div class="flex flex-col overflow-y-hidden py-4 px-3 h-full bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700 transition-colors duration-200">
         <!-- Logo en el sidebar -->
         <div class="flex items-center mb-5 pb-4 border-b border-gray-200 dark:border-gray-700 transition-colors duration-200">
@@ -62,7 +62,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="#"
+                    <a href="{{ url_for('review.index') }}"
                        class="flex items-center p-3 text-sm font-medium rounded-lg transition-all duration-200
                               text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border-l-4 border-transparent hover:border-gray-300 dark:hover:border-gray-600">
                         <div class="w-10 h-10 flex items-center justify-center rounded-lg mr-3 bg-gray-100 dark:bg-gray-700">
