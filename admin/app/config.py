@@ -32,7 +32,14 @@ class Config:
 
     JWT_SECRET_KEY=values.get('JWT_SECRET_KEY')
     JWT_TOKEN_LOCATION = ["cookies"]
-    JWT_ACCESS_COOKIE_NAME="access_token_cookie"
+    JWT_ACCESS_COOKIE_NAME="jwt_access_token"
+
+    JWT_ALGORITHM = "HS256"
+    JWT_COOKIE_SECURE = False  # True si usás HTTPS
+    JWT_COOKIE_SAMESITE = "Lax"  # o "None" si el front está en otro dominio
+
+    JWT_COOKIE_CSRF_PROTECT = False  # solo para desarrollo
+
 
 class ProductionConfig(Config):
     ENV = 'production'
@@ -47,15 +54,18 @@ class ProductionConfig(Config):
 
     REDIRECT_URI = 'https://grupo04.proyecto2025.linti.unlp.edu.ar/login/callback'
     FRONTEND_URL = 'https://grupo04.proyecto2025.linti.unlp.edu.ar'
+    JWT_ACCESS_COOKIE_PATH = FRONTEND_URL+"/api/auth"
 
 class DevelopmentConfig(Config):
     ENV = 'development'
     DEBUG = True
     FLASK_DEBUG = 1
+    JWT_ACCESS_COOKIE_PATH = "http://localhost:5000/api/auth"
 
 class TestingConfig(Config):
     TESTING = True
     ENV = 'testing'
+    JWT_ACCESS_COOKIE_PATH = "http://localhost:5000/api/auth"
 
 config = {
     'production': ProductionConfig,

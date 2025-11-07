@@ -19,13 +19,14 @@ from src.web.handlers.error import register_error_handlers
 from src.web.handlers.error import register_error_handlers
 from app.controllers.tag import tag_bp
 from app.services.minio.storage import storage
-from src.web.extensions import oauth
+from src.web.extensions import oauth, jwt
 from flask_cors import CORS
-from flask_jwt_extended import JWTManager
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
+
+    jwt.init_app(app)
 
     input_filters.register_template_filters(app)
     text_filters.register_template_filters(app)
@@ -34,14 +35,6 @@ def create_app(env="development", static_folder="../../static"):
 
     init_db(app)
     storage.init_app(app)
-    app.config["JWT_SECRET_KEY"] = app.config.get("SECRET_KEY")
-    app.config["JWT_TOKEN_LOCATION"] = ["cookies"]
-    app.config["JWT_ALGORITHM"] = ["HS256"]
-    app.config["JWT_COOKIE_SECURE"] = False  # True si usás HTTPS
-    app.config["JWT_COOKIE_SAMESITE"] = "Lax"  # o "None" si el front está en otro dominio
-    app.config["JWT_ACCESS_COOKIE_PATH"] = "/api/auth"
-    app.config["JWT_COOKIE_CSRF_PROTECT"] = False  # solo para desarrollo
-    jwt = JWTManager(app)
 
     s = Session()
     s.init_app(app)
@@ -57,6 +50,10 @@ def create_app(env="development", static_folder="../../static"):
         server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
         client_kwargs={"scope": "openid email profile"},
     )
+
+    @jwt.user_identity_loader
+    def user_identity_lookup(identity):
+        return identity
 
     @app.context_processor
     def inject_user_data():

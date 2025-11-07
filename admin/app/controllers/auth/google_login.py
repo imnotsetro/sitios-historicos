@@ -1,11 +1,12 @@
+import traceback
+
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort, current_app, jsonify, \
     make_response
 from flask_jwt_extended import create_access_token, set_access_cookies, get_jwt_identity, jwt_required, \
     unset_jwt_cookies
 
 from app.database.models import PublicUser
-from src.web.extensions import oauth
-
+from src.web.extensions import oauth, jwt
 
 google_login_bp = Blueprint("google_login_controller", __name__, url_prefix="/api")
 
@@ -22,9 +23,10 @@ def auth_callback():
     error = request.args.get("error")
     if error is None:
         try:
-            google.authorize_access_token()
+            token = google.authorize_access_token()
             user_info = google.get("https://openidconnect.googleapis.com/v1/userinfo").json()
             user = PublicUser.find_by_email(user_info.get('email'))
+
             if user is None:
                 user = PublicUser.create(user_info.get('name'), user_info.get('email'),user_info.get('picture'))
             else:
@@ -32,13 +34,9 @@ def auth_callback():
 
             # Creacion de JWT cookie
             access_token = create_access_token(identity=user.id)
-            #frontend_url = current_app.config.get("FRONTEND_URL", "http://localhost:5173")
-
-            #response = redirect(frontend_url)
-            response = jsonify()
-
+            response = jsonify({"user": user.to_dict()})
             set_access_cookies(response, access_token)
-            return response, 201
+            return response, 200
 
         except Exception as e:
             print("Error en auth_callback:", e)
@@ -48,15 +46,14 @@ def auth_callback():
         print(f"Error en autenticación con Google: {error}")
         # Redirigir al front con mensaje de error
         frontend_url = current_app.config.get("FRONTEND_URL", "http://localhost:5173")
-        return redirect(f"{frontend_url}/login-error?error={error}")
+        return redirect(f"{frontend_url}/login-error")
 
 @google_login_bp.get("/user")
 @jwt_required()
 def get_user():
    current_user = get_jwt_identity()
    user = PublicUser.find_by_id(current_user)
-   response = jsonify(user)
-   return response, 200
+   return jsonify(user.to_dict()), 200
 
 @google_login_bp.get('/logout')
 @jwt_required( )
