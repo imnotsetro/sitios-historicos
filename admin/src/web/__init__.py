@@ -6,6 +6,7 @@ from flask_cors import CORS
 from flask_session import Session
 
 from app.config import config
+from app.controllers.api.auth import api_auth_bp
 from app.controllers.database.reset_db import reset_db_bp
 from app.controllers.review import review_bp
 from app.database.database import init_db, db
@@ -164,7 +165,6 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(tag_bp)
     app.register_blueprint(api_bp)
     app.register_blueprint(review_bp)
-    from app.controllers.auth.google_login import google_login_bp
-    app.register_blueprint(google_login_bp)
+    app.register_blueprint(api_auth_bp)
 
     return app
