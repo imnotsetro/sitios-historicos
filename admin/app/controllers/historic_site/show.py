@@ -3,11 +3,20 @@ from flask import render_template, abort, request, session
 from app.controllers.historic_site import historic_site_bp
 from app.database.models.historic_site import HistoricSite
 from app.database.models.site_history import SiteHistory
+from app.database.models.site_image import SiteImage
 from app.database.models.user import User
 
 
 @historic_site_bp.get("/<int:site_id>")
 def show(site_id):
+    """
+    Muestra los detalles de un sitio histórico
+
+    Incluye:
+    - Información básica del sitio
+    - Imágenes asociadas (ordenadas por display_order)
+    - Historial de cambios (si tiene permisos)
+    """
     # Buscar el sitio histórico por ID
     site = HistoricSite.find(site_id)
     if not site:

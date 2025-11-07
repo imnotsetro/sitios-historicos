@@ -1,5 +1,6 @@
 from flask import Flask, render_template, redirect, url_for, request, abort, session
 from datetime import datetime
+from flask_cors import CORS
 
 from flask_session import Session
 
@@ -17,10 +18,13 @@ from app.controllers.auth.login import login_bp
 from src.web.handlers.error import register_error_handlers
 from src.web.handlers.error import register_error_handlers
 from app.controllers.tag import tag_bp
+from app.services.minio.storage import storage
+from app.controllers.api import api_bp
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
+    CORS(app, resources="/api/*")
 
     input_filters.register_template_filters(app)
     text_filters.register_template_filters(app)
@@ -28,10 +32,10 @@ def create_app(env="development", static_folder="../../static"):
     register_error_handlers(app)
 
     init_db(app)
+    storage.init_app(app)
 
     s = Session()
     s.init_app(app)
-
     @app.context_processor
     def inject_user_data():
         logged_in = 'user_id' in session
@@ -140,5 +144,6 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(historic_site_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(tag_bp)
+    app.register_blueprint(api_bp)
 
     return app
