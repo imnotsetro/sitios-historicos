@@ -1,6 +1,6 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Integer, DateTime, ForeignKey, select, UniqueConstraint, Text, and_
+from sqlalchemy import String, Integer, DateTime, ForeignKey, select, UniqueConstraint, Text, and_, or_, func
 
 from app.database.database import db, Base
 
@@ -156,7 +156,6 @@ class Review(Base):
             return False, "Ya tienes una reseña para este sitio"
 
         # Rate limit: máximo 5 reseñas por día
-        from sqlalchemy import func
         today = datetime.now(timezone.utc).date()
         today_start = datetime.combine(today, datetime.min.time(), timezone.utc)
 
@@ -174,6 +173,126 @@ class Review(Base):
             return False, "Has alcanzado el límite de 5 reseñas por día"
 
         return True, ""
+
+    @classmethod
+    def get_filtered_reviews(cls, filters: dict = None, sort_by: str = 'date',
+                             sort_order: str = 'desc', page: int = 1, per_page: int = 25) -> dict:
+        """
+        Obtiene reseñas con filtros, ordenamiento y paginación
+
+        Args:
+            filters: Diccionario con filtros opcionales:
+                - status (str): Nombre del estado ('pendiente', 'aceptada', 'rechazada')
+                - site (int): ID del sitio histórico
+                - rating (int): Calificación (1-5)
+                - date_from (str): Fecha desde (formato 'YYYY-MM-DD')
+                - date_to (str): Fecha hasta (formato 'YYYY-MM-DD')
+                - user (str): Buscar por email o nombre de usuario
+            sort_by: Campo para ordenar ('date' o 'rating')
+            sort_order: Dirección del orden ('asc' o 'desc')
+            page: Número de página
+            per_page: Resultados por página
+
+        Returns:
+            Diccionario con:
+                - reviews: Lista de objetos Review
+                - total_reviews: Total de reseñas encontradas
+                - total_pages: Total de páginas disponibles
+        """
+        from app.database.models.review_status import ReviewStatus
+        from app.database.models.public_user import PublicUser
+
+        filters = filters or {}
+
+        # Query base
+        stmt = select(cls)
+        filter_conditions = []
+
+        # Filtro por estado
+        if filters.get('status'):
+            status = ReviewStatus.find_by_name(filters['status'].lower())
+            if status:
+                filter_conditions.append(cls.status_id == status.id)
+
+        # Filtro por sitio
+        if filters.get('site'):
+            filter_conditions.append(cls.historic_site_id == filters['site'])
+
+        # Filtro por calificación
+        if filters.get('rating'):
+            filter_conditions.append(cls.rating == filters['rating'])
+
+        # Filtro por fecha desde
+        if filters.get('date_from'):
+            try:
+                date_from_obj = datetime.strptime(filters['date_from'], '%Y-%m-%d')
+                filter_conditions.append(cls.created_at >= date_from_obj)
+            except ValueError:
+                pass
+
+        # Filtro por fecha hasta
+        if filters.get('date_to'):
+            try:
+                date_to_obj = datetime.strptime(filters['date_to'], '%Y-%m-%d')
+                # Incluir el día
+                date_to_obj = date_to_obj + timedelta(days=1)
+                filter_conditions.append(cls.created_at < date_to_obj)
+            except ValueError:
+                pass
+
+        # Filtro por usuario (busca en email y nombre del public_user)
+        if filters.get('user'):
+            stmt = stmt.join(cls.public_user)
+            filter_conditions.append(
+                or_(
+                    PublicUser.email.ilike(f'%{filters["user"]}%'),
+                    PublicUser.name.ilike(f'%{filters["user"]}%')
+                )
+            )
+
+        # Aplicar todos los filtros
+        if filter_conditions:
+            stmt = stmt.where(and_(*filter_conditions))
+
+        # Aplicar ordenamiento
+        if sort_by == 'rating':
+            stmt = stmt.order_by(cls.rating.asc() if sort_order == 'asc' else cls.rating.desc())
+        else:  # date
+            stmt = stmt.order_by(cls.created_at.asc() if sort_order == 'asc' else cls.created_at.desc())
+
+        # Contar total de resultados
+        count_stmt = select(func.count()).select_from(stmt.subquery())
+        total_reviews = db.session.execute(count_stmt).scalar()
+
+        # Aplicar paginación
+        offset = (page - 1) * per_page
+        stmt = stmt.limit(per_page).offset(offset)
+
+        # Ejecutar query
+        reviews = db.session.execute(stmt).scalars().all()
+
+        # Calcular información de paginación
+        total_pages = (total_reviews + per_page - 1) // per_page
+
+        return {
+            'reviews': reviews,
+            'total_reviews': total_reviews,
+            'total_pages': total_pages
+        }
+
+    @classmethod
+    def get_all_sites_for_filter(cls):
+        """
+        Obtiene todos los sitios históricos ordenados por nombre
+        Para usar en filtros de selección
+
+        Returns:
+            Lista de objetos HistoricSite
+        """
+        from app.database.models.historic_site import HistoricSite
+
+        stmt = select(HistoricSite).order_by(HistoricSite.name)
+        return db.session.execute(stmt).scalars().all()
 
     def update(self, rating: int | None = None, comment: str | None = None):
         """Actualiza una reseña"""

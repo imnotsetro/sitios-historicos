@@ -1,0 +1,437 @@
+{% extends "layout.html" %}
+
+{% block title %}Detalle de Reseña{% endblock %}
+
+{% block content %}
+<section class="py-8 sm:py-12 lg:py-16">
+  <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
+
+    <!-- Botón volver -->
+    <div class="mb-6">
+      <a href="{{ url_for('review.index') }}"
+         class="inline-flex items-center text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
+        <i class="fa fa-arrow-left mr-2"></i>
+        Volver al listado
+      </a>
+    </div>
+
+    <!-- Header con estado -->
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="text-2xl flex items-center justify-center w-12 h-12">
+          <i class="fas fa-star text-amber-500"></i>
+        </div>
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white">
+          Detalle de Reseña
+        </h1>
+      </div>
+
+      <!-- Estado Badge -->
+      <div class="flex-shrink-0">
+        {% if review.is_pending() %}
+          <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300">
+            <i class="fa fa-clock mr-2"></i> Pendiente de revisión
+          </span>
+        {% elif review.is_accepted() %}
+          <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
+            <i class="fa fa-check mr-2"></i> Aceptada
+          </span>
+        {% elif review.is_rejected() %}
+          <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">
+            <i class="fa fa-times mr-2"></i> Rechazada
+          </span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Card principal -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+
+      <!-- Información del usuario -->
+      <div class="bg-gradient-to-r from-amber-50 to-amber-100 dark:from-gray-700 dark:to-gray-700 px-6 py-5 border-b border-gray-200 dark:border-gray-600">
+        <div class="flex items-center gap-4">
+          <div class="flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white text-xl font-bold">
+            {{ review.get_user_name()[0] if review.get_user_name() else '?' }}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+              {{ review.get_user_name() }}
+            </h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+              {{ review.public_user.email if review.public_user else 'Email no disponible' }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenido principal -->
+      <div class="p-6 space-y-6">
+
+        <!-- Grid de información básica -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <!-- Sitio Histórico -->
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+              <i class="fa fa-map-marker text-amber-500"></i>
+              <span>Sitio Histórico</span>
+            </div>
+            <p class="text-lg font-semibold text-gray-900 dark:text-white">
+              {{ review.get_site_name() }}
+            </p>
+          </div>
+
+          <!-- Calificación -->
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+              <i class="fa fa-star text-amber-500"></i>
+              <span>Calificación</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1">
+                {% for i in range(review.rating) %}
+                  <i class="fas fa-star text-amber-400 text-xl"></i>
+                {% endfor %}
+                {% for i in range(5 - review.rating) %}
+                  <i class="far fa-star text-gray-300 dark:text-gray-600 text-xl"></i>
+                {% endfor %}
+              </div>
+              <span class="text-lg font-semibold text-gray-900 dark:text-white">{{ review.rating }}/5</span>
+            </div>
+          </div>
+
+          <!-- Fecha de creación -->
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+              <i class="fa fa-calendar text-amber-500"></i>
+              <span>Fecha de creación</span>
+            </div>
+            <p class="text-base text-gray-900 dark:text-white">
+              {{ review.created_at.strftime('%d/%m/%Y %H:%M') }}
+            </p>
+          </div>
+
+          <!-- Última actualización -->
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+              <i class="fa fa-clock text-amber-500"></i>
+              <span>Última actualización</span>
+            </div>
+            <p class="text-base text-gray-900 dark:text-white">
+              {{ review.updated_at.strftime('%d/%m/%Y %H:%M') }}
+            </p>
+          </div>
+
+        </div>
+
+        <!-- Comentario completo -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+            <i class="fa fa-comment text-amber-500"></i>
+            <span>Comentario de la reseña</span>
+          </div>
+          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-600">
+            <p class="text-base text-gray-800 dark:text-gray-200 leading-relaxed whitespace-pre-wrap">{{ review.comment }}</p>
+          </div>
+          <p class="text-xs text-gray-500 dark:text-gray-400">
+            {{ review.comment|length }} caracteres
+          </p>
+        </div>
+
+        <!-- Motivo de rechazo (si está rechazada) -->
+        {% if review.is_rejected() and review.rejection_reason %}
+        <div class="space-y-3 bg-red-50 dark:bg-red-900/10 rounded-lg p-4 border border-red-200 dark:border-red-800">
+          <div class="flex items-center gap-2 text-sm font-medium text-red-800 dark:text-red-400 uppercase tracking-wide">
+            <i class="fa fa-exclamation-circle text-red-600 dark:text-red-500"></i>
+            <span>Motivo del rechazo</span>
+          </div>
+          <p class="text-base text-red-900 dark:text-red-300 leading-relaxed">
+            {{ review.rejection_reason }}
+          </p>
+        </div>
+        {% endif %}
+
+      </div>
+
+      <!-- Acciones -->
+      <div class="bg-gray-50 dark:bg-gray-900 px-6 py-4 border-t border-gray-200 dark:border-gray-700">
+        <div class="flex flex-col sm:flex-row gap-3">
+
+          {% if review.is_pending() %}
+            <!-- Aceptar -->
+            <form method="post" class="js-confirm flex-1"
+                  data-action="Accept"
+                  data-name="{{ review.get_user_name() }}"
+                  data-site="{{ review.get_site_name() }}"
+                  action="{{ url_for('review.accept', review_id=review.id) }}">
+              <button type="submit"
+                      class="w-full text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800">
+                <i class="fa fa-check mr-2"></i> Aceptar Reseña
+              </button>
+            </form>
+
+            <!-- Rechazar -->
+            <button type="button"
+                    class="js-reject-btn flex-1 text-white bg-amber-600 hover:bg-amber-700 focus:ring-4 focus:ring-amber-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-amber-500 dark:hover:bg-amber-600 dark:focus:ring-amber-700"
+                    data-review-id="{{ review.id }}"
+                    data-user-name="{{ review.get_user_name() }}"
+                    data-site-name="{{ review.get_site_name() }}">
+              <i class="fa fa-times mr-2"></i> Rechazar Reseña
+            </button>
+          {% endif %}
+
+          <!-- Eliminar -->
+          <form method="post" class="js-confirm flex-1"
+                data-action="Delete"
+                data-name="{{ review.get_user_name() }}"
+                data-site="{{ review.get_site_name() }}"
+                action="{{ url_for('review.delete', review_id=review.id) }}">
+            <button type="submit"
+                    class="w-full text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">
+              <i class="fa fa-trash mr-2"></i> Eliminar Reseña
+            </button>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Modal de confirmación genérico -->
+  <div id="popup-modal" tabindex="-1" aria-hidden="true" class="bg-gray-900/50 hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="relative p-4 w-full max-w-md">
+      <div class="relative p-4 text-center bg-white rounded-lg shadow-lg dark:bg-gray-700">
+        <button id="cancelX" type="button"
+                class="absolute top-3 end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900
+                       rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center
+                       dark:hover:bg-gray-600 dark:hover:text-white">
+          <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+          </svg>
+          <span class="sr-only">Cerrar</span>
+        </button>
+
+        <div class="p-4 md:p-5 text-center">
+          <svg class="mx-auto mb-4 text-gray-400 w-12 h-12 dark:text-gray-200" aria-hidden="true"
+               xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
+            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+          </svg>
+          <h3 id="confirmTitle" class="mb-2 text-lg font-semibold text-gray-900 dark:text-gray-100">
+            Confirmar acción
+          </h3>
+          <p id="confirmText" class="mb-5 text-sm text-gray-500 dark:text-gray-400">
+            ¿Seguro que quieres continuar?
+          </p>
+          <div class="inline-flex gap-3">
+            <button id="confirmBtn" type="button"
+                    class="text-white bg-red-600 hover:bg-red-800 focus:ring-4 focus:outline-none
+                           focus:ring-red-300 dark:focus:ring-red-800 font-medium rounded-lg text-sm
+                           inline-flex items-center px-5 py-2.5 text-center">
+              Confirmar
+            </button>
+            <button id="cancelBtn" type="button"
+                    class="py-2.5 px-5 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg
+                           border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10
+                           focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800
+                           dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para rechazar con motivo -->
+  <div id="reject-modal" tabindex="-1" aria-hidden="true" class="bg-gray-900/50 hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="relative p-4 w-full max-w-md">
+      <div class="relative bg-white rounded-lg shadow-lg dark:bg-gray-700">
+        <button id="rejectCancelX" type="button"
+                class="absolute top-3 end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900
+                       rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center
+                       dark:hover:bg-gray-600 dark:hover:text-white">
+          <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+          </svg>
+          <span class="sr-only">Cerrar</span>
+        </button>
+
+        <div class="p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+              <i class="fa fa-times text-amber-600 dark:text-amber-400 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+              Rechazar Reseña
+            </h3>
+          </div>
+
+          <form id="rejectForm" method="post">
+            <div class="mb-4">
+              <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                Usuario: <span id="rejectUserName" class="font-medium text-gray-900 dark:text-white"></span>
+              </p>
+              <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                Sitio: <span id="rejectSiteName" class="font-medium text-gray-900 dark:text-white"></span>
+              </p>
+
+              <label for="rejection_reason" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                Motivo del rechazo <span class="text-red-500">*</span>
+              </label>
+              <textarea id="rejection_reason" name="rejection_reason" rows="4" required
+                        maxlength="200"
+                        class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-amber-500 focus:border-amber-500 dark:bg-gray-600 dark:border-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-amber-500 dark:focus:border-amber-500"
+                        placeholder="Explica por qué se rechaza esta reseña (máximo 200 caracteres)"></textarea>
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                <span id="charCount">0</span>/200 caracteres
+              </p>
+            </div>
+
+            <div class="flex gap-3">
+              <button type="submit"
+                      class="flex-1 text-white bg-amber-600 hover:bg-amber-700 focus:ring-4 focus:outline-none focus:ring-amber-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-amber-500 dark:hover:bg-amber-600 dark:focus:ring-amber-700">
+                <i class="fa fa-ban mr-1"></i> Rechazar
+              </button>
+              <button type="button" id="rejectCancelBtn"
+                      class="flex-1 text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700">
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<script>
+  // ====== Modal de confirmación genérico ======
+  const modalEl = document.getElementById('popup-modal');
+  const confirmTitle = document.getElementById('confirmTitle');
+  const confirmText = document.getElementById('confirmText');
+  const confirmBtn = document.getElementById('confirmBtn');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const cancelX = document.getElementById('cancelX');
+
+  const ModalCtor = window.Modal || (window.flowbite && window.flowbite.Modal);
+  const modal = (ModalCtor && modalEl) ? new ModalCtor(modalEl, { backdrop: 'dynamic' }) : null;
+  const showModal = () => modal ? modal.show() : modalEl.classList.remove('hidden');
+  const hideModal = () => modal ? modal.hide() : modalEl.classList.add('hidden');
+
+  let formToSubmit = null;
+
+  document.querySelectorAll('form.js-confirm').forEach(form => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formToSubmit = form;
+
+      const action = form.dataset.action;
+      const name = form.dataset.name || '';
+      const site = form.dataset.site || '';
+
+      if (action === 'Delete') {
+        confirmTitle.textContent = 'Eliminar Reseña';
+        confirmText.textContent = `¿Seguro que quieres eliminar la reseña de ${name} para el sitio ${site}?`;
+        confirmBtn.textContent = 'Eliminar';
+        confirmBtn.classList.remove('bg-green-700', 'hover:bg-green-800', 'focus:ring-green-300', 'dark:focus:ring-green-800');
+        confirmBtn.classList.add('bg-red-600', 'hover:bg-red-800', 'focus:ring-red-300', 'dark:focus:ring-red-800');
+      } else if (action === 'Accept') {
+        confirmTitle.textContent = 'Aceptar Reseña';
+        confirmText.textContent = `¿Seguro que quieres aceptar la reseña de ${name} para el sitio ${site}?`;
+        confirmBtn.textContent = 'Aceptar';
+        confirmBtn.classList.remove('bg-red-600', 'hover:bg-red-800', 'focus:ring-red-300', 'dark:focus:ring-red-800');
+        confirmBtn.classList.add('bg-green-700', 'hover:bg-green-800', 'focus:ring-green-300', 'dark:focus:ring-green-800');
+      }
+
+      showModal();
+    }, { passive: false });
+  });
+
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', () => {
+      formToSubmit = null;
+      hideModal();
+    });
+  }
+
+  if (cancelX) {
+    cancelX.addEventListener('click', () => {
+      formToSubmit = null;
+      hideModal();
+    });
+  }
+
+  confirmBtn.addEventListener('click', () => {
+    if (!formToSubmit) return;
+    confirmBtn.disabled = true;
+    try {
+      formToSubmit.submit();
+    } finally {
+      setTimeout(() => {
+        confirmBtn.disabled = false;
+        hideModal();
+      }, 300);
+    }
+  });
+
+  // ====== Modal de rechazo con motivo ======
+  const rejectModalEl = document.getElementById('reject-modal');
+  const rejectForm = document.getElementById('rejectForm');
+  const rejectUserName = document.getElementById('rejectUserName');
+  const rejectSiteName = document.getElementById('rejectSiteName');
+  const rejectionReason = document.getElementById('rejection_reason');
+  const charCount = document.getElementById('charCount');
+  const rejectCancelBtn = document.getElementById('rejectCancelBtn');
+  const rejectCancelX = document.getElementById('rejectCancelX');
+
+  const rejectModal = (ModalCtor && rejectModalEl) ? new ModalCtor(rejectModalEl, { backdrop: 'dynamic' }) : null;
+  const showRejectModal = () => rejectModal ? rejectModal.show() : rejectModalEl.classList.remove('hidden');
+  const hideRejectModal = () => {
+    if (rejectModal) {
+      rejectModal.hide();
+    } else {
+      rejectModalEl.classList.add('hidden');
+    }
+    rejectionReason.value = '';
+    charCount.textContent = '0';
+  };
+
+  // Contador de caracteres
+  if (rejectionReason && charCount) {
+    rejectionReason.addEventListener('input', () => {
+      charCount.textContent = rejectionReason.value.length;
+    });
+  }
+
+  // Abrir modal de rechazo
+  document.querySelectorAll('.js-reject-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const reviewId = btn.dataset.reviewId;
+      const userName = btn.dataset.userName;
+      const siteName = btn.dataset.siteName;
+
+      rejectUserName.textContent = userName;
+      rejectSiteName.textContent = siteName;
+      rejectForm.action = `/review/${reviewId}/reject`;
+
+      showRejectModal();
+    });
+  });
+
+  // Cerrar modal de rechazo
+  if (rejectCancelBtn) {
+    rejectCancelBtn.addEventListener('click', hideRejectModal);
+  }
+
+  if (rejectCancelX) {
+    rejectCancelX.addEventListener('click', hideRejectModal);
+  }
+</script>
+
+{% endblock %}
