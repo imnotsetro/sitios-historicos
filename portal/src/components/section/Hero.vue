@@ -1,5 +1,5 @@
 <template>
-  <div class="dark:bg-slate-800">
+  <div class="bg-slate-50 dark:bg-slate-800">
     <div class="w-full container mx-auto">
       <div class="relative min-h-[700px] flex overflow-hidden">
         <!-- Video de fondo con máscara radial -->
@@ -9,15 +9,15 @@
             loop
             muted
             playsinline
-            class="w-full h-full bg-white object-cover"
+            class="w-full h-full bg-slate-50 dark:bg-slate-800 object-cover"
           >
             <source :src="backgroundVideo" type="video/webm" />
           </video>
           <!-- Overlay oscuro -->
           <div class="absolute inset-0 bg-black/30 dark:bg-black/50"></div>
           <!-- Máscara radial desde la derecha -->
-          <div class="absolute inset-0 bg-gradient-to-t from-20% lg:bg-gradient-to-l from-white dark:from-slate-800 via-transparent to-transparent"></div>
-          <div class="absolute inset-0 bg-radial-[at_50%_100%] lg:bg-radial-[at_100%_50%] from-20% via-80% to-90% from-white dark:from-slate-800 via-transparent to-transparent"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-20% lg:bg-gradient-to-l from-slate-50 dark:from-slate-800 via-transparent to-transparent"></div>
+          <div class="absolute inset-0 bg-radial-[at_50%_100%] lg:bg-radial-[at_100%_50%] from-20% via-80% to-90% from-slate-50 dark:from-slate-800 via-transparent to-transparent"></div>
         </div>
 
         <!-- Contenido -->
