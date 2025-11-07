@@ -1314,7 +1314,11 @@ def create_historic_sites_with_history():
         else:
             print("  ⚠️  No se pueden crear reseñas: faltan sitios o usuarios públicos")
 
-        # 4. Commit
+        # 4. Crear imágenes para sitios históricos
+        print("\n🖼️  Creando imágenes para sitios históricos...")
+        create_site_images(all_sites)
+
+        # 5. Commit
         db.session.commit()
         print("\n✨ TODOS los datos iniciales creados exitosamente")
 
@@ -1642,7 +1646,6 @@ def create_site_images(historic_sites):
     image_base_urls = [
         "https://images.unsplash.com/photo-1555881400-74d7acaacd8b",  # Arquitectura histórica
         "https://images.unsplash.com/photo-1564760055775-d63b17a55c44",  # Monumento
-        "https://images.unsplash.com/photo-1577495508326-19a1e1a49e2e",  # Edificio antiguo
         "https://images.unsplash.com/photo-1566073771259-6a8506099945",  # Sitio histórico
         "https://images.unsplash.com/photo-1518709268805-4e9042af9f23",  # Castillo
         "https://images.unsplash.com/photo-1533929736458-ca588d08c8be",  # Ruinas
@@ -1682,6 +1685,7 @@ def create_site_images(historic_sites):
 
             try:
                 image = SiteImage(
+                    title=f"Imagen {i + 1}",
                     url=url,
                     description=description,
                     display_order=i,
