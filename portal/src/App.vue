@@ -41,13 +41,4 @@ const { isLoggedIn, user } = storeToRefs(userStore);
 onMounted(() => {
   userStore.checkAuth()
 })
-
-const loginWithGoogle = () => {
-  window.location.href = import.meta.env.VITE_API_URL + "/api/auth";
-  userStore.loginSuccess();
-};
-
-const handleLogout = () => {
-  userStore.logoutUser();
-};
 </script>
