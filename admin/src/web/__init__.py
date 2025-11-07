@@ -28,7 +28,6 @@ from flask_jwt_extended import JWTManager
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
-    CORS(app, resources="/api/*")
 
     input_filters.register_template_filters(app)
     text_filters.register_template_filters(app)
@@ -37,14 +36,7 @@ def create_app(env="development", static_folder="../../static"):
 
     init_db(app)
     storage.init_app(app)
-    app.config["JWT_SECRET_KEY"] = app.config.get("SECRET_KEY")
-    app.config["JWT_TOKEN_LOCATION"] = ["cookies"]
-    app.config["JWT_ALGORITHM"] = "HS256"
-    app.config["JWT_COOKIE_SECURE"] = env == "production"
-    app.config["JWT_COOKIE_SAMESITE"] = "Lax"  # o "None" si el front está en otro dominio
-    app.config["JWT_COOKIE_PATH"] = "/"
-    app.config["JWT_COOKIE_CSRF_PROTECT"] = False  # solo para desarrollo
-    app.config['JWT_COOKIE_DOMAIN'] = 'localhost'  # Sin puerto
+
     jwt = JWTManager(app)
 
     s = Session()
