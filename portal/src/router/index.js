@@ -33,6 +33,14 @@ const router = createRouter({
         { path: 'logout', component: HomeView }
       ]
     },
+    {
+      path: '/sites/index',
+      name: 'index',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/SiteIndexView.vue')
+    },
   ],
 })
 

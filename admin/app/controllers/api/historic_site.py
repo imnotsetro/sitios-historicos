@@ -3,6 +3,10 @@ from app.controllers.api import api_bp
 from app.database.models.historic_site import HistoricSite
 from app.database.models.review import Review
 from app.database.models.site_image import SiteImage
+from app.database.models.city import City
+from app.database.models.tag import Tag
+from app.database.models.province import Province
+
 
 @api_bp.get('/site/get')
 def get_site():
@@ -121,6 +125,89 @@ def get_images():
         return jsonify(images_dict), 200
     except Exception as e:
         print(f"Error en get_images: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
+
+
+@api_bp.get('/site/get/index')
+def get_site_index():
+    '''Consulta y devuelve una lista paginada de sitios históricos con filtros.'''
+    # Parámetros de paginación
+    page = int(request.args.get('page', 1))
+    per_page = int(request.args.get('per_page', 12))
+
+    # Parámetros de filtros
+    text = request.args.get('text', None)
+    city = request.args.get('city', None)
+    province_id = request.args.get('province_id', None)
+    tags_param = request.args.get('tags', None)
+    favorites = request.args.get('favorites', 'false').lower() == 'true'
+
+    # Procesar tags (vienen como string separado por comas)
+    tags = None
+    if tags_param:
+        try:
+            tags = [int(tag_id) for tag_id in tags_param.split(',') if tag_id.strip()]
+        except ValueError:
+            pass
+
+    # Convertir province_id a int si existe
+    if province_id:
+        try:
+            province_id = int(province_id)
+        except ValueError:
+            province_id = None
+
+    try:
+        # Obtener datos para los selectores
+        province_list = Province.get_all()
+        tags_list = Tag.get_all_tags()
+
+        # Realizar búsqueda con filtros
+        pagination = HistoricSite.search_sites(
+            text=text,
+            city=city,
+            province_id=province_id,
+            tags=tags,
+            page=page,
+            per_page=per_page,
+            is_visible=True  # Solo sitios visibles
+        )
+
+        sitios = pagination.items
+        sitios_dict = [sitio.to_dict(include_relations=True) for sitio in sitios]
+
+        # Agregar imagen de portada
+        for i, sitio in enumerate(sitios_dict):
+            images = SiteImage.find_by_site(sitio['id'])
+            if images:
+                cover_image = next((img for img in images if img.is_cover), images[0])
+                sitios_dict[i]['image_url'] = cover_image.url if hasattr(cover_image,
+                                                                         'url') else cover_image.to_dict().get('url')
+            else:
+                sitios_dict[i]['image_url'] = None
+
+        # Preparar datos de provincias y tags para los selectores
+        provinces_dict = [{'id': p.id, 'name': p.name} for p in province_list]
+        tags_dict = [{'id': t.id, 'name': t.name} for t in tags_list]
+
+        # Construir respuesta con información de paginación y filtros
+        response = {
+            'sites': sitios_dict,
+            'page': pagination.page,
+            'per_page': pagination.per_page,
+            'total': pagination.total,
+            'total_pages': pagination.pages,
+            'has_next': pagination.has_next,
+            'has_prev': pagination.has_prev,
+            'provinces': provinces_dict,
+            'tags': tags_dict
+        }
+
+        return jsonify(response), 200
+    except Exception as e:
+        print(f"Error en get_site_index: {str(e)}")
         import traceback
         traceback.print_exc()
         return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
