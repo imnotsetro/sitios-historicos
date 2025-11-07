@@ -98,7 +98,7 @@ import { useRouter } from 'vue-router'
 // ... (resto del script)
 const router = useRouter()
 const searchQuery = ref('')
-const isLoggedIn = ref(true)
+const isLoggedIn = ref(false)
 const isMenuOpen = ref(false)
 const userMenu = ref(null)
 
