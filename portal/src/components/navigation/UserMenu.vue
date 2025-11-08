@@ -85,11 +85,11 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from "vue"
-import { useUserStore } from "@/stores/user"
+import { useAuthStore } from "@/stores"
 import { storeToRefs } from "pinia"
 
-const userStore = useUserStore()
-const { isLoggedIn, user, isLoading } = storeToRefs(userStore)
+const authStore = useAuthStore()
+const { isLoggedIn, user, isLoading } = storeToRefs(authStore)
 
 const isMenuOpen = ref(false)
 const userMenu = ref(null)
@@ -107,7 +107,7 @@ const closeMenu = () => {
 }
 
 const handleLogout = () => {
-  userStore.logoutUser();
+  authStore.logout();
 };
 
 const handleClickOutside = (event) => {

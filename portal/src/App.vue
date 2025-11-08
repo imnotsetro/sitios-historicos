@@ -29,16 +29,17 @@
 </template>
 <script setup>
 import Navbar from "@/components/navigation/Navbar.vue";
-import { useUserStore } from "@/stores/user";
+import { useAuthStore } from "@/stores";
 import { storeToRefs} from "pinia";
 import { onMounted } from 'vue'
 
-const userStore = useUserStore();
+const authStore = useAuthStore();
 
 //Acceso reactivo a state y getters
-const { isLoggedIn, user } = storeToRefs(userStore);
+const { isLoggedIn, user } = storeToRefs(authStore);
 
 onMounted(() => {
-  userStore.checkAuth()
+  console.log(import.meta.env);
+  authStore.check()
 })
 </script>
