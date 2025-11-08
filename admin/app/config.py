@@ -24,6 +24,21 @@ class Config:
 
     SQLALCHEMY_DATABASE_URI = f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_NAME}"
 
+    GOOGLE_CLIENT_ID = values.get('GOOGLE_CLIENT_ID')
+    GOOGLE_CLIENT_SECRET = values.get('GOOGLE_CLIENT_SECRET')
+
+    REDIRECT_URI = 'http://localhost:5000/auth/callback'
+    FRONTEND_URL = 'http://localhost:5173'
+
+    JWT_SECRET_KEY=values.get('JWT_SECRET_KEY')
+    JWT_TOKEN_LOCATION = ["cookies"]
+    JWT_ACCESS_COOKIE_NAME = "access_token_cookie"
+    JWT_ALGORITHM = "HS256"
+    JWT_COOKIE_SECURE = False
+    JWT_COOKIE_SAMESITE = "Lax"
+    JWT_COOKIE_PATH = "/"
+    JWT_COOKIE_CSRF_PROTECT = False
+
 class ProductionConfig(Config):
     ENV = 'production'
     DEBUG = False
@@ -35,10 +50,18 @@ class ProductionConfig(Config):
 
     SQLALCHEMY_DATABASE_URI = environ.get("DATABASE_URL", Config.SQLALCHEMY_DATABASE_URI)
 
+    REDIRECT_URI = 'https://grupo04.proyecto2025.linti.unlp.edu.ar/login/callback'
+    FRONTEND_URL = 'https://grupo04.proyecto2025.linti.unlp.edu.ar'
+
+    JWT_COOKIE_SECURE = True
+    JWT_COOKIE_CSRF_PROTECT = True
+
 class DevelopmentConfig(Config):
     ENV = 'development'
     DEBUG = True
     FLASK_DEBUG = 1
+
+    JWT_COOKIE_DOMAIN = 'localhost'  # Sin puerto
 
 class TestingConfig(Config):
     TESTING = True

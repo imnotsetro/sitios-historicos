@@ -1,13 +1,13 @@
 <template>
   <div class="relative">
-    <!-- Not logged in -->
+    <div v-if="isLoading" class="w-8 h-8 animate-pulse bg-gray-300 rounded-full"></div>
     <button
-      v-if="!isLoggedIn"
-      @click="$emit('login')"
-      class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+      v-else-if="!isLoggedIn"
+      @click="loginWithGoogle"
+      class="flex items-center space-x-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
     >
-      <font-awesome-icon :icon="['fab', 'google']" />
-      <span class="hidden sm:inline">Login with Google</span>
+      <font-awesome-icon :icon="['fab', 'google']" class="text-red-500" />
+      <span class="text-gray-700 dark:text-gray-200">Iniciar sesión</span>
     </button>
 
     <!-- Logged in -->
@@ -16,18 +16,18 @@
         @click="toggleMenu"
         class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
       >
+        <span class="hidden md:inline text-gray-900 dark:text-white font-medium">
+          {{ user.name }}
+        </span>
         <img
           :src="user.avatar"
           :alt="user.name"
           class="w-8 h-8 rounded-full"
         />
-        <span class="hidden sm:inline text-gray-900 dark:text-white font-medium">
-          {{ user.name }}
-        </span>
         <font-awesome-icon
           icon="chevron-down"
           class="text-gray-600 dark:text-gray-400 text-sm"
-          :class="{ 'rotate-180': showMenu }"
+          :class="{ 'rotate-180': isMenuOpen }"
         />
       </button>
 
@@ -41,7 +41,7 @@
         leave-to-class="transform opacity-0 scale-95"
       >
         <div
-          v-if="showMenu"
+          v-if="isMenuOpen"
           class="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 py-1"
         >
 
@@ -83,46 +83,44 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'UserMenu',
-  props: {
-    isLoggedIn: {
-      type: Boolean,
-      default: false
-    },
-    user: {
-      type: Object,
-      default: () => ({
-        name: '',
-        avatar: ''
-      })
-    }
-  },
-  data() {
-    return {
-      showMenu: false
-    }
-  },
-  methods: {
-    toggleMenu() {
-      this.showMenu = !this.showMenu
-    },
-    handleAction(action) {
-      this.showMenu = false
-      this.$emit('menu-action', action)
-    },
-    handleLogout() {
-      this.showMenu = false
-      this.$emit('logout')
-    }
-  },
-  mounted() {
-    document.addEventListener('click', (e) => {
-      if (!this.$el.contains(e.target)) {
-        this.showMenu = false
-      }
-    })
+<script setup>
+import { ref, onMounted, onUnmounted } from "vue"
+import { useAuthStore } from "@/stores"
+import { storeToRefs } from "pinia"
+
+const authStore = useAuthStore()
+const { isLoggedIn, user, isLoading } = storeToRefs(authStore)
+
+const isMenuOpen = ref(false)
+const userMenu = ref(null)
+
+const loginWithGoogle = () => {
+  window.location.href = import.meta.env.VITE_API_URL + "/api/auth/login"
+}
+
+const toggleMenu = () => {
+  isMenuOpen.value = !isMenuOpen.value
+}
+
+const closeMenu = () => {
+  isMenuOpen.value = false
+}
+
+const handleLogout = () => {
+  authStore.logout();
+};
+
+const handleClickOutside = (event) => {
+  if (userMenu.value && !userMenu.value.contains(event.target)) {
+    closeMenu()
   }
 }
+
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+})
 </script>
