@@ -34,7 +34,7 @@ const router = createRouter({
       ]
     },
     {
-      path: '/sites/index',
+      path: '/site',
       name: 'index',
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
