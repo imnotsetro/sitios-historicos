@@ -130,9 +130,9 @@ def get_images():
         return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
 
 
-@api_bp.get('/site/get/index')
+@api_bp.get('/sites')
 def get_site_index():
-    '''Consulta y devuelve una lista paginada de sitios históricos con filtros.'''
+    '''Consulta y devuelve una lista paginada de sitios históricos con filtros y ordenamiento.'''
     # Parámetros de paginación
     page = int(request.args.get('page', 1))
     per_page = int(request.args.get('per_page', 12))
@@ -143,6 +143,18 @@ def get_site_index():
     province_id = request.args.get('province_id', None)
     tags_param = request.args.get('tags', None)
     favorites = request.args.get('favorites', 'false').lower() == 'true'
+
+    # Parámetros de ordenamiento
+    order_by = request.args.get('order_by', 'created_at')
+    order_direction = request.args.get('order_direction', 'desc').lower()
+
+    # Validar parámetros de ordenamiento
+    valid_order_fields = ['created_at', 'name', 'reviews_average']
+    if order_by not in valid_order_fields:
+        order_by = 'created_at'
+
+    if order_direction not in ['asc', 'desc']:
+        order_direction = 'desc'
 
     # Procesar tags (vienen como string separado por comas)
     tags = None
@@ -164,7 +176,7 @@ def get_site_index():
         province_list = Province.get_all()
         tags_list = Tag.get_all_tags()
 
-        # Realizar búsqueda con filtros
+        # Realizar búsqueda con filtros y ordenamiento
         pagination = HistoricSite.search_sites(
             text=text,
             city=city,
@@ -172,15 +184,18 @@ def get_site_index():
             tags=tags,
             page=page,
             per_page=per_page,
-            is_visible=True  # Solo sitios visibles
+            is_visible=True,  # Solo sitios visibles
+            order_by=order_by,
+            order_direction=order_direction
         )
 
         sitios = pagination.items
         sitios_dict = [sitio.to_dict(include_relations=True) for sitio in sitios]
 
-        # Agregar imagen de portada
-        for i, sitio in enumerate(sitios_dict):
-            images = SiteImage.find_by_site(sitio['id'])
+        # Agregar imagen de portada y estadísticas de reviews
+        for i, sitio in enumerate(sitios):
+            # Imagen de portada
+            images = SiteImage.find_by_site(sitio.id)
             if images:
                 cover_image = next((img for img in images if img.is_cover), images[0])
                 sitios_dict[i]['image_url'] = cover_image.url if hasattr(cover_image,
@@ -188,11 +203,19 @@ def get_site_index():
             else:
                 sitios_dict[i]['image_url'] = None
 
+            # Agregar estadísticas de reviews si no están incluidas
+            if 'reviews_average' not in sitios_dict[i]:
+                sitios_dict[i]['reviews_average'] = sitio.reviews_average if hasattr(sitio,
+                                                                                     'reviews_average') else sitio.get_reviews_average()
+            if 'reviews_count' not in sitios_dict[i]:
+                sitios_dict[i]['reviews_count'] = sitio.reviews_count if hasattr(sitio,
+                                                                                 'reviews_count') else sitio.get_reviews_count()
+
         # Preparar datos de provincias y tags para los selectores
         provinces_dict = [{'id': p.id, 'name': p.name} for p in province_list]
         tags_dict = [{'id': t.id, 'name': t.name} for t in tags_list]
 
-        # Construir respuesta con información de paginación y filtros
+        # Construir respuesta con información de paginación, filtros y ordenamiento
         response = {
             'sites': sitios_dict,
             'page': pagination.page,
@@ -202,7 +225,9 @@ def get_site_index():
             'has_next': pagination.has_next,
             'has_prev': pagination.has_prev,
             'provinces': provinces_dict,
-            'tags': tags_dict
+            'tags': tags_dict,
+            'order_by': order_by,
+            'order_direction': order_direction
         }
 
         return jsonify(response), 200

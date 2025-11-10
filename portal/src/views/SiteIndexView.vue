@@ -1,6 +1,10 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import SiteCard from '@/components/card/SiteCard.vue'
+
+const router = useRouter()
+const route = useRoute()
 
 const sites = ref([])
 const loading = ref(true)
@@ -16,7 +20,9 @@ const filters = ref({
   city: '',
   province_id: null,
   tags: [],
-  favorites: false
+  favorites: false,
+  order_by: 'created_at',
+  order_direction: 'desc'
 })
 
 // Datos para selectores
@@ -24,15 +30,65 @@ const provinces = ref([])
 const availableTags = ref([])
 const showFilters = ref(false)
 
-const fetchSites = async (page = 1) => {
+// Opciones de ordenamiento
+const sortOptions = [
+  { value: 'created_at', label: 'Fecha de registro', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
+  { value: 'name', label: 'Nombre', icon: 'M3 4h13M3 8h9m-9 4h9m5-4v12m0 0l-4-4m4 4l4-4' },
+  { value: 'reviews_average', label: 'Mejor valorados', icon: 'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z' }
+]
+
+// Función para navegar al detalle del sitio
+const goToSiteDetail = (siteId) => {
+  router.push({ name: 'detail', params: { siteId } })
+}
+
+// Inicializar filtros desde URL
+const initFiltersFromURL = () => {
+  const query = route.query
+
+  filters.value.text = query.text || ''
+  filters.value.city = query.city || ''
+  filters.value.province_id = query.province_id ? parseInt(query.province_id) : null
+  filters.value.tags = query.tags ? query.tags.split(',').map(id => parseInt(id)) : []
+  filters.value.favorites = query.favorites === 'true'
+  filters.value.order_by = query.order_by || 'created_at'
+  filters.value.order_direction = query.order_direction || 'desc'
+
+  currentPage.value = query.page ? parseInt(query.page) : 1
+}
+
+// Actualizar URL con filtros actuales
+const updateURL = (resetPage = false) => {
+  const query = {}
+
+  if (resetPage) {
+    currentPage.value = 1
+  }
+
+  // Solo agregar parámetros que tienen valor
+  if (filters.value.text.trim()) query.text = filters.value.text.trim()
+  if (filters.value.city.trim()) query.city = filters.value.city.trim()
+  if (filters.value.province_id) query.province_id = filters.value.province_id.toString()
+  if (filters.value.tags.length > 0) query.tags = filters.value.tags.join(',')
+  if (filters.value.favorites) query.favorites = 'true'
+  if (filters.value.order_by !== 'created_at') query.order_by = filters.value.order_by
+  if (filters.value.order_direction !== 'desc') query.order_direction = filters.value.order_direction
+  if (currentPage.value > 1) query.page = currentPage.value.toString()
+
+  router.push({ query })
+}
+
+const fetchSites = async () => {
   loading.value = true
   error.value = null
 
   try {
     // Construir query params
     const params = new URLSearchParams({
-      page: page.toString(),
-      per_page: perPage.value.toString()
+      page: currentPage.value.toString(),
+      per_page: perPage.value.toString(),
+      order_by: filters.value.order_by,
+      order_direction: filters.value.order_direction
     })
 
     // Agregar filtros si existen
@@ -52,7 +108,8 @@ const fetchSites = async (page = 1) => {
       params.append('favorites', 'true')
     }
 
-    const response = await fetch(`http://localhost:5000/api/site/get/index?${params}`)
+    // CORRECCIÓN: Agregar el ? antes de los parámetros
+    const response = await fetch(`http://localhost:5000/api/sites?${params}`)
 
     if (!response.ok) {
       throw new Error('Error al cargar los sitios históricos')
@@ -78,7 +135,8 @@ const fetchSites = async (page = 1) => {
 
 const goToPage = (page) => {
   if (page >= 1 && page <= totalPages.value && page !== currentPage.value) {
-    fetchSites(page)
+    currentPage.value = page
+    updateURL()
   }
 }
 
@@ -95,7 +153,7 @@ const prevPage = () => {
 }
 
 const applyFilters = () => {
-  fetchSites(1) // Volver a la primera página al aplicar filtros
+  updateURL(true) // Reset page to 1
 }
 
 const clearFilters = () => {
@@ -104,9 +162,16 @@ const clearFilters = () => {
     city: '',
     province_id: null,
     tags: [],
-    favorites: false
+    favorites: false,
+    order_by: 'created_at',
+    order_direction: 'desc'
   }
-  fetchSites(1)
+  updateURL(true)
+}
+
+const toggleSortDirection = () => {
+  filters.value.order_direction = filters.value.order_direction === 'asc' ? 'desc' : 'asc'
+  updateURL(true)
 }
 
 const hasActiveFilters = computed(() => {
@@ -114,7 +179,9 @@ const hasActiveFilters = computed(() => {
          filters.value.city.trim() !== '' ||
          filters.value.province_id !== null ||
          filters.value.tags.length > 0 ||
-         filters.value.favorites
+         filters.value.favorites ||
+         filters.value.order_by !== 'created_at' ||
+         filters.value.order_direction !== 'desc'
 })
 
 // Generar números de página para mostrar
@@ -158,8 +225,15 @@ const pageNumbers = computed(() => {
   return pages
 })
 
+// Watch route changes
+watch(() => route.query, () => {
+  initFiltersFromURL()
+  fetchSites()
+}, { deep: true })
+
 onMounted(() => {
-  fetchSites(1)
+  initFiltersFromURL()
+  fetchSites()
 })
 </script>
 
@@ -201,27 +275,13 @@ onMounted(() => {
           enter-active-class="transition-all duration-300 ease-out"
           leave-active-class="transition-all duration-200 ease-in"
           enter-from-class="opacity-0 max-h-0"
-          enter-to-class="opacity-100 max-h-96"
-          leave-from-class="opacity-100 max-h-96"
+          enter-to-class="opacity-100 max-h-[1000px]"
+          leave-from-class="opacity-100 max-h-[1000px]"
           leave-to-class="opacity-0 max-h-0"
         >
           <div v-if="showFilters" class="mt-6 overflow-hidden">
-            <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-6 border border-gray-200 dark:border-gray-600">
+            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-6 border border-gray-200 dark:border-gray-600">
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-
-                <!-- Búsqueda por texto -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Búsqueda
-                  </label>
-                  <input
-                    v-model="filters.text"
-                    type="text"
-                    placeholder="Buscar por nombre..."
-                    class="w-full px-4 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
-                    @keyup.enter="applyFilters"
-                  />
-                </div>
 
                 <!-- Ciudad -->
                 <div>
@@ -251,6 +311,35 @@ onMounted(() => {
                       {{ province.name }}
                     </option>
                   </select>
+                </div>
+
+                <!-- Ordenar por -->
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Ordenar por
+                  </label>
+                  <div class="flex gap-2">
+                    <select
+                      v-model="filters.order_by"
+                      class="flex-1 px-4 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100"
+                    >
+                      <option v-for="option in sortOptions" :key="option.value" :value="option.value">
+                        {{ option.label }}
+                      </option>
+                    </select>
+                    <button
+                      @click="toggleSortDirection"
+                      class="px-3 py-2 text-sm border rounded-lg transition-colors duration-200 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                      :title="filters.order_direction === 'asc' ? 'Ascendente' : 'Descendente'"
+                    >
+                      <svg v-if="filters.order_direction === 'asc'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                      </svg>
+                      <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                      </svg>
+                    </button>
+                  </div>
                 </div>
 
                 <!-- Tags (multiselección) -->
@@ -341,7 +430,7 @@ onMounted(() => {
           </h3>
           <p class="text-red-600 dark:text-red-400 mb-4">{{ error }}</p>
           <button
-            @click="fetchSites(currentPage)"
+            @click="fetchSites()"
             class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-800 transition-colors duration-200"
           >
             Intentar nuevamente
@@ -384,6 +473,7 @@ onMounted(() => {
             :province="site.province"
             :status="site.conservation_status"
             :tags="site.tags || []"
+            @click="goToSiteDetail(site.id)"
           />
         </div>
 
