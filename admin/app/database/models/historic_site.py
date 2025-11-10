@@ -1204,15 +1204,43 @@ class HistoricSite(Base):
                      date_to: datetime = None, is_visible: bool = None,
                      page: int = 1, per_page: int = 25,
                      order_by: str = 'created_at', order_direction: str = 'desc', force_limit: bool = True,
-                     include_deleted: bool = False):  # ← Nuevo parámetro
-        """Búsqueda avanzada de sitios históricos"""
+                     include_deleted: bool = False):
+        """Búsqueda avanzada de sitios históricos con ordenamiento mejorado"""
         import math
         from app.database.models.city import City
+        from app.database.models.review_status import ReviewStatus
 
         # Preparar execution_options
         exec_options = {"include_deleted": True} if include_deleted else {}
 
-        stmt = select(cls)
+        # Si ordenamos por reviews, necesitamos agregar las subconsultas
+        if order_by == 'reviews_average':
+            # Obtener el ID del status 'aceptada'
+            accepted_status_id = (
+                select(ReviewStatus.id)
+                .where(ReviewStatus.name == 'aceptada')
+                .scalar_subquery()
+            )
+
+            # Subconsulta para el promedio de reviews
+            reviews_avg_subq = (
+                select(func.coalesce(func.avg(Review.rating), 0.0))
+                .where(
+                    and_(
+                        Review.historic_site_id == cls.id,
+                        Review.status_id == accepted_status_id
+                    )
+                )
+                .correlate(cls)
+                .scalar_subquery()
+                .label('reviews_avg')
+            )
+
+            # Select con la subconsulta
+            stmt = select(cls, reviews_avg_subq)
+        else:
+            stmt = select(cls)
+
         conditions = []
 
         # Flag para saber si ya hicimos join con City
@@ -1273,6 +1301,9 @@ class HistoricSite(Base):
                 stmt = stmt.join(City, cls.city_id == City.id)
                 city_joined = True
             order_column = City.name
+        elif order_by == 'reviews_average':
+            # Usar la subconsulta que ya agregamos
+            order_column = reviews_avg_subq
         else:
             order_column = getattr(cls, order_by, cls.created_at)
 
@@ -1285,7 +1316,6 @@ class HistoricSite(Base):
             per_page = min(per_page, 25)
 
         # Contar registros únicos
-        from sqlalchemy import func
         count_stmt = select(func.count(func.distinct(cls.id)))
 
         count_city_joined = False
@@ -1313,7 +1343,18 @@ class HistoricSite(Base):
 
         # Ejecutar query principal con execution_options
         stmt = stmt.limit(per_page).offset(offset)
-        items = db.session.execute(stmt, execution_options=exec_options).scalars().all()
+
+        # Procesar resultados según si ordenamos por reviews o no
+        if order_by == 'reviews_average':
+            results = db.session.execute(stmt, execution_options=exec_options).all()
+            items = []
+            for row in results:
+                site = row[0]
+                # Cachear el promedio de reviews para evitar consultas adicionales
+                site._reviews_average = float(row[1]) if row[1] else 0.0
+                items.append(site)
+        else:
+            items = db.session.execute(stmt, execution_options=exec_options).scalars().all()
 
         class SimplePagination:
             def __init__(self, items, page, per_page, total):
