@@ -908,8 +908,6 @@ const submitReview = async () => {
       loadAverageRating(),
       checkUserCanReview()
     ])
-
-    alert('¡Reseña enviada exitosamente! Será revisada por un administrador antes de publicarse.')
   }
   catch (err) {
     console.error('Error al enviar reseña:', err)
