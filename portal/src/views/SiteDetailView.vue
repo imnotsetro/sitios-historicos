@@ -364,12 +364,17 @@
           <div class="mt-6">
             <button
               @click="showReviewModal = true"
+              :disabled="!isLoggedIn || !canUserReview"
               class="w-full md:w-auto px-6 py-3 bg-amber-100 hover:bg-amber-200 text-amber-600 dark:bg-blue-950 dark:hover:bg-blue-800 dark:text-blue-100 font-semibold
                      rounded-xl transition-all duration-300 hover:shadow-lg hover:scale-105 active:scale-95
+                     disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100
                      flex items-center justify-center gap-2"
+              :title="getReviewButtonTitle()"
             >
               <font-awesome-icon :icon="['fas', 'pen-to-square']" class="w-5 h-5" />
-              Escribir una reseña
+              <span v-if="!isLoggedIn">Inicia sesión para escribir una reseña</span>
+              <span v-else-if="!canUserReview">Ya tienes una reseña para este sitio</span>
+              <span v-else>Escribir una reseña</span>
             </button>
           </div>
         </div>
@@ -410,9 +415,31 @@
             <div
               v-for="review in reviews"
               :key="review.id"
-              class="border border-slate-200 dark:border-slate-700 rounded-xl p-5 hover:shadow-md transition-shadow duration-300
-                     bg-gradient-to-br from-white to-slate-50 dark:from-slate-800 dark:to-slate-750"
+              :class="[
+                'border rounded-xl p-5 transition-shadow duration-300',
+                review.is_own && review.status !== 'aceptada'
+                  ? 'border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-900/10'
+                  : 'border-slate-200 dark:border-slate-700 hover:shadow-md bg-gradient-to-br from-white to-slate-50 dark:from-slate-800 dark:to-slate-750'
+              ]"
             >
+              <!-- Badge de estado (solo para reseñas propias no aceptadas) -->
+              <div v-if="review.is_own && review.status !== 'aceptada'" class="mb-3">
+                <span
+                  :class="[
+                    'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold',
+                    review.status === 'pendiente'
+                      ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border border-yellow-300 dark:border-yellow-700'
+                      : 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border border-red-300 dark:border-red-700'
+                  ]"
+                >
+                  <font-awesome-icon
+                    :icon="['fas', review.status === 'pendiente' ? 'clock' : 'times-circle']"
+                    class="w-4 h-4"
+                  />
+                  {{ review.status === 'pendiente' ? 'Pendiente de aprobación' : 'Rechazada' }}
+                </span>
+              </div>
+
               <!-- Header de la reseña -->
               <div class="flex items-start justify-between mb-4">
                 <div class="flex items-center gap-3">
@@ -421,7 +448,10 @@
                     {{ getInitials(review.user_name) }}
                   </div>
                   <div>
-                    <h4 class="font-semibold text-slate-800 dark:text-slate-200">{{ review.user_name }}</h4>
+                    <h4 class="font-semibold text-slate-800 dark:text-slate-200">
+                      {{ review.user_name }}
+                      <span v-if="review.is_own" class="ml-2 text-xs text-indigo-600 dark:text-indigo-400">(Tú)</span>
+                    </h4>
                     <p class="text-sm text-slate-500 dark:text-slate-400">{{ formatDate(review.created_at) }}</p>
                   </div>
                 </div>
@@ -439,9 +469,19 @@
               </div>
 
               <!-- Comentario -->
-              <p class="text-slate-700 dark:text-slate-300 leading-relaxed">
+              <p class="text-slate-700 dark:text-slate-300 leading-relaxed mb-3">
                 {{ review.comment }}
               </p>
+
+              <!-- Motivo de rechazo (solo si está rechazada) -->
+              <div v-if="review.is_own && review.status === 'rechazada' && review.rejection_reason"
+                   class="mt-3 p-3 bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 dark:border-red-400 rounded">
+                <p class="text-sm font-semibold text-red-800 dark:text-red-300 mb-1">
+                  <font-awesome-icon :icon="['fas', 'info-circle']" class="w-4 h-4 mr-1" />
+                  Motivo del rechazo:
+                </p>
+                <p class="text-sm text-red-700 dark:text-red-400">{{ review.rejection_reason }}</p>
+              </div>
             </div>
           </div>
 
@@ -624,6 +664,17 @@ import { useRoute } from 'vue-router'
 import "leaflet/dist/leaflet.css"
 import { LMap, LTileLayer, LMarker, LPopup } from "@vue-leaflet/vue-leaflet"
 import L from 'leaflet'
+import { storeToRefs } from 'pinia'
+import { useAuthStore } from '@/stores'
+
+// Auth Store
+const authStore = useAuthStore()
+const { user, isLoggedIn } = storeToRefs(authStore)
+
+// Estado para controlar si el usuario puede hacer review
+const canUserReview = ref(true)
+const userReviewStatus = ref(null)
+const userReviewId = ref(null)
 
 // Fix para los iconos de Leaflet
 delete L.Icon.Default.prototype._getIconUrl
@@ -661,9 +712,7 @@ const averageRating = ref(null)
 const showReviewModal = ref(false)
 const newReview = ref({
   rating: 0,
-  comment: '',
-  userID: 1,
-  siteID: route.params.siteId
+  comment: ''
 })
 
 // Estado de favoritos
@@ -756,6 +805,46 @@ const displayPages = computed(() => {
   return pages
 })
 
+// Función para obtener el título del botón (tooltip)
+const getReviewButtonTitle = () => {
+  if (!isLoggedIn.value) {
+    return 'Debes iniciar sesión para escribir una reseña'
+  }
+  if (!canUserReview.value) {
+    return 'Ya tienes una reseña para este sitio. Solo puedes tener una reseña por sitio histórico.'
+  }
+  return 'Haz clic para escribir una reseña'
+}
+
+// Función para verificar si el usuario puede hacer una review
+const checkUserCanReview = async () => {
+  if (!isLoggedIn.value || !user.value?.id) {
+    canUserReview.value = false
+    return
+  }
+
+  try {
+    const params = new URLSearchParams()
+    params.append('site_id', route.params.siteId)
+    params.append('user_id', user.value.id)
+
+    const res = await fetch(`http://localhost:5000/api/site/reviews/can-review?${params}`)
+
+    if (!res.ok) {
+      throw new Error(`Error ${res.status}: ${res.statusText}`)
+    }
+
+    const data = await res.json()
+    canUserReview.value = data.can_review
+    userReviewStatus.value = data.existing_status || null
+    userReviewId.value = data.review_id || null
+
+  } catch (err) {
+    console.error('Error al verificar si puede hacer review:', err)
+    canUserReview.value = true // En caso de error, permitir intento
+  }
+}
+
 // Función para alternar favorito
 const toggleFavorite = () => {
   isFavorite.value = !isFavorite.value
@@ -767,21 +856,44 @@ const toggleFavorite = () => {
 const submitReview = async () => {
   if (!isReviewValid.value) return
 
-  console.log('Enviando reseña:', newReview.value)
+  // Validar que el usuario esté autenticado
+  if (!isLoggedIn.value || !user.value?.id) {
+    console.error('Usuario no autenticado')
+    alert('Debes iniciar sesión para escribir una reseña')
+    return
+  }
+
+  const reviewData = {
+    rating: newReview.value.rating,
+    comment: newReview.value.comment,
+    userID: user.value.id,
+    siteID: route.params.siteId
+  }
+
+  console.log('Enviando reseña:', reviewData)
 
   try {
     const options = {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(newReview.value)
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(reviewData)
     }
 
     const res = await fetch('http://localhost:5000/api/site/reviews/create', options)
 
+    // Manejo específico para conflicto (ya existe reseña)
+    if (res.status === 409) {
+      const data = await res.json()
+      alert(`Ya tienes una reseña para este sitio. Solo puedes tener una reseña por sitio histórico.`)
+      showReviewModal.value = false
+      return
+    }
+
     if (!res.ok) {
-      throw new Error(`Error ${res.status}: ${res.statusText}`)
+      const data = await res.json()
+      throw new Error(data.error || `Error ${res.status}: ${res.statusText}`)
     }
 
     const data = await res.json()
@@ -789,9 +901,19 @@ const submitReview = async () => {
     if (data.error) {
       throw new Error(data.error)
     }
+
+    // Recargar las reseñas y verificar estado
+    await Promise.all([
+      loadReviews(1),
+      loadAverageRating(),
+      checkUserCanReview()
+    ])
+
+    alert('¡Reseña enviada exitosamente! Será revisada por un administrador antes de publicarse.')
   }
   catch (err) {
     console.error('Error al enviar reseña:', err)
+    alert(err.message || 'Error al enviar la reseña. Por favor, intenta nuevamente.')
   }
 
   // Resetear y cerrar modal
@@ -840,6 +962,11 @@ const loadReviews = async (page = 1) => {
     const params = new URLSearchParams()
     params.append('site_id', route.params.siteId)
     params.append('page', page)
+
+    // Enviar user_id si está logueado
+    if (isLoggedIn.value && user.value?.id) {
+      params.append('user_id', user.value.id)
+    }
 
     const res = await fetch(`http://localhost:5000/api/site/reviews?${params}`)
 
@@ -971,9 +1098,12 @@ onMounted(async () => {
       }, 100)
     }
 
-    // Cargar calificación promedio y reseñas
-    await loadAverageRating()
-    await loadReviews(1)
+    // Cargar calificación promedio, reseñas y verificar si puede hacer review
+    await Promise.all([
+      loadAverageRating(),
+      loadReviews(1),
+      checkUserCanReview()
+    ])
 
   } catch (err) {
     console.error("Error al obtener el sitio:", err)
