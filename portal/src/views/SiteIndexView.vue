@@ -109,7 +109,7 @@ const fetchSites = async () => {
       params.append('favorites', 'true')
     }
 
-    const response = await apiService.get('api/sites?${params}')
+    const response = await apiService.get('api/sites', { params });
 
     const data = response.data
     sites.value = data.sites
