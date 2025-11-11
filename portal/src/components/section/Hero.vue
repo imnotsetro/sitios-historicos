@@ -69,7 +69,7 @@
                 <!-- Link búsqueda avanzada -->
                 <div class="text-center lg:text-right">
                   <router-link
-                    to="/busqueda-avanzada"
+                    to="/sites"
                     class="inline-flex items-center space-x-2 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors text-sm font-medium group"
                   >
                     <span>Prueba el buscador avanzado</span>
@@ -98,7 +98,7 @@ const backgroundVideo = ref('/video/videoplayback.webm')
 
 const handleSearch = () => {
   if (searchQuery.value.trim()) {
-    router.push({ path: '/buscar', query: { q: searchQuery.value } })
+    router.push({ path: '/sites?', query: { city: searchQuery.value } })
   }
 }
 </script>

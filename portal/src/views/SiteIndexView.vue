@@ -2,6 +2,7 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import SiteCard from '@/components/card/SiteCard.vue'
+import {apiService} from "@/api.js";
 
 const router = useRouter()
 const route = useRoute()
@@ -108,13 +109,9 @@ const fetchSites = async () => {
       params.append('favorites', 'true')
     }
 
-    const response = await fetch(`http://localhost:5000/api/sites?${params}`)
+    const response = await apiService.get('api/sites?${params}')
 
-    if (!response.ok) {
-      throw new Error('Error al cargar los sitios históricos')
-    }
-
-    const data = await response.json()
+    const data = response.data
     sites.value = data.sites
     currentPage.value = data.page
     totalPages.value = data.total_pages
