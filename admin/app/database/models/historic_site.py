@@ -10,7 +10,6 @@ from typing import Optional, TYPE_CHECKING
 from app.database.database import db, Base
 from app.database.models.associations import site_tags
 from app.database.models.review import Review
-from app.database.models.review_status import ReviewStatus
 
 if TYPE_CHECKING:
     from app.database.models.site_history import SiteHistory
@@ -21,6 +20,7 @@ if TYPE_CHECKING:
     from app.database.models.action_type import ActionType
     from app.database.models.review import Review
     from app.database.models.review_status import ReviewStatus
+    from app.database.models.city import City
 
 
 class HistoricSite(Base):
@@ -105,6 +105,11 @@ class HistoricSite(Base):
         "SiteImage",
         back_populates="historic_site",
         order_by="SiteImage.display_order",
+    )
+
+    favorited_by: Mapped[list["Favorite"]] = relationship(
+        "Favorite",
+        back_populates="historic_site",
     )
 
     @hybrid_property
@@ -1204,47 +1209,20 @@ class HistoricSite(Base):
                      date_to: datetime = None, is_visible: bool = None,
                      page: int = 1, per_page: int = 25,
                      order_by: str = 'created_at', order_direction: str = 'desc', force_limit: bool = True,
-                     include_deleted: bool = False):
-        """Búsqueda avanzada de sitios históricos con ordenamiento mejorado"""
+                     include_deleted: bool = False, favorites_by_user_id: int = None):
+        """Búsqueda avanzada de sitios históricos"""
         import math
         from app.database.models.city import City
-        from app.database.models.review_status import ReviewStatus
 
         # Preparar execution_options
         exec_options = {"include_deleted": True} if include_deleted else {}
 
-        # Si ordenamos por reviews, necesitamos agregar las subconsultas
-        if order_by == 'reviews_average':
-            # Obtener el ID del status 'aceptada'
-            accepted_status_id = (
-                select(ReviewStatus.id)
-                .where(ReviewStatus.name == 'aceptada')
-                .scalar_subquery()
-            )
-
-            # Subconsulta para el promedio de reviews
-            reviews_avg_subq = (
-                select(func.coalesce(func.avg(Review.rating), 0.0))
-                .where(
-                    and_(
-                        Review.historic_site_id == cls.id,
-                        Review.status_id == accepted_status_id
-                    )
-                )
-                .correlate(cls)
-                .scalar_subquery()
-                .label('reviews_avg')
-            )
-
-            # Select con la subconsulta
-            stmt = select(cls, reviews_avg_subq)
-        else:
-            stmt = select(cls)
-
+        stmt = select(cls)
         conditions = []
 
-        # Flag para saber si ya hicimos join con City
+        # Flag para saber si ya hicimos join con City y Favorites
         city_joined = False
+        favorites_joined = False
 
         if text:
             text_filter = f'%{text.strip()}%'
@@ -1283,6 +1261,13 @@ class HistoricSite(Base):
             date_to_end = date_to + timedelta(days=1)
             conditions.append(cls.created_at < date_to_end)
 
+        # Filtro de favoritos por usuario
+        if favorites_by_user_id:
+            from app.database.models.favorite import Favorite
+            stmt = stmt.join(Favorite, cls.id == Favorite.historic_site_id)
+            favorites_joined = True
+            conditions.append(Favorite.public_user_id == favorites_by_user_id)
+
         if tags:
             from app.database.models.tag import Tag
             if all(isinstance(t, int) for t in tags):
@@ -1301,9 +1286,6 @@ class HistoricSite(Base):
                 stmt = stmt.join(City, cls.city_id == City.id)
                 city_joined = True
             order_column = City.name
-        elif order_by == 'reviews_average':
-            # Usar la subconsulta que ya agregamos
-            order_column = reviews_avg_subq
         else:
             order_column = getattr(cls, order_by, cls.created_at)
 
@@ -1316,13 +1298,22 @@ class HistoricSite(Base):
             per_page = min(per_page, 25)
 
         # Contar registros únicos
+        from sqlalchemy import func
         count_stmt = select(func.count(func.distinct(cls.id)))
 
         count_city_joined = False
+        count_favorites_joined = False
 
         if city or province_id or order_by == 'city':
             count_stmt = count_stmt.select_from(cls).join(City, cls.city_id == City.id)
             count_city_joined = True
+
+        # Agregar join de favoritos al count también
+        if favorites_by_user_id:
+            from app.database.models.favorite import Favorite
+            if not count_favorites_joined:
+                count_stmt = count_stmt.join(Favorite, cls.id == Favorite.historic_site_id)
+                count_favorites_joined = True
 
         if tags:
             from app.database.models.tag import Tag
@@ -1343,18 +1334,7 @@ class HistoricSite(Base):
 
         # Ejecutar query principal con execution_options
         stmt = stmt.limit(per_page).offset(offset)
-
-        # Procesar resultados según si ordenamos por reviews o no
-        if order_by == 'reviews_average':
-            results = db.session.execute(stmt, execution_options=exec_options).all()
-            items = []
-            for row in results:
-                site = row[0]
-                # Cachear el promedio de reviews para evitar consultas adicionales
-                site._reviews_average = float(row[1]) if row[1] else 0.0
-                items.append(site)
-        else:
-            items = db.session.execute(stmt, execution_options=exec_options).scalars().all()
+        items = db.session.execute(stmt, execution_options=exec_options).scalars().all()
 
         class SimplePagination:
             def __init__(self, items, page, per_page, total):
@@ -1689,6 +1669,22 @@ class HistoricSite(Base):
         Verifica si se puede agregar una imagen más al sitio (máximo 10)
         """
         return self.get_images_count() < 10
+
+    # Métodos de favoritos
+    def get_favorites(self, page: int = 1, per_page: int = 25):
+        """Obtiene todos los usuarios que tienen este sitio como favorito (paginado)"""
+        from app.database.models.favorite import Favorite
+        return Favorite.get_site_favorites(self.id, page, per_page)
+
+    def get_favorites_count(self) -> int:
+        """Retorna cuántos usuarios tienen este sitio como favorito"""
+        from app.database.models.favorite import Favorite
+        return Favorite.count_site_favorites(self.id)
+
+    def is_favorited_by(self, public_user_id: int) -> bool:
+        """Verifica si un usuario tiene este sitio como favorito"""
+        from app.database.models.favorite import Favorite
+        return Favorite.find_favorite(public_user_id, self.id) is not None
 
     def __repr__(self) -> str:
         return f'<HistoricSite {self.name}>'
