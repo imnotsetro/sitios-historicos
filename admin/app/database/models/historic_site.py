@@ -1214,12 +1214,6 @@ class HistoricSite(Base):
                      include_deleted: bool = False, favorites_by_user_id: int = None):
         """
         Búsqueda avanzada de sitios históricos con filtro opcional de proximidad.
-
-        Args:
-            latitude: Latitud del centro del radio de búsqueda (opcional)
-            longitude: Longitud del centro del radio de búsqueda (opcional)
-            radius_km: Radio de búsqueda en kilómetros (opcional, requiere lat/lng)
-            ... (resto de parámetros sin cambios)
         """
         import math
         from app.database.models.city import City
@@ -1238,16 +1232,11 @@ class HistoricSite(Base):
 
         # Filtro de proximidad con radio circular
         if latitude is not None and longitude is not None and radius_km is not None:
-            # Crear punto central
             center_point = func.ST_GeomFromText(f'POINT({longitude} {latitude})', 4326)
-
-            # Calcular distancia en metros usando Geography para precisión
             distance_meters = geo_func.ST_Distance(
                 geo_func.ST_Transform(cls.location, 4326).cast(Geography),
                 center_point.cast(Geography)
             )
-
-            # Filtrar por radio (convertir km a metros)
             radius_meters = radius_km * 1000
             conditions.append(distance_meters <= radius_meters)
 
@@ -1288,7 +1277,6 @@ class HistoricSite(Base):
             date_to_end = date_to + timedelta(days=1)
             conditions.append(cls.created_at < date_to_end)
 
-        # Filtro de favoritos por usuario
         if favorites_by_user_id:
             from app.database.models.favorite import Favorite
             stmt = stmt.join(Favorite, cls.id == Favorite.historic_site_id)
@@ -1307,8 +1295,33 @@ class HistoricSite(Base):
 
         stmt = stmt.distinct()
 
-        # Ordenamiento
-        if order_by == 'city':
+        if order_by == 'reviews_average':
+            # Crear subquery para calcular el promedio de reviews aceptadas
+            from app.database.models.review_status import ReviewStatus
+
+            accepted_status_id = (
+                select(ReviewStatus.id)
+                .where(ReviewStatus.name == 'aceptada')
+                .scalar_subquery()
+            )
+
+            reviews_avg_subq = (
+                select(
+                    Review.historic_site_id,
+                    func.coalesce(func.avg(Review.rating), 0.0).label('avg_rating')
+                )
+                .where(Review.status_id == accepted_status_id)
+                .group_by(Review.historic_site_id)
+                .subquery()
+            )
+
+            # Join con la subquery de promedios
+            stmt = stmt.outerjoin(reviews_avg_subq, cls.id == reviews_avg_subq.c.historic_site_id)
+
+            # Ordenar por el promedio calculado
+            order_column = func.coalesce(reviews_avg_subq.c.avg_rating, 0.0)
+
+        elif order_by == 'city':
             if not city_joined:
                 stmt = stmt.join(City, cls.city_id == City.id)
                 city_joined = True
@@ -1321,19 +1334,19 @@ class HistoricSite(Base):
         else:
             stmt = stmt.order_by(order_column.desc())
 
+        # Agregar ordenamiento secundario por fecha de creación para estabilidad
+        if order_by != 'created_at':
+            stmt = stmt.order_by(cls.created_at.desc())
+
         if force_limit:
             per_page = min(per_page, 25)
 
-        # Contar registros únicos
         count_stmt = select(func.count(func.distinct(cls.id)))
-
         count_city_joined = False
         count_favorites_joined = False
 
-        # Aplicar el mismo filtro de proximidad al count
         if latitude is not None and longitude is not None and radius_km is not None:
             count_stmt = count_stmt.select_from(cls)
-
             center_point = func.ST_GeomFromText(f'POINT({longitude} {latitude})', 4326)
             distance_meters = geo_func.ST_Distance(
                 geo_func.ST_Transform(cls.location, 4326).cast(Geography),
@@ -1348,7 +1361,6 @@ class HistoricSite(Base):
             count_stmt = count_stmt.join(City, cls.city_id == City.id)
             count_city_joined = True
 
-        # Agregar join de favoritos al count también
         if favorites_by_user_id:
             from app.database.models.favorite import Favorite
             if not count_favorites_joined:
@@ -1363,17 +1375,16 @@ class HistoricSite(Base):
             elif all(isinstance(t, str) for t in tags):
                 count_stmt = count_stmt.where(Tag.name.in_(tags))
 
-        # Aplicar las mismas condiciones al count
         if conditions:
             count_stmt = count_stmt.where(and_(*conditions))
 
-        # Ejecutar count con execution_options
+        # Ejecutar count
         total = db.session.execute(count_stmt, execution_options=exec_options).scalar()
 
         # Calcular offset
         offset = (page - 1) * per_page
 
-        # Ejecutar query principal con execution_options
+        # Ejecutar query principal
         stmt = stmt.limit(per_page).offset(offset)
         items = db.session.execute(stmt, execution_options=exec_options).unique().scalars().all()
 
@@ -1392,7 +1403,6 @@ class HistoricSite(Base):
                 self.last = min(page * per_page, total)
 
             def iter_pages(self, left_edge=2, left_current=2, right_current=3, right_edge=2):
-                """Genera números de página para la paginación"""
                 last = 0
                 for num in range(1, self.pages + 1):
                     if (num <= left_edge or
