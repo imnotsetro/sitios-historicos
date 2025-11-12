@@ -2,7 +2,8 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import SiteCard from '@/components/card/SiteCard.vue'
-import {apiService} from "@/api.js";
+import ProximityMapFilter from '@/components/map/ProximityMapFilter.vue'
+import { apiService } from "@/api.js"
 
 const router = useRouter()
 const route = useRoute()
@@ -26,6 +27,14 @@ const filters = ref({
   order_direction: 'desc'
 })
 
+// Estado del filtro de proximidad
+const proximityFilter = ref({
+  active: false,
+  latitude: -34.9215,
+  longitude: -57.9545,
+  radius: 10
+})
+
 // Datos para selectores
 const provinces = ref([])
 const availableTags = ref([])
@@ -43,6 +52,18 @@ const goToSiteDetail = (siteId) => {
   router.push({ name: 'detail', params: { siteId } })
 }
 
+// Manejador de actualización de ubicación del mapa
+const handleMapLocationUpdate = (location) => {
+  proximityFilter.value.latitude = location.latitude
+  proximityFilter.value.longitude = location.longitude
+  proximityFilter.value.radius = location.radius
+}
+
+// Manejador de toggle del filtro de proximidad
+const handleProximityToggle = (isActive) => {
+  proximityFilter.value.active = isActive
+}
+
 // Inicializar filtros desde URL
 const initFiltersFromURL = () => {
   const query = route.query
@@ -54,6 +75,14 @@ const initFiltersFromURL = () => {
   filters.value.favorites = query.favorites === 'true'
   filters.value.order_by = query.order_by || 'created_at'
   filters.value.order_direction = query.order_direction || 'desc'
+
+  // Inicializar filtro de proximidad desde URL
+  if (query.proximity_active === 'true') {
+    proximityFilter.value.active = true
+    proximityFilter.value.latitude = query.proximity_lat ? parseFloat(query.proximity_lat) : -34.9215
+    proximityFilter.value.longitude = query.proximity_lng ? parseFloat(query.proximity_lng) : -57.9545
+    proximityFilter.value.radius = query.proximity_radius ? parseFloat(query.proximity_radius) : 10
+  }
 
   currentPage.value = query.page ? parseInt(query.page) : 1
 }
@@ -75,6 +104,14 @@ const updateURL = (resetPage = false) => {
   if (filters.value.order_by !== 'created_at') query.order_by = filters.value.order_by
   if (filters.value.order_direction !== 'desc') query.order_direction = filters.value.order_direction
   if (currentPage.value > 1) query.page = currentPage.value.toString()
+
+  // Agregar parámetros de proximidad si está activo
+  if (proximityFilter.value.active) {
+    query.proximity_active = 'true'
+    query.proximity_lat = proximityFilter.value.latitude.toString()
+    query.proximity_lng = proximityFilter.value.longitude.toString()
+    query.proximity_radius = proximityFilter.value.radius.toString()
+  }
 
   router.push({ query })
 }
@@ -107,6 +144,13 @@ const fetchSites = async () => {
     }
     if (filters.value.favorites) {
       params.append('favorites', 'true')
+    }
+
+    // Agregar parámetros de proximidad si está activo
+    if (proximityFilter.value.active) {
+      params.append('proximity_lat', proximityFilter.value.latitude.toString())
+      params.append('proximity_lng', proximityFilter.value.longitude.toString())
+      params.append('proximity_radius', proximityFilter.value.radius.toString())
     }
 
     const response = await apiService.get('api/sites', { params });
@@ -162,6 +206,8 @@ const clearFilters = () => {
     order_by: 'created_at',
     order_direction: 'desc'
   }
+  // También desactivar filtro de proximidad
+  proximityFilter.value.active = false
   updateURL(true)
 }
 
@@ -176,6 +222,7 @@ const hasActiveFilters = computed(() => {
          filters.value.province_id !== null ||
          filters.value.tags.length > 0 ||
          filters.value.favorites ||
+         proximityFilter.value.active ||  // ✅ Incluir filtro de proximidad
          filters.value.order_by !== 'created_at' ||
          filters.value.order_direction !== 'desc'
 })
@@ -187,6 +234,7 @@ const activeFiltersCount = computed(() => {
   if (filters.value.province_id) count++
   if (filters.value.tags.length > 0) count++
   if (filters.value.favorites) count++
+  if (proximityFilter.value.active) count++  // ✅ Contar filtro de proximidad
   return count
 })
 
@@ -298,6 +346,19 @@ onMounted(() => {
         >
           <div v-if="showFilters" class="mt-8">
             <div class="bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 rounded-2xl p-8 border-2 border-gray-200 dark:border-gray-700 shadow-xl">
+
+              <!-- Componente de mapa de proximidad -->
+              <div class="mb-8">
+                <ProximityMapFilter
+                  :initial-lat="proximityFilter.latitude"
+                  :initial-lng="proximityFilter.longitude"
+                  :initial-radius="proximityFilter.radius"
+                  :is-active="proximityFilter.active"
+                  @update:location="handleMapLocationUpdate"
+                  @update:active="handleProximityToggle"
+                />
+              </div>
+
               <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
                 <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd"></path>

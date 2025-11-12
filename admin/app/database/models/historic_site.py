@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Mapped, mapped_column, relationship, column_property
 from sqlalchemy import String, Integer, Boolean, DateTime, Text, ForeignKey, and_, or_, select, func
 from sqlalchemy.ext.hybrid import hybrid_property
-from geoalchemy2 import Geometry, WKTElement
+from geoalchemy2 import Geometry, WKTElement, Geography
 from geoalchemy2.shape import to_shape
 from typing import Optional, TYPE_CHECKING
 
@@ -1203,16 +1203,27 @@ class HistoricSite(Base):
             raise ValueError(f"Categoría no encontrada: {category_name}")
 
     @classmethod
-    def search_sites(cls, text: str = None, city: str = None, province_id: int = None,
+    def search_sites(cls, latitude: float = None, longitude: float = None, radius_km: float = None,
+                     text: str = None, city: str = None, province_id: int = None,
                      tags: list = None, conservation_status_id: int = None,
                      category_id: int = None, date_from: datetime = None,
                      date_to: datetime = None, is_visible: bool = None,
                      page: int = 1, per_page: int = 25,
                      order_by: str = 'created_at', order_direction: str = 'desc', force_limit: bool = True,
                      include_deleted: bool = False, favorites_by_user_id: int = None):
-        """Búsqueda avanzada de sitios históricos"""
+        """
+        Búsqueda avanzada de sitios históricos con filtro opcional de proximidad.
+
+        Args:
+            latitude: Latitud del centro del radio de búsqueda (opcional)
+            longitude: Longitud del centro del radio de búsqueda (opcional)
+            radius_km: Radio de búsqueda en kilómetros (opcional, requiere lat/lng)
+            ... (resto de parámetros sin cambios)
+        """
         import math
         from app.database.models.city import City
+        from geoalchemy2 import functions as geo_func
+        from geoalchemy2.types import Geography
 
         # Preparar execution_options
         exec_options = {"include_deleted": True} if include_deleted else {}
@@ -1220,9 +1231,24 @@ class HistoricSite(Base):
         stmt = select(cls)
         conditions = []
 
-        # Flag para saber si ya hicimos join con City y Favorites
+        # Flags para joins
         city_joined = False
         favorites_joined = False
+
+        # Filtro de proximidad con radio circular
+        if latitude is not None and longitude is not None and radius_km is not None:
+            # Crear punto central
+            center_point = func.ST_GeomFromText(f'POINT({longitude} {latitude})', 4326)
+
+            # Calcular distancia en metros usando Geography para precisión
+            distance_meters = geo_func.ST_Distance(
+                geo_func.ST_Transform(cls.location, 4326).cast(Geography),
+                center_point.cast(Geography)
+            )
+
+            # Filtrar por radio (convertir km a metros)
+            radius_meters = radius_km * 1000
+            conditions.append(distance_meters <= radius_meters)
 
         if text:
             text_filter = f'%{text.strip()}%'
@@ -1298,14 +1324,27 @@ class HistoricSite(Base):
             per_page = min(per_page, 25)
 
         # Contar registros únicos
-        from sqlalchemy import func
         count_stmt = select(func.count(func.distinct(cls.id)))
 
         count_city_joined = False
         count_favorites_joined = False
 
+        # Aplicar el mismo filtro de proximidad al count
+        if latitude is not None and longitude is not None and radius_km is not None:
+            count_stmt = count_stmt.select_from(cls)
+
+            center_point = func.ST_GeomFromText(f'POINT({longitude} {latitude})', 4326)
+            distance_meters = geo_func.ST_Distance(
+                geo_func.ST_Transform(cls.location, 4326).cast(Geography),
+                center_point.cast(Geography)
+            )
+            radius_meters = radius_km * 1000
+            count_stmt = count_stmt.where(distance_meters <= radius_meters)
+
         if city or province_id or order_by == 'city':
-            count_stmt = count_stmt.select_from(cls).join(City, cls.city_id == City.id)
+            if not hasattr(count_stmt, 'select_from') or count_stmt.froms == ():
+                count_stmt = count_stmt.select_from(cls)
+            count_stmt = count_stmt.join(City, cls.city_id == City.id)
             count_city_joined = True
 
         # Agregar join de favoritos al count también
@@ -1323,6 +1362,7 @@ class HistoricSite(Base):
             elif all(isinstance(t, str) for t in tags):
                 count_stmt = count_stmt.where(Tag.name.in_(tags))
 
+        # Aplicar las mismas condiciones al count
         if conditions:
             count_stmt = count_stmt.where(and_(*conditions))
 
@@ -1431,21 +1471,34 @@ class HistoricSite(Base):
         return db.session.execute(stmt).scalars().all()
 
     @classmethod
-    def get_sites_in_area(cls, min_lat: float, max_lat: float, min_lng: float, max_lng: float):
-        """ Obtiene sitios en un área geográfica usando funciones espaciales"""
-        from geoalchemy2 import func
+    def get_sites_in_radius(cls, latitude: float, longitude: float, radius_km: float):
+        """
+        Obtiene sitios dentro de un radio circular usando cálculo de distancia espacial.
 
-        # Crear un polígono del área
-        polygon_wkt = f'POLYGON(({min_lng} {min_lat}, {max_lng} {min_lat}, {max_lng} {max_lat}, {min_lng} {max_lat}, {min_lng} {min_lat}))'
+        Args:
+            latitude: Latitud del centro
+            longitude: Longitud del centro
+            radius_km: Radio en kilómetros
 
-        stmt = select(cls).where(
-            func.ST_Within(
-                cls.location,
-                func.ST_GeomFromText(polygon_wkt, 4326)
-            )
-        ).order_by(cls.name.asc())
+        Returns:
+            Query filtrado por distancia (sin ejecutar)
+        """
+        from geoalchemy2 import functions as geo_func
 
-        return db.session.execute(stmt).scalars().all()
+        # Crear punto central
+        center_point = func.ST_GeomFromText(f'POINT({longitude} {latitude})', 4326)
+
+        # Calcular distancia en metros (ST_Distance en geography devuelve metros)
+        # Convertir location a geography para cálculo preciso de distancia
+        distance_meters = geo_func.ST_Distance(
+            geo_func.ST_Transform(cls.location, 4326).cast(Geography),
+            center_point.cast(Geography)
+        )
+
+        # Filtrar por radio (convertir km a metros)
+        radius_meters = radius_km * 1000
+
+        return distance_meters <= radius_meters
 
     @classmethod
     def get_recent_sites(cls, days: int = 30, is_visible: bool = True):
