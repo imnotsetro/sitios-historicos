@@ -39,7 +39,6 @@ const authStore = useAuthStore();
 const { isLoggedIn, user } = storeToRefs(authStore);
 
 onMounted(() => {
-  console.log(import.meta.env);
   authStore.check()
 })
 </script>
