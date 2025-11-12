@@ -8,10 +8,9 @@ from app.database.models.tag import Tag
 from app.database.models.province import Province
 
 
-@api_bp.get('/site/get')
-def get_site():
+@api_bp.get('/sites/<int:site_id>')
+def get_site(site_id):
     '''Consulta y devuelve un sitio histórico por su ID.'''
-    site_id = request.args.get('site_id')
     try:
         sitio = HistoricSite.find(site_id, include_stats=True)
         if sitio:
@@ -30,13 +29,12 @@ def get_site():
         return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
 
 
-@api_bp.get('/site/reviews')
-def get_reviews():
+@api_bp.get('/sites/<int:site_id>/reviews')
+def get_reviews(site_id):
     '''Consulta y devuelve las reseñas paginadas de un sitio histórico.
     - Para usuarios no autenticados: solo reseñas aceptadas
     - Para usuarios autenticados: reseñas aceptadas + su propia reseña (si existe)
     '''
-    site_id = request.args.get('site_id')
     page = int(request.args.get('page', 1))
     per_page = int(request.args.get('per_page', 10))
     user_id = request.args.get('user_id')  # ID del usuario logueado (opcional)
@@ -134,15 +132,14 @@ def get_reviews():
         return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
 
 
-@api_bp.get('/site/reviews/can-review')
-def can_user_review():
+@api_bp.get('/sites/<int:site_id>/reviews/can-review')
+def can_user_review(site_id):
     '''Verifica si un usuario público puede crear una reseña para un sitio.
     Solo puede crear UNA reseña por sitio. Si ya existe (en cualquier estado), no puede crear otra.
     '''
-    site_id = request.args.get('site_id')
     user_id = request.args.get('user_id')
 
-    if not site_id or not user_id:
+    if not user_id:
         return jsonify({"error": "Faltan parámetros"}), 400
 
     try:
@@ -167,8 +164,8 @@ def can_user_review():
         return jsonify({"error": "Error interno del servidor"}), 500
 
 
-@api_bp.post('/site/reviews/create')
-def post_review():
+@api_bp.post('/sites/<int:site_id>/reviews')
+def post_review(site_id):
     '''Crea una nueva reseña para un sitio histórico.
     Solo permite UNA reseña por usuario/sitio.
     '''
@@ -179,12 +176,11 @@ def post_review():
     try:
         data = request.get_json()
         user_id = data.get('userID')
-        site_id = data.get('siteID')
         rating = data.get('rating')
         comment = data.get('comment')
 
         # Validar datos requeridos
-        if not all([user_id, site_id, rating, comment]):
+        if not all([user_id, rating, comment]):
             return jsonify({"error": "Faltan datos requeridos"}), 400
 
         # Verificar si ya existe una reseña (en cualquier estado)
@@ -212,11 +208,9 @@ def post_review():
         return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
 
 
-@api_bp.get('/site/image/cover')
-def get_cover():
+@api_bp.get('/sites/<int:site_id>/images/cover')
+def get_cover(site_id):
     '''Devuelve la imagen de portada de un sitio histórico por su ID.'''
-
-    site_id = request.args.get('site_id')
 
     try:
         cover_image = SiteImage.get_cover_image(site_id)
@@ -230,11 +224,9 @@ def get_cover():
         return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
 
 
-@api_bp.get('/site/images/get')
-def get_images():
+@api_bp.get('/sites/<int:site_id>/images')
+def get_images(site_id):
     '''Devuelve todas las imágenes de un sitio histórico por su ID.'''
-
-    site_id = request.args.get('site_id')
 
     try:
         images = SiteImage.find_by_site(site_id)

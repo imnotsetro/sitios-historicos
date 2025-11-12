@@ -666,6 +666,7 @@ import { LMap, LTileLayer, LMarker, LPopup } from "@vue-leaflet/vue-leaflet"
 import L from 'leaflet'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores'
+import {apiService} from "@/api.js";
 
 // Auth Store
 const authStore = useAuthStore()
@@ -746,11 +747,9 @@ const previousImage = () => {
 
 const getStatusColor = (status) => {
   const colors = {
-    "Excelente": "bg-green-100 text-green-800 border-green-300 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700",
-    "Bueno": "bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700",
+    "Bueno": "bg-green-100 text-green-800 border-green-300 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700",
     "Regular": "bg-yellow-100 text-yellow-800 border-yellow-300 dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-700",
-    "Malo": "bg-orange-100 text-orange-800 border-orange-300 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-700",
-    "Crítico": "bg-red-100 text-red-800 border-red-300 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700"
+    "Malo": "bg-red-100 text-red-800 border-red-300 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700",
   }
   return colors[status] || "bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600"
 }
@@ -825,16 +824,11 @@ const checkUserCanReview = async () => {
 
   try {
     const params = new URLSearchParams()
-    params.append('site_id', route.params.siteId)
     params.append('user_id', user.value.id)
 
-    const res = await fetch(`http://localhost:5000/api/site/reviews/can-review?${params}`)
+    const res = await apiService.get(`api/sites/${route.params.siteId}/reviews/can-review?${params}`)
 
-    if (!res.ok) {
-      throw new Error(`Error ${res.status}: ${res.statusText}`)
-    }
-
-    const data = await res.json()
+    const data = res.data
     canUserReview.value = data.can_review
     userReviewStatus.value = data.existing_status || null
     userReviewId.value = data.review_id || null
@@ -866,22 +860,14 @@ const submitReview = async () => {
   const reviewData = {
     rating: newReview.value.rating,
     comment: newReview.value.comment,
-    userID: user.value.id,
-    siteID: route.params.siteId
+    userID: user.value.id
   }
 
   console.log('Enviando reseña:', reviewData)
 
   try {
-    const options = {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(reviewData)
-    }
 
-    const res = await fetch('http://localhost:5000/api/site/reviews/create', options)
+    const res = await apiService.post(`api/sites/${route.params.siteId}/reviews`, reviewData)
 
     // Manejo específico para conflicto (ya existe reseña)
     if (res.status === 409) {
@@ -891,12 +877,7 @@ const submitReview = async () => {
       return
     }
 
-    if (!res.ok) {
-      const data = await res.json()
-      throw new Error(data.error || `Error ${res.status}: ${res.statusText}`)
-    }
-
-    const data = await res.json()
+    const data = res.data
 
     if (data.error) {
       throw new Error(data.error)
@@ -927,16 +908,10 @@ const loadAverageRating = async () => {
   if (!route.params.siteId) return
 
   try {
-    const params = new URLSearchParams()
-    params.append('site_id', route.params.siteId)
 
-    const res = await fetch(`http://localhost:5000/api/site/get?${params}`)
+    const res = await apiService.get(`api/sites/${route.params.siteId}`)
 
-    if (!res.ok) {
-      throw new Error(`Error ${res.status}: ${res.statusText}`)
-    }
-
-    const data = await res.json()
+    const data = res.data
 
     if (data.error) {
       throw new Error(data.error)
@@ -958,7 +933,6 @@ const loadReviews = async (page = 1) => {
     reviewsError.value = null
 
     const params = new URLSearchParams()
-    params.append('site_id', route.params.siteId)
     params.append('page', page)
 
     // Enviar user_id si está logueado
@@ -966,13 +940,9 @@ const loadReviews = async (page = 1) => {
       params.append('user_id', user.value.id)
     }
 
-    const res = await fetch(`http://localhost:5000/api/site/reviews?${params}`)
+    const res = await apiService.get(`api/sites/${route.params.siteId}/reviews`, { params })
 
-    if (!res.ok) {
-      throw new Error(`Error ${res.status}: ${res.statusText}`)
-    }
-
-    const data = await res.json()
+    const data = res.data
 
     if (data.error) {
       throw new Error(data.error)
@@ -998,17 +968,9 @@ const loadCoverImage = async () => {
     const params = new URLSearchParams()
     params.append('site_id', route.params.siteId)
 
-    const res = await fetch(`http://localhost:5000/api/site/image/cover?${params}`)
+    const res = await apiService.get(`api/sites/${route.params.siteId}/images/cover`)
 
-    if (!res.ok) {
-      if (res.status === 404) {
-        console.log('No se encontró imagen de portada')
-        return
-      }
-      throw new Error(`Error ${res.status}: ${res.statusText}`)
-    }
-
-    const data = await res.json()
+    const data = res.data
 
     if (data.error) {
       throw new Error(data.error)
@@ -1035,13 +997,9 @@ const loadCarouselImages = async () => {
     const params = new URLSearchParams()
     params.append('site_id', route.params.siteId)
 
-    const res = await fetch(`http://localhost:5000/api/site/images/get?${params}`)
+    const res = await apiService.get(`api/sites/${route.params.siteId}/images`)
 
-    if (!res.ok) {
-      throw new Error(`Error ${res.status}: ${res.statusText}`)
-    }
-
-    const data = await res.json()
+    const data = res.data
 
     if (data.error) {
       throw new Error(data.error)
@@ -1067,15 +1025,10 @@ const loadCarouselImages = async () => {
 onMounted(async () => {
   try {
     loading.value = true
-    const params = new URLSearchParams()
-    params.append("site_id", route.params.siteId)
-    const res = await fetch(`http://localhost:5000/api/site/get?${params}`)
 
-    if (!res.ok) {
-      throw new Error(`Error ${res.status}: ${res.statusText}`)
-    }
+    const res = await apiService.get(`api/sites/${route.params.siteId}`)
 
-    const data = await res.json()
+    const data = res.data
 
     if (data.error) {
       throw new Error(data.error)
