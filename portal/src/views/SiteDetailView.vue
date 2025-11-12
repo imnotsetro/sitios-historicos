@@ -261,7 +261,7 @@
                   Ubicación en el Mapa
                 </h2>
               </div>
-              <div class="rounded-xl z-0 overflow-hidden shadow-lg border-2 border-slate-200 dark:border-slate-700">
+              <div class="rounded-xl overflow-hidden shadow-lg border-2 border-slate-200 dark:border-slate-700">
                 <l-map
                   ref="map"
                   v-model:zoom="zoom"
@@ -571,4 +571,10 @@ onMounted(async () => {
 :deep(.leaflet-container) {
   font-family: inherit;
 }
+
+/* Baja el z-index del mapa */
+.leaflet-container {
+  z-index: 0 !important;
+}
+
 </style>

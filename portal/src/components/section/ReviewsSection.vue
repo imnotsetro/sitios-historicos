@@ -102,8 +102,8 @@
                 :class="[
                   'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold',
                   review.status === 'pendiente'
-                    ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border border-yellow-300 dark:border-yellow-700'
-                    : 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border border-red-300 dark:border-red-700'
+                    ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300 border border-yellow-300 dark:border-yellow-700'
+                    : 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300 border border-red-300 dark:border-red-700'
                 ]"
               >
                 <font-awesome-icon
@@ -177,7 +177,7 @@
 
             <!-- Motivo de rechazo (solo si está rechazada) -->
             <div v-if="review.is_own && review.status === 'rechazada' && review.rejection_reason"
-                 class="mt-3 p-3 bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 dark:border-red-400 rounded">
+                 class="mt-3 p-3 bg-red-50 dark:bg-red-900 border-l-4 border-red-500 dark:border-red-400 rounded">
               <p class="text-sm font-semibold text-red-800 dark:text-red-300 mb-1">
                 <font-awesome-icon :icon="['fas', 'info-circle']" class="w-4 h-4 mr-1" />
                 Motivo del rechazo:
@@ -366,8 +366,8 @@
               <button
                 @click="deleteReview"
                 type="button"
-                class="flex-1 px-6 py-3 bg-gradient-to-bl from-red-500 to-red-600 hover:from-red-600 hover:to-red-700
-                       text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg
+                class="flex-1 px-6 py-3 bg-gradient-to-bl from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 hover:text-white text-gray-800
+                       dark:text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg
                        hover:scale-105 active:scale-95"
               >
                 Eliminar
@@ -691,4 +691,5 @@ onMounted(async () => {
 .modal-leave-to .dark\:bg-gray-800 {
   transform: scale(0.9);
 }
+
 </style>
