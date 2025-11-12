@@ -50,7 +50,7 @@ class ProductionConfig(Config):
 
     SQLALCHEMY_DATABASE_URI = environ.get("DATABASE_URL", Config.SQLALCHEMY_DATABASE_URI)
 
-    REDIRECT_URI = 'https://grupo04.proyecto2025.linti.unlp.edu.ar/login/callback'
+    REDIRECT_URI = 'https://admin-grupo04.proyecto2025.linti.unlp.edu.ar/auth/callback'
     FRONTEND_URL = 'https://grupo04.proyecto2025.linti.unlp.edu.ar'
 
     JWT_COOKIE_SECURE = True
