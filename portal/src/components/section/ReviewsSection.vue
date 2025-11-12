@@ -130,15 +130,42 @@
                 </div>
               </div>
 
-              <!-- Calificación con estrellas -->
-              <div class="flex items-center gap-1">
-                <font-awesome-icon
-                  v-for="star in 5"
-                  :key="star"
-                  :icon="['fas', 'star']"
-                  :class="star <= review.rating ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600'"
-                  class="w-4 h-4"
-                />
+              <div class="flex items-center gap-3">
+                <!-- Calificación con estrellas -->
+                <div class="flex items-center gap-1">
+                  <font-awesome-icon
+                    v-for="star in 5"
+                    :key="star"
+                    :icon="['fas', 'star']"
+                    :class="star <= review.rating ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600'"
+                    class="w-4 h-4"
+                  />
+                </div>
+
+                <!-- Botones de acción (solo para reseñas propias) -->
+                <div v-if="review.is_own && canShowActions(review)" class="flex items-center gap-2">
+                  <!-- Botón Editar (visible si está aprobada o rechazada) -->
+                  <button
+                    v-if="review.status === 'aceptada' || review.status === 'rechazada'"
+                    @click="openEditModal(review)"
+                    class="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30
+                           rounded-lg transition-colors duration-200"
+                    title="Editar reseña"
+                  >
+                    <font-awesome-icon :icon="['fas', 'edit']" class="w-4 h-4" />
+                  </button>
+
+                  <!-- Botón Eliminar (solo si está aprobada) -->
+                  <button
+                    v-if="review.status === 'aceptada'"
+                    @click="confirmDelete(review)"
+                    class="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30
+                           rounded-lg transition-colors duration-200"
+                    title="Eliminar reseña"
+                  >
+                    <font-awesome-icon :icon="['fas', 'trash']" class="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -198,10 +225,10 @@
       </div>
     </div>
 
-    <!-- Modal de Nueva Reseña -->
+    <!-- Modal de Nueva/Editar Reseña -->
     <transition name="modal">
       <div v-if="showReviewModal" class="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-           @click.self="showReviewModal = false">
+           @click.self="closeReviewModal">
         <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
           <!-- Header del Modal -->
           <div class="bg-gradient-to-r from-amber-500 to-orange-500 dark:from-amber-600 dark:to-orange-600 p-6 flex items-center justify-between">
@@ -209,10 +236,12 @@
               <div class="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
                 <font-awesome-icon :icon="['fas', 'pen-to-square']" class="w-6 h-6 text-gray-900 dark:text-white" />
               </div>
-              <h3 class="text-2xl font-bold text-gray-900 dark:text-white">Escribir una reseña</h3>
+              <h3 class="text-2xl font-bold text-gray-900 dark:text-white">
+                {{ isEditMode ? 'Editar reseña' : 'Escribir una reseña' }}
+              </h3>
             </div>
             <button
-              @click="showReviewModal = false"
+              @click="closeReviewModal"
               class="p-2 hover:bg-white/20 rounded-lg transition-colors"
             >
               <font-awesome-icon :icon="['fas', 'times']" class="w-6 h-6 text-white" />
@@ -276,7 +305,7 @@
             <!-- Botones -->
             <div class="flex gap-3 pt-4">
               <button
-                @click="showReviewModal = false"
+                @click="closeReviewModal"
                 type="button"
                 class="flex-1 px-6 py-3 border-2 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300
                        hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl font-semibold
@@ -285,7 +314,7 @@
                 Cancelar
               </button>
               <button
-                @click="submitReview"
+                @click="submitReview()"
                 type="button"
                 :disabled="!isReviewValid"
                 class="flex-1 px-6 py-3 bg-gradient-to-bl from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600
@@ -293,7 +322,54 @@
                        disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none
                        hover:scale-105 active:scale-95 disabled:hover:scale-100"
               >
-                Enviar reseña
+                {{ isEditMode ? 'Guardar cambios' : 'Enviar reseña' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- Modal de Confirmación de Eliminación -->
+    <transition name="modal">
+      <div v-if="showDeleteModal" class="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+           @click.self="showDeleteModal = false">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full">
+          <!-- Header del Modal -->
+          <div class="bg-gradient-to-r from-red-500 to-red-600 dark:from-red-600 dark:to-red-700 p-6">
+            <div class="flex items-center gap-3">
+              <div class="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
+                <font-awesome-icon :icon="['fas', 'trash']" class="w-6 h-6 text-white" />
+              </div>
+              <h3 class="text-2xl font-bold text-white">Eliminar reseña</h3>
+            </div>
+          </div>
+
+          <!-- Contenido del Modal -->
+          <div class="p-6">
+            <p class="text-slate-700 dark:text-slate-300 mb-6">
+              ¿Estás seguro de que deseas eliminar tu reseña? Esta acción no se puede deshacer.
+            </p>
+
+            <!-- Botones -->
+            <div class="flex gap-3">
+              <button
+                @click="showDeleteModal = false"
+                type="button"
+                class="flex-1 px-6 py-3 border-2 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300
+                       hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl font-semibold
+                       transition-all duration-300 hover:shadow-md"
+              >
+                Cancelar
+              </button>
+              <button
+                @click="deleteReview"
+                type="button"
+                class="flex-1 px-6 py-3 bg-gradient-to-bl from-red-500 to-red-600 hover:from-red-600 hover:to-red-700
+                       text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg
+                       hover:scale-105 active:scale-95"
+              >
+                Eliminar
               </button>
             </div>
           </div>
@@ -334,12 +410,18 @@ const reviewsError = ref(null)
 const currentPage = ref(1)
 const averageRating = ref(null)
 
-// Estados para el modal de nueva reseña
+// Estados para el modal de nueva/editar reseña
 const showReviewModal = ref(false)
+const isEditMode = ref(false)
+const editingReviewId = ref(null)
 const newReview = ref({
   rating: 0,
   comment: ''
 })
+
+// Estados para el modal de confirmación de eliminación
+const showDeleteModal = ref(false)
+const deletingReviewId = ref(null)
 
 // Función para obtener iniciales del nombre
 const getInitials = (name) => {
@@ -387,6 +469,12 @@ const displayPages = computed(() => {
   return pages
 })
 
+// Función para determinar si se pueden mostrar acciones
+const canShowActions = (review) => {
+  // Solo mostrar acciones si la reseña es propia y NO está pendiente
+  return review.is_own && review.status !== 'pendiente'
+}
+
 // Función para obtener el título del botón (tooltip)
 const getReviewButtonTitle = () => {
   if (!isLoggedIn.value) {
@@ -421,7 +509,35 @@ const checkUserCanReview = async () => {
   }
 }
 
-// Función para enviar reseña
+// Función para abrir modal de edición
+const openEditModal = (review) => {
+  isEditMode.value = true
+  editingReviewId.value = review.id
+  newReview.value = {
+    rating: review.rating,
+    comment: review.comment
+  }
+  showReviewModal.value = true
+}
+
+// Función para cerrar modal de reseña
+const closeReviewModal = () => {
+  showReviewModal.value = false
+  isEditMode.value = false
+  editingReviewId.value = null
+  newReview.value = {
+    rating: 0,
+    comment: ''
+  }
+}
+
+// Función para confirmar eliminación
+const confirmDelete = (review) => {
+  deletingReviewId.value = review.id
+  showDeleteModal.value = true
+}
+
+// Función para enviar nueva reseña
 const submitReview = async () => {
   if (!isReviewValid.value) return
 
@@ -442,7 +558,7 @@ const submitReview = async () => {
 
     if (res.status === 409) {
       alert('Ya tienes una reseña para este sitio. Solo puedes tener una reseña por sitio histórico.')
-      showReviewModal.value = false
+      closeReviewModal()
       return
     }
 
@@ -458,14 +574,50 @@ const submitReview = async () => {
       checkUserCanReview()
     ])
 
-    showReviewModal.value = false
-    newReview.value = {
-      rating: 0,
-      comment: ''
-    }
+    closeReviewModal()
+
+    console.log('Enviando nueva reseña:', reviewData)
   } catch (err) {
     console.error('Error al enviar reseña:', err)
     alert(err.message || 'Error al enviar la reseña. Por favor, intenta nuevamente.')
+  }
+}
+
+// Función para eliminar reseña
+const deleteReview = async () => {
+  if (!deletingReviewId.value) return
+
+  if (!isLoggedIn.value || !user.value?.id) {
+    console.error('Usuario no autenticado')
+    alert('Debes iniciar sesión para eliminar una reseña')
+    return
+  }
+
+  try {
+    const res = await apiService.delete(`api/sites/${props.siteId}/reviews/${deletingReviewId.value}`)
+    const data = res.data
+
+    if (data.error) {
+      throw new Error(data.error)
+    }
+
+    // Si estamos en una página que quedó vacía, volver a la anterior
+    const shouldGoBack = reviews.value.length === 1 && currentPage.value > 1
+    const targetPage = shouldGoBack ? currentPage.value - 1 : currentPage.value
+
+    await Promise.all([
+      loadReviews(targetPage),
+      loadAverageRating(),
+      checkUserCanReview()
+    ])
+
+    showDeleteModal.value = false
+    deletingReviewId.value = null
+
+    console.log('Eliminando reseña:', deletingReviewId.value)
+  } catch (err) {
+    console.error('Error al eliminar reseña:', err)
+    alert(err.message || 'Error al eliminar la reseña. Por favor, intenta nuevamente.')
   }
 }
 
@@ -543,7 +695,9 @@ onMounted(async () => {
 }
 
 .modal-enter-from .bg-white,
-.modal-leave-to .bg-white {
+.modal-leave-to .bg-white,
+.modal-enter-from .dark\:bg-gray-800,
+.modal-leave-to .dark\:bg-gray-800 {
   transform: scale(0.9);
 }
 </style>

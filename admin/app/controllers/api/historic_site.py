@@ -187,11 +187,9 @@ def post_review(site_id):
         existing_review = Review.find_by_user_and_site(user_id, site_id)
 
         if existing_review:
-            return jsonify({
-                "error": "Ya tienes una reseña para este sitio",
-                "status": existing_review.status.name,
-                "review_id": existing_review.id
-            }), 409  # 409 Conflict
+            # En caso de existir, la actualiza
+            existing_review.update(rating,comment)
+            return jsonify({"success": True, "message": "Reseña actualizada exitosamente"}), 201
 
         # Crear la reseña (ya valida internamente)
         Review.create(rating, comment, user_id, site_id)
@@ -207,6 +205,26 @@ def post_review(site_id):
         traceback.print_exc()
         return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
 
+@api_bp.delete('/sites/<int:site_id>/reviews/<int:review_id>')
+def delete_review(site_id,review_id):
+    '''Elimina una reseña de un sitio histórico.'''
+
+    try:
+        # Buscar la reseña
+        review = Review.find_by_id(review_id)
+
+        if not review or review.historic_site_id != site_id:
+            return jsonify({"error": "Reseña no encontrada"}), 404
+
+        # Eliminar la reseña
+        review.delete()
+        return jsonify({"success": True, "message": "Reseña eliminada exitosamente"}), 200
+
+    except Exception as e:
+        print(f"Error en delete_review: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500
 
 @api_bp.get('/sites/<int:site_id>/images/cover')
 def get_cover(site_id):
