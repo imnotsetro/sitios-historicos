@@ -43,8 +43,7 @@ def create_app(env="development", static_folder="../../static"):
     s = Session()
     s.init_app(app)
 
-    # Permitir CORS con envío de cookies
-    CORS(app, supports_credentials=True, origins=["http://localhost:5173"])
+    CORS(app, supports_credentials=True, origins=[app.config["FRONTEND_URL"]])
 
     oauth.init_app(app)
     oauth.register(
