@@ -366,6 +366,36 @@ onMounted(() => {
                 Filtros de búsqueda
               </h3>
 
+              <!-- Búsqueda por texto -->
+              <div class="md:col-span-2 lg:col-span-3 mb-6">
+                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-2">
+                  <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                  </svg>
+                  Buscar por nombre o descripción
+                </label>
+                <div class="relative">
+                  <input
+                    v-model="filters.text"
+                    type="text"
+                    placeholder="Ej: museo, iglesia, monumento..."
+                    class="w-full px-4 py-3 text-sm border-2 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 transition-all duration-200"
+                    @keyup.enter="applyFilters"
+                  />
+                  <button
+                    v-if="filters.text"
+                    @click="filters.text = ''"
+                    type="button"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors"
+                    title="Limpiar búsqueda"
+                  >
+                    <svg class="w-4 h-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <!-- Ciudad -->
                 <div>
