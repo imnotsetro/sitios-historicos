@@ -4,6 +4,12 @@ import { useRouter, useRoute } from 'vue-router'
 import SiteCard from '@/components/card/SiteCard.vue'
 import ProximityMapFilter from '@/components/map/ProximityMapFilter.vue'
 import { apiService } from "@/api.js"
+import { storeToRefs } from 'pinia'
+import { useAuthStore } from '@/stores'
+
+// Auth Store
+const authStore = useAuthStore()
+const { user, isLoggedIn } = storeToRefs(authStore)
 
 const router = useRouter()
 const route = useRoute()
@@ -142,8 +148,11 @@ const fetchSites = async () => {
     if (filters.value.tags.length > 0) {
       params.append('tags', filters.value.tags.join(','))
     }
-    if (filters.value.favorites) {
+
+    // Solo agregar favoritos si está logueado
+    if (filters.value.favorites && isLoggedIn.value && user.value?.id) {
       params.append('favorites', 'true')
+      params.append('user_id', user.value.id)
     }
 
     // Agregar parámetros de proximidad si está activo
@@ -193,6 +202,12 @@ const prevPage = () => {
 }
 
 const applyFilters = () => {
+  if (filters.value.favorites && !isLoggedIn.value) {
+    filters.value.favorites = false
+    alert('Debes iniciar sesión para filtrar por favoritos')
+    return
+  }
+
   updateURL(true) // Reset page to 1
 }
 
@@ -498,21 +513,35 @@ onMounted(() => {
                   </div>
                 </div>
 
-                <!-- Favoritos -->
-                <div class="md:col-span-2 lg:col-span-3">
-                  <label class="flex items-center gap-3 p-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 cursor-pointer transition-all duration-200 bg-white dark:bg-gray-800 hover:bg-blue-50 dark:hover:bg-gray-700">
-                    <input
-                      type="checkbox"
-                      v-model="filters.favorites"
-                      class="w-5 h-5 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500 dark:bg-gray-900 dark:border-gray-600 dark:focus:ring-blue-600 transition-all duration-200"
-                    />
-                    <div class="flex-1">
-                      <span class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                        Favoritos
+              <!-- Favoritos -->
+              <div class="md:col-span-2 lg:col-span-3">
+                <label
+                  :class="[
+                    'flex items-center gap-3 p-4 rounded-xl border-2 transition-all duration-200',
+                    !isLoggedIn
+                      ? 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 cursor-not-allowed opacity-60'
+                      : 'border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 cursor-pointer bg-white dark:bg-gray-800 hover:bg-blue-50 dark:hover:bg-gray-700'
+                  ]"
+                >
+                  <input
+                    type="checkbox"
+                    v-model="filters.favorites"
+                    :disabled="!isLoggedIn"
+                    class="w-5 h-5 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500 dark:bg-gray-900 dark:border-gray-600 dark:focus:ring-blue-600 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50"
+                  />
+                  <div class="flex-1">
+                    <span class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                      </svg>
+                      Mis Favoritos
+                      <span v-if="!isLoggedIn" class="text-xs text-gray-500 dark:text-gray-400 font-normal">
+                        (Inicia sesión para usar esta función)
                       </span>
-                    </div>
-                  </label>
-                </div>
+                    </span>
+                  </div>
+                </label>
+              </div>
               </div>
 
               <!-- Botones de acción -->

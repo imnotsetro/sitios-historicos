@@ -255,11 +255,13 @@ def get_site_index():
     per_page = int(request.args.get('per_page', 12))
 
     # Parámetros de filtros
+    # Parámetros de filtros
     text = request.args.get('text', None)
     city = request.args.get('city', None)
     province_id = request.args.get('province_id', None)
     tags_param = request.args.get('tags', None)
     favorites = request.args.get('favorites', 'false').lower() == 'true'
+    user_id = request.args.get('user_id', None)
 
     # Parámetros de búsqueda por proximidad
     proximity_lat = request.args.get('proximity_lat', None)
@@ -325,7 +327,8 @@ def get_site_index():
             per_page=per_page,
             is_visible=True,
             order_by=order_by,
-            order_direction=order_direction
+            order_direction=order_direction,
+            favorites_by_user_id=int(user_id) if (favorites and user_id) else None
         )
 
         sitios = pagination.items
