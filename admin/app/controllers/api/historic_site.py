@@ -249,7 +249,7 @@ def get_images():
 
 @api_bp.get('/sites')
 def get_site_index():
-    '''Consulta y devuelve una lista paginada de sitios históricos con filtros y ordenamiento.'''
+    '''Consulta y devuelve una lista paginada de sitios históricos con filtros, ordenamiento y búsqueda por proximidad.'''
     # Parámetros de paginación
     page = int(request.args.get('page', 1))
     per_page = int(request.args.get('per_page', 12))
@@ -260,6 +260,11 @@ def get_site_index():
     province_id = request.args.get('province_id', None)
     tags_param = request.args.get('tags', None)
     favorites = request.args.get('favorites', 'false').lower() == 'true'
+
+    # Parámetros de búsqueda por proximidad
+    proximity_lat = request.args.get('proximity_lat', None)
+    proximity_lng = request.args.get('proximity_lng', None)
+    proximity_radius = request.args.get('proximity_radius', None)
 
     # Parámetros de ordenamiento
     order_by = request.args.get('order_by', 'created_at')
@@ -288,20 +293,37 @@ def get_site_index():
         except ValueError:
             province_id = None
 
+    # Convertir parámetros de proximidad (solo si están presentes)
+    use_proximity = False
+    if proximity_lat and proximity_lng and proximity_radius:
+        try:
+            proximity_lat = float(proximity_lat)
+            proximity_lng = float(proximity_lng)
+            proximity_radius = float(proximity_radius)
+            use_proximity = True
+        except (ValueError, TypeError):
+            proximity_lat = None
+            proximity_lng = None
+            proximity_radius = None
+            use_proximity = False
+
     try:
         # Obtener datos para los selectores
         province_list = Province.get_all()
         tags_list = Tag.get_all_tags()
 
-        # Realizar búsqueda con filtros y ordenamiento
+        # Llamar a search_sites con parámetros opcionales de proximidad
         pagination = HistoricSite.search_sites(
+            latitude=proximity_lat if use_proximity else None,
+            longitude=proximity_lng if use_proximity else None,
+            radius_km=proximity_radius if use_proximity else None,
             text=text,
             city=city,
             province_id=province_id,
             tags=tags,
             page=page,
             per_page=per_page,
-            is_visible=True,  # Solo sitios visibles
+            is_visible=True,
             order_by=order_by,
             order_direction=order_direction
         )
@@ -309,7 +331,7 @@ def get_site_index():
         sitios = pagination.items
         sitios_dict = [sitio.to_dict(include_relations=True) for sitio in sitios]
 
-        # Agregar imagen de portada y estadísticas de reviews
+        # Agregar imagen de portada y estadísticas
         for i, sitio in enumerate(sitios):
             # Imagen de portada
             images = SiteImage.find_by_site(sitio.id)
@@ -320,7 +342,7 @@ def get_site_index():
             else:
                 sitios_dict[i]['image_url'] = None
 
-            # Agregar estadísticas de reviews si no están incluidas
+            # Agregar estadísticas de reviews
             if 'reviews_average' not in sitios_dict[i]:
                 sitios_dict[i]['reviews_average'] = sitio.reviews_average if hasattr(sitio,
                                                                                      'reviews_average') else sitio.get_reviews_average()
@@ -332,7 +354,7 @@ def get_site_index():
         provinces_dict = [{'id': p.id, 'name': p.name} for p in province_list]
         tags_dict = [{'id': t.id, 'name': t.name} for t in tags_list]
 
-        # Construir respuesta con información de paginación, filtros y ordenamiento
+        # Construir respuesta
         response = {
             'sites': sitios_dict,
             'page': pagination.page,
@@ -344,7 +366,8 @@ def get_site_index():
             'provinces': provinces_dict,
             'tags': tags_dict,
             'order_by': order_by,
-            'order_direction': order_direction
+            'order_direction': order_direction,
+            'proximity_search': use_proximity
         }
 
         return jsonify(response), 200
