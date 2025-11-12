@@ -80,7 +80,7 @@
       </div>
     </section>
 
-    <hr class="border-t border-slate-100 dark:border-slate-800">
+    <hr class="border-t border-slate-100 dark:border-slate-800" />
 
     <section class="py-16 dark:bg-slate-900">
       <div class="container mx-auto px-4">

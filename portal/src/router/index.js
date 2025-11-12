@@ -25,6 +25,22 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/SiteDetailView.vue')
     },
+    {
+      path: '/api',
+      component: HomeView,
+      children: [
+        { path: 'login-error', component: () => import('../views/LoginErrorView.vue') },
+        { path: 'logout', component: HomeView }
+      ]
+    },
+    {
+      path: '/sites',
+      name: 'index',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/SiteIndexView.vue')
+    },
   ],
 })
 

@@ -1,3 +1,4 @@
+from authlib.integrations.flask_client import OAuth
 from flask import Flask, render_template, redirect, url_for, request, abort, session
 from datetime import datetime
 from flask_cors import CORS
@@ -5,7 +6,9 @@ from flask_cors import CORS
 from flask_session import Session
 
 from app.config import config
+from app.controllers.api.auth import api_auth_bp
 from app.controllers.database.reset_db import reset_db_bp
+from app.controllers.review import review_bp
 from app.database.database import init_db, db
 from app.database.models import User
 from app.database.models import FeatureFlag as feature_flag
@@ -20,11 +23,12 @@ from src.web.handlers.error import register_error_handlers
 from app.controllers.tag import tag_bp
 from app.services.minio.storage import storage
 from app.controllers.api import api_bp
+from src.web.extensions import oauth
+from flask_jwt_extended import JWTManager
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
-    CORS(app, resources="/api/*")
 
     input_filters.register_template_filters(app)
     text_filters.register_template_filters(app)
@@ -34,8 +38,22 @@ def create_app(env="development", static_folder="../../static"):
     init_db(app)
     storage.init_app(app)
 
+    jwt = JWTManager(app)
+
     s = Session()
     s.init_app(app)
+
+    CORS(app, supports_credentials=True, origins=[app.config["FRONTEND_URL"]])
+
+    oauth.init_app(app)
+    oauth.register(
+        name="google",
+        client_id=app.config["GOOGLE_CLIENT_ID"],
+        client_secret=app.config["GOOGLE_CLIENT_SECRET"],
+        server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
+        client_kwargs={"scope": "openid email profile"},
+    )
+
     @app.context_processor
     def inject_user_data():
         logged_in = 'user_id' in session
@@ -137,7 +155,7 @@ def create_app(env="development", static_folder="../../static"):
         return render_template('home.html', current_year=datetime.now().year)
 
     app.register_blueprint(feature_flags_blueprint)
-    app.register_blueprint(login_bp, url_prefix="/auth")
+    app.register_blueprint(login_bp)
     app.register_blueprint(reset_db_bp)
 
     # Blueprints nuevos y/o ya actualizados
@@ -145,5 +163,7 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(user_bp)
     app.register_blueprint(tag_bp)
     app.register_blueprint(api_bp)
+    app.register_blueprint(review_bp)
+    app.register_blueprint(api_auth_bp)
 
     return app

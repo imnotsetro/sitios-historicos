@@ -39,6 +39,11 @@ class PublicUser(Base):
         lazy="dynamic"
     )
 
+    favorites: Mapped[list["Favorite"]] = relationship(
+        "Favorite",
+        back_populates="public_user",
+    )
+
     def __init__(self, name: str, email: str, avatar: str | None = None):
         self.name = name.strip()
         self.email = self.validate_and_normalize_email(email)
@@ -181,6 +186,32 @@ class PublicUser(Base):
         result = db.session.execute(stmt).scalar()
         return float(result) if result is not None else None
 
+    # Métodos de favoritos
+    def add_favorite(self, historic_site_id: int):
+        """Agrega un sitio a favoritos del usuario"""
+        from app.database.models.favorite import Favorite
+        return Favorite.add_favorite(self.id, historic_site_id)
+
+    def remove_favorite(self, historic_site_id: int):
+        """Remueve un sitio de favoritos del usuario"""
+        from app.database.models.favorite import Favorite
+        return Favorite.remove_favorite(self.id, historic_site_id)
+
+    def is_favorite(self, historic_site_id: int) -> bool:
+        """Verifica si un sitio es favorito del usuario"""
+        from app.database.models.favorite import Favorite
+        return Favorite.find_favorite(self.id, historic_site_id) is not None
+
+    def get_favorites(self, page: int = 1, per_page: int = 25):
+        """Obtiene los favoritos del usuario paginados"""
+        from app.database.models.favorite import Favorite
+        return Favorite.get_user_favorites(self.id, page, per_page)
+
+    def get_favorites_count(self) -> int:
+        """Retorna el total de favoritos del usuario"""
+        from app.database.models.favorite import Favorite
+        return Favorite.count_user_favorites(self.id)
+
     def to_dict(self) -> dict:
         """Convierte el usuario público a diccionario"""
         return {
@@ -191,6 +222,7 @@ class PublicUser(Base):
             'reviews_count': self.get_reviews_count(),
             'accepted_reviews_count': self.get_accepted_reviews_count(),
             'average_rating': self.get_average_rating(),
+            'favorites_count': self.get_favorites_count(),
             'created_at': self.created_at.isoformat(),
             'updated_at': self.updated_at.isoformat()
         }

@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort, current_app, jsonify
 
 from app.database.models import feature_flag
 from app.database.models.user import User
@@ -43,9 +43,9 @@ def login():
 
     return render_template("login.html", form=form)
 
-
-# Ruta para logout
-@login_bp.route("/logout")
+@login_bp.route("/logout", methods=["POST", "GET"])
 def logout():
     session.clear()
     return redirect(url_for("loginController.login"))
+
+

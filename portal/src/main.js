@@ -16,6 +16,9 @@ import { fab } from '@fortawesome/free-brands-svg-icons'
 
 import 'flowbite'
 
+import axios from "axios";
+axios.defaults.withCredentials = true;
+
 library.add(fas, far, fab)
 
 const app = createApp(App)
