@@ -87,6 +87,7 @@
 import { ref, onMounted, onUnmounted } from "vue"
 import { useAuthStore } from "@/stores"
 import { storeToRefs } from "pinia"
+import { baseURL } from "@/api.js";
 
 const authStore = useAuthStore()
 const { isLoggedIn, user, isLoading } = storeToRefs(authStore)
@@ -95,7 +96,7 @@ const isMenuOpen = ref(false)
 const userMenu = ref(null)
 
 const loginWithGoogle = () => {
-  window.location.href = import.meta.env.VITE_API_URL + "/api/auth/login"
+  window.location.href = baseURL + "/api/auth/login";
 }
 
 const toggleMenu = () => {

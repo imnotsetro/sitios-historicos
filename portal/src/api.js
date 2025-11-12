@@ -10,4 +10,4 @@ const apiService = axios.create({
     xsrfCookieName: 'csrf_access_token'
 });
 
-export { apiService };
+export { apiService, baseURL };
