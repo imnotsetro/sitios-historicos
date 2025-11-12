@@ -3,7 +3,7 @@ from flask_jwt_extended import create_access_token, set_access_cookies
 
 from app.controllers.api.auth import api_auth_bp
 from app.database.models import PublicUser
-from src.web import oauth
+from src.web.extensions import oauth
 
 
 @api_auth_bp.get("/callback")
