@@ -1,7 +1,7 @@
 from flask import url_for, current_app
 
 from app.controllers.api.auth import api_auth_bp
-from src.web import oauth
+from src.web.extensions import oauth
 
 
 @api_auth_bp.get('/login')
