@@ -105,6 +105,7 @@ class HistoricSite(Base):
         "SiteImage",
         back_populates="historic_site",
         order_by="SiteImage.display_order",
+        lazy="joined",
     )
 
     favorited_by: Mapped[list["Favorite"]] = relationship(
@@ -1374,7 +1375,7 @@ class HistoricSite(Base):
 
         # Ejecutar query principal con execution_options
         stmt = stmt.limit(per_page).offset(offset)
-        items = db.session.execute(stmt, execution_options=exec_options).scalars().all()
+        items = db.session.execute(stmt, execution_options=exec_options).unique().scalars().all()
 
         class SimplePagination:
             def __init__(self, items, page, per_page, total):
@@ -1557,7 +1558,9 @@ class HistoricSite(Base):
             'inauguration_year': self.inauguration_year,
             'is_visible': self.is_visible,
             'created_at': self.created_at.isoformat(),
-            'updated_at': self.updated_at.isoformat()
+            'updated_at': self.updated_at.isoformat(),
+            'cover': next(img.to_dict() for img in self.images if img.is_cover) if self.images else None,
+            'images': [img.to_dict() for img in self.images if img.is_cover == False],
         }
 
         if include_relations:
