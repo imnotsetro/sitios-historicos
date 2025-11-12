@@ -117,10 +117,11 @@
             <!-- Header de la reseña -->
             <div class="flex items-start justify-between mb-4">
               <div class="flex items-center gap-3">
-                <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-full
-                           flex items-center justify-center text-gray-800 dark:text-white font-bold text-lg">
-                  {{ getInitials(review.user_name) }}
-                </div>
+                <img
+                  :src="review.user_avatar"
+                  :alt="review.user_name"
+                  class="w-12 h-12 rounded-full object-cover ring-2 ring-slate-200 dark:ring-slate-700"
+                />
                 <div>
                   <h4 class="font-semibold text-slate-800 dark:text-slate-200">
                     {{ review.user_name }}
@@ -422,16 +423,6 @@ const newReview = ref({
 // Estados para el modal de confirmación de eliminación
 const showDeleteModal = ref(false)
 const deletingReviewId = ref(null)
-
-// Función para obtener iniciales del nombre
-const getInitials = (name) => {
-  if (!name) return '?'
-  const parts = name.trim().split(' ')
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase()
-  }
-  return name.substring(0, 2).toUpperCase()
-}
 
 // Función para formatear fecha
 const formatDate = (dateString) => {
