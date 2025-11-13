@@ -242,6 +242,7 @@ def get_images(site_id):
 
 
 @api_bp.get('/sites')
+@jwt_required(optional=True)
 def get_site_index():
     '''Consulta y devuelve una lista paginada de sitios históricos con filtros, ordenamiento y búsqueda por proximidad.'''
     # Parámetros de paginación
@@ -256,10 +257,6 @@ def get_site_index():
     favorites = request.args.get('favorites', 'false').lower() == 'true'
 
     # Obtener ID del usuario actual (si está autenticado)
-    try:
-        verify_jwt_in_request(optional=True)
-    except Exception:
-        pass
     user_id = get_jwt_identity()
 
     # Parámetros de búsqueda por proximidad
