@@ -152,7 +152,6 @@ const fetchSites = async () => {
     // Solo agregar favoritos si está logueado
     if (filters.value.favorites && isLoggedIn.value && user.value?.id) {
       params.append('favorites', 'true')
-      params.append('user_id', user.value.id)
     }
 
     // Agregar parámetros de proximidad si está activo

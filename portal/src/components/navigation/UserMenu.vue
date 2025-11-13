@@ -1,5 +1,5 @@
 <template>
-  <div class="relative">
+  <div class="relative" ref="userMenu">
     <div v-if="isLoading" class="w-8 h-8 animate-pulse bg-gray-300 rounded-full"></div>
     <button
       v-else-if="!isLoggedIn"
@@ -96,7 +96,7 @@ const isMenuOpen = ref(false)
 const userMenu = ref(null)
 
 const loginWithGoogle = () => {
-  window.location.href = baseURL + "/api/auth/login";
+  window.location.href = baseURL + "/api/auth/login?next=" + encodeURIComponent(window.location.href);
 }
 
 const toggleMenu = () => {
