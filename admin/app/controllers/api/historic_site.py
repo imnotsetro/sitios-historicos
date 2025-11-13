@@ -1,11 +1,13 @@
 from flask import jsonify, request
 from app.controllers.api import api_bp
+from app.database.models import PublicUser
 from app.database.models.historic_site import HistoricSite
 from app.database.models.review import Review
 from app.database.models.site_image import SiteImage
 from app.database.models.city import City
 from app.database.models.tag import Tag
 from app.database.models.province import Province
+from flask_jwt_extended import jwt_required, get_jwt_identity, verify_jwt_in_request
 
 
 @api_bp.get('/sites/<int:site_id>')
@@ -240,6 +242,7 @@ def get_images(site_id):
 
 
 @api_bp.get('/sites')
+@jwt_required(optional=True)
 def get_site_index():
     '''Consulta y devuelve una lista paginada de sitios históricos con filtros, ordenamiento y búsqueda por proximidad.'''
     # Parámetros de paginación
@@ -247,13 +250,14 @@ def get_site_index():
     per_page = int(request.args.get('per_page', 12))
 
     # Parámetros de filtros
-    # Parámetros de filtros
     text = request.args.get('text', None)
     city = request.args.get('city', None)
     province_id = request.args.get('province_id', None)
     tags_param = request.args.get('tags', None)
     favorites = request.args.get('favorites', 'false').lower() == 'true'
-    user_id = request.args.get('user_id', None)
+
+    # Obtener ID del usuario actual (si está autenticado)
+    user_id = get_jwt_identity()
 
     # Parámetros de búsqueda por proximidad
     proximity_lat = request.args.get('proximity_lat', None)
