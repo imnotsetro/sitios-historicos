@@ -1,4 +1,4 @@
-from flask import url_for, current_app, request, redirect, make_response
+from flask import current_app, request, redirect, make_response, session
 from flask_jwt_extended import create_access_token, set_access_cookies
 
 from app.controllers.api.auth import api_auth_bp
@@ -31,8 +31,9 @@ def callback():
         print(f"Token creado: {access_token[:20]}...")
 
         frontend_url = current_app.config.get("FRONTEND_URL", "http://localhost:5173")
+        nextUrl = session.pop("next", None)
 
-        response = make_response(redirect(frontend_url))
+        response = make_response(redirect(nextUrl if nextUrl else frontend_url))
         set_access_cookies(response, access_token)
 
         return response
