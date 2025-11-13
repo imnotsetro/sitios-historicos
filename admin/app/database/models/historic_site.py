@@ -1579,6 +1579,9 @@ class HistoricSite(Base):
             data['last_modified_by'] = self.last_modified_by.get_full_name() if self.last_modified_by else None
             data['last_modified_at'] = self.last_modified_at.isoformat() if self.last_modified_at else None
 
+            # limit to 3 rewiews for brevity
+            data['reviews'] = [review.to_dict() for review in self.get_latest_reviews(limit=3)]
+
             data['conservation_status_full'] = {
                 'id': self.conservation_status_rel.id,
                 'name': self.conservation_status_rel.name

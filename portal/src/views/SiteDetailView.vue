@@ -82,31 +82,18 @@
                 </h2>
               </div>
 
-              <!-- Loading state para imágenes -->
-              <div v-if="imagesLoading" class="space-y-4">
-                <div class="animate-pulse">
-                  <div class="bg-slate-200 dark:bg-slate-700 h-64 md:h-96 rounded-xl"></div>
-                </div>
-              </div>
-
-              <!-- Error state para imágenes -->
-              <div v-else-if="imagesError" class="text-center py-12 bg-red-50 dark:bg-red-900/20 rounded-xl">
-                <font-awesome-icon :icon="['fas', 'exclamation-triangle']" class="w-12 h-12 text-red-500 dark:text-red-400 mb-4" />
-                <p class="text-red-600 dark:text-red-400">{{ imagesError }}</p>
-              </div>
-
               <!-- Imágenes cargadas -->
-              <div v-else>
+              <div>
                 <!-- Imagen de Portada -->
                 <div class="mb-6 rounded-xl overflow-hidden shadow-lg border-2 border-slate-200 dark:border-slate-700 cursor-pointer group"
-                   @click="openImageModal(coverImage)">
+                   @click="openImageModal(site.cover)">
                   <img
-                    :src="site.value.cover.url"
-                    :alt="site.value.cover.alt"
+                    :src="site.cover.url"
+                    :alt="site.cover.alt"
                     class="w-full h-64 md:h-96 object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div class="bg-slate-50 dark:bg-slate-700 px-4 py-3 border-t border-slate-200 dark:border-slate-600">
-                    <p class="text-sm text-slate-600 dark:text-slate-300 italic">{{ coverImage.caption }}</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 italic">{{ site.cover.caption }}</p>
                   </div>
               </div>
 
@@ -116,7 +103,7 @@
                     <div class="flex transition-transform duration-500 ease-in-out"
                          :style="{ transform: `translateX(-${currentImageIndex * 100}%)` }">
                       <div
-                        v-for="(image, index) in carouselImages"
+                        v-for="(image, index) in site.images"
                         :key="index"
                         class="min-w-full"
                       >
@@ -137,7 +124,7 @@
 
                   <!-- Controles del Carrusel -->
                   <button
-                    @click="previousImage"
+                    @click="previousImage(site.images.length)"
                     class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700
                            rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110
                            focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -147,7 +134,7 @@
                   </button>
 
                   <button
-                    @click="nextImage"
+                    @click="nextImage(site.images.length)"
                     class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700
                            rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110
                            focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -159,7 +146,7 @@
                   <!-- Indicadores -->
                   <div class="flex justify-center gap-2 mt-4">
                     <button
-                      v-for="(image, index) in carouselImages"
+                      v-for="(image, index) in site.images"
                       :key="index"
                       @click="currentImageIndex = index"
                       :class="[
@@ -171,12 +158,6 @@
                       :aria-label="`Ir a imagen ${index + 1}`"
                     ></button>
                   </div>
-                </div>
-
-                <!-- Mensaje si no hay imágenes -->
-                <div v-if="!coverImage && carouselImages.length === 0" class="text-center py-12 bg-slate-50 dark:bg-slate-800 rounded-xl">
-                  <font-awesome-icon :icon="['fas', 'image']" class="w-16 h-16 text-slate-300 dark:text-slate-600 mb-4" />
-                  <p class="text-slate-500 dark:text-slate-400">No hay imágenes disponibles para este sitio</p>
                 </div>
               </div>
             </div>
@@ -385,11 +366,7 @@ const zoom = ref(13)
 const map = ref(null)
 
 // Imágenes desde la API
-const coverImage = ref(null)
-const carouselImages = ref([])
 const currentImageIndex = ref(0)
-const imagesLoading = ref(true)
-const imagesError = ref(null)
 
 // Estado de favoritos
 const isFavorite = ref(false)
@@ -410,13 +387,13 @@ const closeImageModal = () => {
   selectedImage.value = null
 }
 
-const nextImage = () => {
-  currentImageIndex.value = (currentImageIndex.value + 1) % carouselImages.value.length
+const nextImage = (length) => {
+  currentImageIndex.value = (currentImageIndex.value + 1) % length
 }
 
-const previousImage = () => {
+const previousImage = (length) => {
   currentImageIndex.value = currentImageIndex.value === 0
-    ? carouselImages.value.length - 1
+    ? length - 1
     : currentImageIndex.value - 1
 }
 
@@ -452,6 +429,7 @@ onMounted(async () => {
     }
 
     site.value = data
+    console.log(site.value)
 
     await nextTick()
     if (map.value && map.value.leafletObject) {
