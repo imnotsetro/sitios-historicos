@@ -98,11 +98,11 @@
               <!-- Imágenes cargadas -->
               <div v-else>
                 <!-- Imagen de Portada -->
-                <div v-if="coverImage" class="mb-6 rounded-xl overflow-hidden shadow-lg border-2 border-slate-200 dark:border-slate-700 cursor-pointer group"
+                <div class="mb-6 rounded-xl overflow-hidden shadow-lg border-2 border-slate-200 dark:border-slate-700 cursor-pointer group"
                    @click="openImageModal(coverImage)">
                   <img
-                    :src="coverImage.url"
-                    :alt="coverImage.alt"
+                    :src="site.value.cover.url"
+                    :alt="site.value.cover.alt"
                     class="w-full h-64 md:h-96 object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div class="bg-slate-50 dark:bg-slate-700 px-4 py-3 border-t border-slate-200 dark:border-slate-600">
@@ -111,7 +111,7 @@
               </div>
 
                 <!-- Carrusel de Imágenes -->
-                <div v-if="carouselImages.length > 0" class="relative">
+                <div class="relative">
                   <div class="overflow-hidden rounded-xl">
                     <div class="flex transition-transform duration-500 ease-in-out"
                          :style="{ transform: `translateX(-${currentImageIndex * 100}%)` }">
@@ -440,64 +440,6 @@ const toggleFavorite = () => {
   // IMPLEMENTAR LOGICA DE FAVORITOS ACA
 }
 
-// Función para cargar imagen de portada
-const loadCoverImage = async () => {
-  if (!route.params.siteId) return
-
-  try {
-    const params = new URLSearchParams()
-    params.append('site_id', route.params.siteId)
-
-    const res = await apiService.get(`api/sites/${route.params.siteId}/images/cover`)
-    const data = res.data
-
-    if (data.error) {
-      throw new Error(data.error)
-    }
-
-    coverImage.value = {
-      url: data.url,
-      alt: data.alt || 'Imagen de portada del sitio histórico',
-      caption: data.caption || 'Imagen principal del sitio'
-    }
-  } catch (err) {
-    console.error('Error al cargar imagen de portada:', err)
-    imagesError.value = err.message
-  }
-}
-
-// Función para cargar imágenes del carrusel
-const loadCarouselImages = async () => {
-  if (!route.params.siteId) return
-
-  try {
-    imagesLoading.value = true
-    const params = new URLSearchParams()
-    params.append('site_id', route.params.siteId)
-
-    const res = await apiService.get(`api/sites/${route.params.siteId}/images`)
-    const data = res.data
-
-    if (data.error) {
-      throw new Error(data.error)
-    }
-
-    // Filtrar la imagen de portada del carrusel
-    carouselImages.value = data
-      .filter(img => !img.is_cover)
-      .map(img => ({
-        url: img.url,
-        alt: img.alt || 'Imagen del sitio histórico',
-        caption: img.caption || ''
-      }))
-  } catch (err) {
-    console.error('Error al cargar imágenes del carrusel:', err)
-    imagesError.value = err.message
-  } finally {
-    imagesLoading.value = false
-  }
-}
-
 onMounted(async () => {
   try {
     loading.value = true
@@ -510,12 +452,6 @@ onMounted(async () => {
     }
 
     site.value = data
-
-    // Cargar imágenes
-    await Promise.all([
-      loadCoverImage(),
-      loadCarouselImages()
-    ])
 
     await nextTick()
     if (map.value && map.value.leafletObject) {
