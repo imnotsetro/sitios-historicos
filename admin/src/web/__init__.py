@@ -7,6 +7,7 @@ from flask_session import Session
 
 from app.config import config
 from app.controllers.api.auth import api_auth_bp
+from app.controllers.api.historic_site import api_sites_bp
 from app.controllers.database.reset_db import reset_db_bp
 from app.controllers.review import review_bp
 from app.database.database import init_db, db
@@ -22,7 +23,6 @@ from src.web.handlers.error import register_error_handlers
 from src.web.handlers.error import register_error_handlers
 from app.controllers.tag import tag_bp
 from app.services.minio.storage import storage
-from app.controllers.api import api_bp
 from src.web.extensions import oauth
 from flask_jwt_extended import JWTManager
 
@@ -162,8 +162,8 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(historic_site_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(tag_bp)
-    app.register_blueprint(api_bp)
     app.register_blueprint(review_bp)
     app.register_blueprint(api_auth_bp)
+    app.register_blueprint(api_sites_bp)
 
     return app
