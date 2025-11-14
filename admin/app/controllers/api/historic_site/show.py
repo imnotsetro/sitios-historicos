@@ -1,6 +1,7 @@
 from flask import jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app.controllers.api.historic_site import api_sites_bp
+from app.database.models import Tag
 from app.database.models.historic_site import HistoricSite
 from app.database.models.favorite import Favorite
 
@@ -20,6 +21,18 @@ def show(id):
 
         # Construir respuesta
         data = sitio.to_dict(include_relations=True)
+
+        # Convertir los tags (lista de nombres) en {id, name}
+        if "tags" in data and isinstance(data["tags"], list):
+            tags_nuevos = []
+            for tag_name in data["tags"]:
+                tag_entidad = Tag.find_by_name(tag_name)
+                if tag_entidad:
+                    tags_nuevos.append({
+                        "id": tag_entidad.id,
+                        "name": tag_entidad.name
+                    })
+            data["tags"] = tags_nuevos
 
         # Agregar estadísticas de reviews
         data['reviews_average'] = sitio.reviews_average if hasattr(sitio,

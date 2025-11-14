@@ -280,7 +280,7 @@
                          border border-indigo-100 dark:border-indigo-800 hover:border-indigo-300 dark:hover:border-indigo-600
                          hover:scale-105 active:scale-95"
                 >
-                  {{ tag }}
+                  {{ tag.name }}
                 </a>
               </div>
             </div>
@@ -340,6 +340,7 @@ import L from 'leaflet'
 import { apiService } from "@/api.js"
 import FavoriteButton from '@/components/buttons/FavoriteButton.vue'
 import ReviewsWrapper from '@/components/section/ReviewsWrapper.vue'
+import router from "@/router/index.js";
 
 // Fix para los iconos de Leaflet
 delete L.Icon.Default.prototype._getIconUrl
@@ -401,7 +402,16 @@ const getStatusColor = (status) => {
 
 const handleTagClick = (tag) => {
   console.log('Tag clicked:', tag)
+
+  // Redirigir al listado con el tag seleccionado
+  router.push({
+    path: '/sites',
+    query: {
+      tags: tag.id
+    }
+  })
 }
+
 
 onMounted(async () => {
   try {
