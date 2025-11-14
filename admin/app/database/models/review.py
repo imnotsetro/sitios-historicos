@@ -282,6 +282,10 @@ class Review(Base):
 
     @classmethod
     def get_all_sites_for_filter(cls):
+        """
+        Obtiene todos los sitios históricos ordenados por nombre
+        Para usar en filtros de selección
+        """
         from app.database.models.historic_site import HistoricSite
 
         stmt = select(HistoricSite).order_by(HistoricSite.name)
