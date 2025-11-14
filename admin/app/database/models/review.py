@@ -289,7 +289,7 @@ class Review(Base):
         from app.database.models.historic_site import HistoricSite
 
         stmt = select(HistoricSite).order_by(HistoricSite.name)
-        # Primero unificamos filas duplicadas, luego sacamos los escalares
+
         return db.session.execute(stmt).unique().scalars().all()
 
     def update(self, rating: int | None = None, comment: str | None = None):
