@@ -39,7 +39,7 @@
                   :initial-is-favorite="isFavorite"
                   :initial-favorites-count="favoritesCount"
                 />
-              </button>
+              </div>
             </div>
 
             <!-- Ubicación -->
