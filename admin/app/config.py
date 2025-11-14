@@ -28,7 +28,7 @@ class Config:
     GOOGLE_CLIENT_ID = values.get('GOOGLE_CLIENT_ID')
     GOOGLE_CLIENT_SECRET = values.get('GOOGLE_CLIENT_SECRET')
 
-    REDIRECT_URI = 'http://localhost:5000/auth/callback'
+    REDIRECT_URI = 'http://localhost:5000/api/auth/callback'
     FRONTEND_URL = 'http://localhost:5173'
 
     JWT_SECRET_KEY=values.get('JWT_SECRET_KEY')
@@ -51,7 +51,7 @@ class ProductionConfig(Config):
 
     SQLALCHEMY_DATABASE_URI = environ.get("DATABASE_URL", Config.SQLALCHEMY_DATABASE_URI)
 
-    REDIRECT_URI = 'https://admin-grupo04.proyecto2025.linti.unlp.edu.ar/auth/callback'
+    REDIRECT_URI = 'https://admin-grupo04.proyecto2025.linti.unlp.edu.ar/api/auth/callback'
     FRONTEND_URL = 'https://grupo04.proyecto2025.linti.unlp.edu.ar'
 
     JWT_COOKIE_SECURE = True

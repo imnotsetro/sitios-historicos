@@ -4,6 +4,14 @@ import { useAuthStore } from '@/stores/modules/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  // Scroll al inicio en cada navegación
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition
+    } else {
+      return { top: 0 }
+    }
+  },
   routes: [
     {
       path: '/',
@@ -45,9 +53,21 @@ const router = createRouter({
     {
     path: '/perfil',
     name: 'profile',
-    component: () => import('@/views/ProfileView.vue'), // Lazy loading
+    component: () => import('@/views/ProfileInfoView.vue'), // Lazy loading
     meta: { requiresAuth: true } // Requiere autenticación
   },
+  {
+    path: '/perfil/resenas',
+    name: 'profile-reviews',
+    component: () => import('@/views/ProfileReviewsView.vue'),
+    meta: { requiresAuth: true }
+  },
+    {
+    path: '/perfil/favoritos',
+    name: 'profile-favorites',
+    component: () => import('@/views/ProfileFavoritesView.vue'),
+    meta: { requiresAuth: true }
+  }
   ],
 })
 

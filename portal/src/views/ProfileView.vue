@@ -3,13 +3,13 @@
     <!-- Cabecera del perfil -->
     <div class="profile-header">
       <img
-        :src="userStore.user?.avatar"
-        :alt="userStore.user?.name"
+        :src="useAuthStore.user?.avatar"
+        :alt="useAuthStore.user?.name"
         class="profile-avatar"
       />
       <div class="profile-info">
-        <h1>{{ userStore.user?.name }}</h1>
-        <p class="profile-email">{{ userStore.user?.email }}</p>
+        <h1>{{ useAuthStore.user?.name }}</h1>
+        <p class="profile-email">{{ useAuthStore.user?.email }}</p>
       </div>
     </div>
 
@@ -41,8 +41,8 @@
       <div v-if="activeTab === 'profile'" class="profile-section">
         <h2>Información del Perfil</h2>
         <div class="info-card">
-          <p><strong>Nombre:</strong> {{ userStore.user?.name }}</p>
-          <p><strong>Email:</strong> {{ userStore.user?.email }}</p>
+          <p><strong>Nombre:</strong> {{ useAuthStore.user?.name }}</p>
+          <p><strong>Email:</strong> {{ useAuthStore.user?.email }}</p>
         </div>
       </div>
 
