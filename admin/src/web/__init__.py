@@ -7,6 +7,7 @@ from flask_session import Session
 
 from app.config import config
 from app.controllers.api.auth import api_auth_bp
+from app.controllers.api.favorites import api_favorites_bp
 from app.controllers.api.feature_flags import api_feature_flags_bp
 from app.controllers.api.historic_site import api_sites_bp
 from app.controllers.database.reset_db import reset_db_bp
@@ -167,5 +168,6 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(api_auth_bp)
     app.register_blueprint(api_sites_bp)
     app.register_blueprint(api_feature_flags_bp)
+    app.register_blueprint(api_favorites_bp)
 
     return app
