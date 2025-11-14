@@ -33,19 +33,11 @@
               </h1>
 
               <!-- Botón de Favoritos -->
-              <button
-                @click="toggleFavorite"
-                :class="[
-                  'ml-4 p-3 rounded-full transition-all duration-300 hover:scale-110',
-                  isFavorite
-                    ? 'bg-red-500 hover:bg-red-600'
-                    : 'bg-gray-700 hover:bg-gray-600 backdrop-blur-sm'
-                ]"
-                :title="isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'"
-              >
-                <font-awesome-icon
-                  :icon="['fas', isFavorite ? 'heart' : 'heart']"
-                  :class="['w-6 h-6', isFavorite ? 'text-white' : 'text-white']"
+              <div class="flex justify-start">
+                <FavoriteButton
+                  :site-id="site.id"
+                  :initial-is-favorite="isFavorite"
+                  :initial-favorites-count="favoritesCount"
                 />
               </button>
             </div>
@@ -346,6 +338,7 @@ import "leaflet/dist/leaflet.css"
 import { LMap, LTileLayer, LMarker, LPopup } from "@vue-leaflet/vue-leaflet"
 import L from 'leaflet'
 import { apiService } from "@/api.js"
+import FavoriteButton from '@/components/buttons/FavoriteButton.vue'
 import ReviewsWrapper from '@/components/section/ReviewsWrapper.vue'
 
 // Fix para los iconos de Leaflet
@@ -368,12 +361,12 @@ const map = ref(null)
 // Imágenes desde la API
 const currentImageIndex = ref(0)
 
-// Estado de favoritos
-const isFavorite = ref(false)
-
 // Estado para modal de imagen ampliada
 const showImageModal = ref(false)
 const selectedImage = ref(null)
+
+// Estados de favoritos
+const isFavorite = ref(false)
 
 // Función para abrir imagen en grande
 const openImageModal = (image) => {
@@ -410,13 +403,6 @@ const handleTagClick = (tag) => {
   console.log('Tag clicked:', tag)
 }
 
-// Función para alternar favorito
-const toggleFavorite = () => {
-  isFavorite.value = !isFavorite.value
-  console.log('Favorito toggled:', isFavorite.value)
-  // IMPLEMENTAR LOGICA DE FAVORITOS ACA
-}
-
 onMounted(async () => {
   try {
     loading.value = true
@@ -429,6 +415,10 @@ onMounted(async () => {
     }
 
     site.value = data
+
+    // Establecer estados de favoritos
+    isFavorite.value = data.is_favorite || false
+
     console.log(site.value)
 
     await nextTick()
