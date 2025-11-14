@@ -23,6 +23,11 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       await apiService.get('/api/auth/logout')
       user.value = null
+
+      // Limpiar otros stores
+      const { useProfileStore } = await import('./profile')
+      const profileStore = useProfileStore()
+      profileStore.clearProfile()
     } catch (error) {
       console.error('Error al cerrar sesión:', error)
     }
