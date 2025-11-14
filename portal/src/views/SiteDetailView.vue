@@ -306,7 +306,7 @@
     </div>
 
     <!-- Sección de Reseñas -->
-    <ReviewsSection v-if="site" :site-id="route.params.siteId" />
+    <ReviewsWrapper v-if="site" :site-id="route.params.siteId" />
 
     <!-- Modal de Imagen Ampliada -->
     <transition name="modal">
@@ -346,7 +346,7 @@ import "leaflet/dist/leaflet.css"
 import { LMap, LTileLayer, LMarker, LPopup } from "@vue-leaflet/vue-leaflet"
 import L from 'leaflet'
 import { apiService } from "@/api.js"
-import ReviewsSection from '@/components/section/ReviewsSection.vue'
+import ReviewsWrapper from '@/components/section/ReviewsWrapper.vue'
 
 // Fix para los iconos de Leaflet
 delete L.Icon.Default.prototype._getIconUrl
