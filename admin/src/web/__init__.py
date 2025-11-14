@@ -10,6 +10,7 @@ from app.controllers.api.auth import api_auth_bp
 from app.controllers.api.favorites import api_favorites_bp
 from app.controllers.api.feature_flags import api_feature_flags_bp
 from app.controllers.api.historic_site import api_sites_bp
+from app.controllers.api.reviews import api_reviews_bp
 from app.controllers.database.reset_db import reset_db_bp
 from app.controllers.review import review_bp
 from app.database.database import init_db, db
@@ -169,5 +170,6 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(api_sites_bp)
     app.register_blueprint(api_feature_flags_bp)
     app.register_blueprint(api_favorites_bp)
+    app.register_blueprint(api_reviews_bp)
 
     return app
