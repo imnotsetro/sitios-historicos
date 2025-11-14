@@ -254,156 +254,22 @@
     </div>
 
     <!-- Modal de Nueva/Editar Reseña -->
-    <transition name="modal">
-      <div v-if="showReviewModal" class="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-           @click.self="closeReviewModal">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-          <!-- Header del Modal -->
-          <div class="bg-gradient-to-r from-amber-500 to-orange-500 dark:from-amber-600 dark:to-orange-600 p-6 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                <font-awesome-icon :icon="['fas', 'pen-to-square']" class="w-6 h-6 text-gray-900 dark:text-white" />
-              </div>
-              <h3 class="text-2xl font-bold text-gray-900 dark:text-white">
-                {{ isEditMode ? 'Editar reseña' : 'Escribir una reseña' }}
-              </h3>
-            </div>
-            <button
-              @click="closeReviewModal"
-              class="p-2 hover:bg-white/20 rounded-lg transition-colors"
-            >
-              <font-awesome-icon :icon="['fas', 'times']" class="w-6 h-6 text-white" />
-            </button>
-          </div>
-
-          <!-- Contenido del Modal -->
-          <div class="p-6 space-y-6">
-            <!-- Calificación -->
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
-                Calificación
-              </label>
-              <div class="flex items-center gap-2">
-                <button
-                  v-for="star in 5"
-                  :key="star"
-                  @click="newReview.rating = star"
-                  type="button"
-                  class="transition-all duration-200 hover:scale-110"
-                >
-                  <font-awesome-icon
-                    :icon="['fas', 'star']"
-                    :class="star <= newReview.rating ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600'"
-                    class="w-8 h-8"
-                  />
-                </button>
-                <span v-if="newReview.rating" class="ml-2 text-slate-600 dark:text-slate-400 font-medium">
-                  {{ newReview.rating }} de 5
-                </span>
-              </div>
-            </div>
-
-            <!-- Comentario -->
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                Tu comentario
-              </label>
-              <textarea
-                v-model="newReview.comment"
-                rows="6"
-                placeholder="Comparte tu experiencia visitando este sitio histórico..."
-                class="w-full px-4 py-3 border-2 border-slate-300 dark:border-slate-600 rounded-xl
-                       focus:border-amber-500 dark:focus:border-amber-400 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900/50
-                       bg-white dark:bg-gray-700 text-slate-800 dark:text-slate-200
-                       placeholder-slate-400 dark:placeholder-gray-400
-                       transition-colors duration-200 resize-none"
-              ></textarea>
-              <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                Mínimo 20 caracteres, máximo 1000
-                <span :class="[
-                  'font-medium',
-                  newReview.comment.length < 20 ? 'text-red-500' :
-                  newReview.comment.length > 1000 ? 'text-red-500' : 'text-green-500'
-                ]">
-                  ({{ newReview.comment.length }})
-                </span>
-              </p>
-            </div>
-
-            <!-- Botones -->
-            <div class="flex gap-3 pt-4">
-              <button
-                @click="closeReviewModal"
-                type="button"
-                class="flex-1 px-6 py-3 border-2 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300
-                       hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl font-semibold
-                       transition-all duration-300 hover:shadow-md"
-              >
-                Cancelar
-              </button>
-              <button
-                @click="isEditMode ? updateReview() : submitReview()"
-                type="button"
-                :disabled="!isReviewValid"
-                class="flex-1 px-6 py-3 bg-gradient-to-bl from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600
-                       text-gray-900 dark:text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg
-                       disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none
-                       hover:scale-105 active:scale-95 disabled:hover:scale-100"
-              >
-                {{ isEditMode ? 'Guardar cambios' : 'Enviar reseña' }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </transition>
+    <ReviewFormModal
+      :is-visible="showReviewModal"
+      :is-edit-mode="isEditMode"
+      :initial-rating="newReview.rating"
+      :initial-comment="newReview.comment"
+      @close="closeReviewModal"
+      @submit="handleReviewSubmit"
+    />
 
     <!-- Modal de Confirmación de Eliminación -->
-    <transition name="modal">
-      <div v-if="showDeleteModal" class="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-           @click.self="showDeleteModal = false">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full">
-          <!-- Header del Modal -->
-          <div class="bg-gradient-to-r from-red-500 to-red-600 dark:from-red-600 dark:to-red-700 p-6">
-            <div class="flex items-center gap-3">
-              <div class="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                <font-awesome-icon :icon="['fas', 'trash']" class="w-6 h-6 text-white" />
-              </div>
-              <h3 class="text-2xl font-bold text-white">Eliminar reseña</h3>
-            </div>
-          </div>
-
-          <!-- Contenido del Modal -->
-          <div class="p-6">
-            <p class="text-slate-700 dark:text-slate-300 mb-6">
-              ¿Estás seguro de que deseas eliminar tu reseña? Esta acción no se puede deshacer.
-            </p>
-
-            <!-- Botones -->
-            <div class="flex gap-3">
-              <button
-                @click="showDeleteModal = false"
-                type="button"
-                class="flex-1 px-6 py-3 border-2 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300
-                       hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl font-semibold
-                       transition-all duration-300 hover:shadow-md"
-              >
-                Cancelar
-              </button>
-              <button
-                @click="deleteReview"
-                type="button"
-                class="flex-1 px-6 py-3 bg-gradient-to-bl from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 hover:text-white text-gray-800
-                       dark:text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg
-                       hover:scale-105 active:scale-95"
-              >
-                Eliminar
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </transition>
+    <DeleteReviewModal
+      :is-visible="showDeleteModal"
+      :review-id="deletingReviewId"
+      @close="showDeleteModal = false; deletingReviewId = null"
+      @confirm="handleDeleteConfirm"
+    />
   </div>
 </template>
 
@@ -412,6 +278,8 @@ import { ref, computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores'
 import { apiService } from '@/api.js'
+import DeleteReviewModal from '@/components/modal/ReviewElimination.vue'
+import ReviewFormModal from '@/components/modal/ReviewEditCreate.vue'
 
 // Props
 const props = defineProps({
@@ -576,35 +444,40 @@ const loadLatestReviews = async () => {
   }
 }
 
-// Función para enviar/editar reseña
-const submitReview = async () => {
-  if (!isReviewValid.value) return
-
+// Función para manejar envío/edición de reseña
+const handleReviewSubmit = async (reviewData) => {
   if (!isLoggedIn.value || !user.value?.id) {
-    console.error('Usuario no autenticado')
-    alert('Debes iniciar sesión para escribir una reseña')
-    return
+    throw new Error('Debes iniciar sesión para escribir una reseña')
   }
 
-  const reviewData = {
-    rating: newReview.value.rating,
-    comment: newReview.value.comment,
+  const payload = {
+    rating: reviewData.rating,
+    comment: reviewData.comment,
     userID: user.value.id
   }
 
   try {
-    const res = await apiService.post(`api/sites/${props.siteId}/reviews`, reviewData)
+    if (isEditMode.value) {
+      // Actualizar reseña existente
+      const res = await apiService.put(`api/sites/${props.siteId}/reviews/`, payload)
+      const data = res.data
 
-    if (res.status === 409) {
-      alert('Ya tienes una reseña para este sitio. Solo puedes tener una reseña por sitio histórico.')
-      closeReviewModal()
-      return
-    }
+      if (data.error) {
+        throw new Error(data.error)
+      }
+    } else {
+      // Crear nueva reseña
+      const res = await apiService.post(`api/sites/${props.siteId}/reviews`, payload)
 
-    const data = res.data
+      if (res.status === 409) {
+        throw new Error('Ya tienes una reseña para este sitio. Solo puedes tener una reseña por sitio histórico.')
+      }
 
-    if (data.error) {
-      throw new Error(data.error)
+      const data = res.data
+
+      if (data.error) {
+        throw new Error(data.error)
+      }
     }
 
     // Recargar datos
@@ -612,62 +485,23 @@ const submitReview = async () => {
       loadLatestReviews(),
       loadSiteData()
     ])
-
-    closeReviewModal()
   } catch (err) {
     console.error('Error al enviar reseña:', err)
-    alert(err.message || 'Error al enviar la reseña. Por favor, intenta nuevamente.')
-  }
-}
-
-// Función para actualizar reseña existente
-const updateReview = async () => {
-  if (!isReviewValid.value || !editingReviewId.value) return
-
-  if (!isLoggedIn.value || !user.value?.id) {
-    console.error('Usuario no autenticado')
-    alert('Debes iniciar sesión para editar una reseña')
-    return
-  }
-
-  const reviewData = {
-    rating: newReview.value.rating,
-    comment: newReview.value.comment,
-  }
-
-  try {
-    const res = await apiService.put(`api/sites/${props.siteId}/reviews/`, reviewData)
-    const data = res.data
-
-    if (data.error) {
-      throw new Error(data.error)
-    }
-
-    // Recargar datos
-    await Promise.all([
-      loadLatestReviews(),
-      loadSiteData()
-    ])
-
-    closeReviewModal()
-  } catch (err) {
-    console.error('Error al actualizar reseña:', err)
-    alert(err.message || 'Error al actualizar la reseña. Por favor, intenta nuevamente.')
+    throw err // Re-lanzar el error para que el modal lo maneje
   }
 }
 
 // Función para eliminar reseña
-const deleteReview = async () => {
-  if (!deletingReviewId.value) return
+const handleDeleteConfirm = async (reviewId) => {
+  if (!reviewId) return
 
   if (!isLoggedIn.value || !user.value?.id) {
     console.error('Usuario no autenticado')
-    alert('Debes iniciar sesión para eliminar una reseña')
-    return
+    throw new Error('Debes iniciar sesión para eliminar una reseña')
   }
 
   try {
-    const res = await apiService.delete(`api/sites/${props.siteId}/reviews/${deletingReviewId.value}`)
+    const res = await apiService.delete(`api/sites/${props.siteId}/reviews/${reviewId}`)
     const data = res.data
 
     if (data.error) {
@@ -680,11 +514,12 @@ const deleteReview = async () => {
       loadSiteData()
     ])
 
+    // Cerrar modal
     showDeleteModal.value = false
     deletingReviewId.value = null
   } catch (err) {
     console.error('Error al eliminar reseña:', err)
-    alert(err.message || 'Error al eliminar la reseña. Por favor, intenta nuevamente.')
+    throw err // Re-lanzar el error para que el modal lo maneje
   }
 }
 
