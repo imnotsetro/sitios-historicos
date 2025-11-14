@@ -53,21 +53,23 @@
             Ver mi perfil
           </router-link>
 
-          <a href="#"
-            @click.prevent="handleAction('reviews')"
+          <router-link
+            :to="{ name: 'profile-reviews' }"
+            @click="closeMenu"
             class="flex items-center gap-3 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
           >
             <font-awesome-icon icon="star" class="w-4" />
             Mis reseñas
-          </a>
+          </router-link>
 
-          <a href="#"
-            @click.prevent="handleAction('favorites')"
-            class="flex items-center gap-3 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+          <router-link
+            :to="{ name: 'profile-favorites' }"
+            @click="closeMenu"
+                      class="flex items-center gap-3 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
           >
             <font-awesome-icon icon="heart" class="w-4" />
             Mis favoritos
-          </a>
+          </router-link>
           <hr class="my-1 border-gray-200 dark:border-gray-700" />
 
           <a href="#"
