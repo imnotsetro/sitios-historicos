@@ -282,17 +282,11 @@ class Review(Base):
 
     @classmethod
     def get_all_sites_for_filter(cls):
-        """
-        Obtiene todos los sitios históricos ordenados por nombre
-        Para usar en filtros de selección
-
-        Returns:
-            Lista de objetos HistoricSite
-        """
         from app.database.models.historic_site import HistoricSite
 
         stmt = select(HistoricSite).order_by(HistoricSite.name)
-        return db.session.execute(stmt).scalars().all()
+        # Primero unificamos filas duplicadas, luego sacamos los escalares
+        return db.session.execute(stmt).unique().scalars().all()
 
     def update(self, rating: int | None = None, comment: str | None = None):
         """Actualiza una reseña"""
