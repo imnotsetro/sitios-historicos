@@ -15,6 +15,10 @@ def index_latest_reviews(site_id):
         return jsonify({"error": "Sitio histórico no encontrado"}), 404
 
     user_id = get_jwt_identity()
+    if(not user_id):
+        user_id_number = -1
+    else:
+        user_id_number = user_id
 
     # Obtener las últimas reseñas aceptadas
     latest_reviews = site.get_latest_reviews(limit=3)
@@ -22,7 +26,7 @@ def index_latest_reviews(site_id):
     # Convertir a diccionarios
     latest_reviews_dict = []
     for review in latest_reviews:
-        if int(review.public_user_id) != int(user_id):
+        if int(review.public_user_id) != int(user_id_number):
             latest_reviews_dict.append({
                 'id': review.id,
                 'rating': review.rating,
