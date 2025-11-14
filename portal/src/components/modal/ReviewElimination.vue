@@ -48,7 +48,7 @@
               :disabled="isDeleting"
               type="button"
               class="flex-1 px-6 py-3 bg-gradient-to-bl from-red-500 to-red-600 hover:from-red-600 hover:to-red-700
-                     text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg
+                     text-gray-900 dark:text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg
                      hover:scale-105 active:scale-95 disabled:hover:scale-100
                      disabled:opacity-50 disabled:cursor-not-allowed
                      flex items-center justify-center gap-2"

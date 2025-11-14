@@ -62,8 +62,8 @@
           <!-- Botón Escribir Reseña -->
           <div class="mt-6">
             <button
-              @click="showReviewModal = true"
-              :disabled="!isLoggedIn || !canUserReview"
+              @click="!isLoggedIn ? loginWithGoogle() : showReviewModal = true"
+              :disabled="!canUserReview"
               class="w-full md:w-auto px-8 py-4 bg-white hover:bg-gray-50 text-gray-800 font-bold text-lg
                      rounded-2xl transition-all duration-300 hover:shadow-2xl hover:scale-105 active:scale-95
                      disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100
@@ -277,7 +277,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores'
-import { apiService } from '@/api.js'
+import {apiService, baseURL} from '@/api.js'
 import DeleteReviewModal from '@/components/modal/ReviewElimination.vue'
 import ReviewFormModal from '@/components/modal/ReviewEditCreate.vue'
 
@@ -346,6 +346,10 @@ const isReviewValid = computed(() => {
          newReview.value.comment.length >= 20 &&
          newReview.value.comment.length <= 1000
 })
+
+const loginWithGoogle = () => {
+  window.location.href = baseURL + "/api/auth/login?next=" + encodeURIComponent(window.location.href);
+}
 
 // Función para formatear fecha
 const formatDate = (dateString) => {
