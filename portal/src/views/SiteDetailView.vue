@@ -338,7 +338,6 @@ import "leaflet/dist/leaflet.css"
 import { LMap, LTileLayer, LMarker, LPopup } from "@vue-leaflet/vue-leaflet"
 import L from 'leaflet'
 import { apiService } from "@/api.js"
-import FavoriteButton from '@/components/buttons/FavoriteButton.vue'
 import ReviewsWrapper from '@/components/section/ReviewsWrapper.vue'
 import router from "@/router/index.js";
 import FavoriteButton from '@/components/buttons/FavoriteButton.vue'
