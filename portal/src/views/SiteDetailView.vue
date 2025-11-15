@@ -341,6 +341,7 @@ import { apiService } from "@/api.js"
 import FavoriteButton from '@/components/buttons/FavoriteButton.vue'
 import ReviewsWrapper from '@/components/section/ReviewsWrapper.vue'
 import router from "@/router/index.js";
+import FavoriteButton from '@/components/buttons/FavoriteButton.vue'
 
 // Fix para los iconos de Leaflet
 delete L.Icon.Default.prototype._getIconUrl
@@ -411,7 +412,6 @@ const handleTagClick = (tag) => {
     }
   })
 }
-
 
 onMounted(async () => {
   try {
