@@ -45,6 +45,7 @@
         <div class="flex justify-between items-center mb-10">
           <h2 class="text-3xl font-bold text-slate-800 dark:text-slate-100">Mejor puntuados</h2>
           <router-link
+            v-if="!loading && bestRatedSites.length > 0"
             :to="{ name: 'index', query: { order_by: 'reviews_average' } }"
             class="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300
              flex items-center gap-2 font-medium transition-colors group">
@@ -96,6 +97,7 @@
         <div class="flex justify-between items-center mb-10">
           <h2 class="text-3xl font-bold text-slate-800 dark:text-slate-100">Recientemente agregados</h2>
           <router-link
+            v-if="!loading && recentSites.length > 0"
             :to="{ name: 'index', query: { order_by: 'created_at' } }"
             class="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300
                 flex items-center gap-2 font-medium transition-colors group">
@@ -132,7 +134,7 @@
         <div v-else class="flex justify-center py-16">
           <div class="text-center bg-white dark:bg-slate-700 rounded-lg p-8 shadow-sm border border-gray-200 dark:border-gray-600">
             <font-awesome-icon :icon="['fas', 'star']" class="text-5xl text-gray-300 dark:text-gray-500 mb-4" />
-            <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">No hay sitios reciena gregados</h3>
+            <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">No hay sitios recien agregados</h3>
             <p class="text-gray-500 dark:text-gray-400">Aún no hay sitios históricos recien agregados.</p>
           </div>
         </div>
@@ -141,12 +143,14 @@
     </section>
 
     <!-- Sección de Favoritos (mantengo la original) -->
-  <template v-if="isLoggedIn" >
+
     <hr class="border-t border-slate-100 dark:border-slate-800" />
     <section class="py-16 bg-slate-50 dark:bg-slate-800">
       <div class="container mx-auto px-4">
         <div class="flex justify-between items-center mb-10">
           <h2 class="text-3xl font-bold text-slate-800 dark:text-slate-100">Favoritos</h2>
+          <template v-if="isLoggedIn" >
+
           <router-link
             :to="{ name: 'index', query: { favorites:'true' } }"
             class="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300
@@ -155,6 +159,7 @@
             <font-awesome-icon :icon="['fas', 'chevron-right']"
                                class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </router-link>
+          </template>
         </div>
 
         <!-- Mostrar loading o sitios recientes -->
@@ -181,6 +186,14 @@
           />
         </div>
 
+         <div v-else-if="!isLoggedIn" class="flex justify-center py-16">
+          <div class="text-center bg-white dark:bg-slate-700 rounded-lg p-8 shadow-sm border border-gray-200 dark:border-gray-600">
+            <font-awesome-icon :icon="['fas', 'heart']" class="text-5xl text-gray-300 dark:text-gray-500 mb-4" />
+            <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">No tenés favoritos</h3>
+            <p class="text-gray-500 dark:text-gray-400">Iniciá sesión para ver tus sitios históricos favoritos.</p>
+          </div>
+        </div>
+
         <div v-else class="flex justify-center py-16">
           <div class="text-center bg-white dark:bg-slate-700 rounded-lg p-8 shadow-sm border border-gray-200 dark:border-gray-600">
             <font-awesome-icon :icon="['fas', 'star']" class="text-5xl text-gray-300 dark:text-gray-500 mb-4" />
@@ -193,7 +206,7 @@
 
       </div>
     </section>
-  </template>
+
   </main>
 </template>
 <script setup>
