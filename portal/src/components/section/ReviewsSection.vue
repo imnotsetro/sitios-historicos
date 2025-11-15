@@ -1,8 +1,19 @@
 <template>
   <div class="container mx-auto px-4 py-10">
     <div class="max-w-5xl mx-auto">
+      <!-- Mensaje de Mantenimiento -->
+      <div v-if="isMaintenanceMode" class="bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-300 dark:border-blue-700 rounded-2xl p-8 mb-8 text-center">
+        <font-awesome-icon :icon="['fas', 'wrench']" class="w-16 h-16 text-blue-500 dark:text-blue-400 mb-4" />
+        <h3 class="text-2xl font-bold text-blue-800 dark:text-blue-300 mb-2">
+          Modo Mantenimiento
+        </h3>
+        <p class="text-blue-600 dark:text-blue-400 text-lg">
+          Las reseñas están temporalmente deshabilitadas por mantenimiento
+        </p>
+      </div>
+
       <!-- Header Compacto con estadísticas destacadas -->
-      <div class="bg-gradient-to-br from-amber-400 via-orange-400 to-red-400 dark:from-amber-600 dark:via-orange-600 dark:to-red-600
+      <div v-else class="bg-gradient-to-br from-amber-400 via-orange-400 to-red-400 dark:from-amber-600 dark:via-orange-600 dark:to-red-600
                   rounded-3xl shadow-2xl p-8 mb-8 relative overflow-hidden">
         <!-- Patrón decorativo de fondo -->
         <div class="absolute inset-0 opacity-10">
@@ -96,15 +107,14 @@
         </div>
       </div>
 
-      <!-- Error state -->
-      <div v-else-if="error" class="bg-white dark:bg-gray-800 rounded-2xl p-12 text-center shadow-lg">
-        <font-awesome-icon :icon="['fas', 'exclamation-triangle']"
-                          class="w-16 h-16 text-orange-500 dark:text-orange-400 mb-4" />
+      <!-- Error state (NO mostrar si es mantenimiento) -->
+      <div v-else-if="error && !isMaintenanceMode" class="bg-white dark:bg-gray-800 rounded-2xl p-12 text-center shadow-lg">
+        <font-awesome-icon :icon="['fas', 'exclamation-triangle']" class="w-16 h-16 text-orange-500 dark:text-orange-400 mb-4" />
         <p class="text-slate-600 dark:text-slate-400 text-lg">{{ error }}</p>
       </div>
 
       <!-- Sin reseñas -->
-      <div v-else-if="displayedReviews.length === 0"
+      <div v-else-if="displayedReviews.length === 0 && !isMaintenanceMode"
            class="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-gray-800 dark:to-gray-850
                   rounded-2xl p-16 text-center shadow-lg border border-slate-200 dark:border-slate-700">
         <font-awesome-icon :icon="['fas', 'comment-slash']"
@@ -118,7 +128,7 @@
       </div>
 
       <!-- Lista de reseñas en grid compacto -->
-      <div v-else class="grid md:grid-cols-2 gap-6">
+      <div v-else-if="!isMaintenanceMode" class="grid md:grid-cols-2 gap-6">
         <div
           v-for="review in displayedReviews"
           :key="review.id"
@@ -233,7 +243,7 @@
       </div>
 
       <!-- Botón Ver Todas las Reseñas -->
-      <div v-if="shouldShowViewAllButton" class="mt-10 text-center">
+      <div v-if="shouldShowViewAllButton && !isMaintenanceMode" class="mt-10 text-center">
         <button
           @click="viewAllReviews"
           class="group inline-flex items-center gap-3 px-10 py-5
@@ -255,6 +265,7 @@
 
     <!-- Modal de Nueva/Editar Reseña -->
     <ReviewFormModal
+      v-if="!isMaintenanceMode"
       :is-visible="showReviewModal"
       :is-edit-mode="isEditMode"
       :initial-rating="newReview.rating"
@@ -265,6 +276,7 @@
 
     <!-- Modal de Confirmación de Eliminación -->
     <DeleteReviewModal
+      v-if="!isMaintenanceMode"
       :is-visible="showDeleteModal"
       :review-id="deletingReviewId"
       @close="showDeleteModal = false; deletingReviewId = null"
@@ -300,6 +312,9 @@ const totalAcceptedReviews = ref(null)
 const averageRating = ref(null)
 const loading = ref(false)
 const error = ref(null)
+
+// Estado de mantenimiento
+const isMaintenanceMode = ref(false)
 
 // Estados para controlar si el usuario puede hacer review
 const canUserReview = ref(true)
@@ -419,6 +434,17 @@ const loadSiteData = async () => {
   }
 }
 
+// Función para verificar si es error de mantenimiento
+const checkMaintenanceError = (err) => {
+  if (err.response?.status === 503 && err.response?.data?.maintenance) {
+    return true
+  }
+  if (err.response?.data?.error?.includes('mantenimiento')) {
+    return true
+  }
+  return false
+}
+
 // Función para cargar las últimas reseñas
 const loadLatestReviews = async () => {
   if (!props.siteId) return
@@ -426,8 +452,16 @@ const loadLatestReviews = async () => {
   try {
     loading.value = true
     error.value = null
+    isMaintenanceMode.value = false
 
     const res = await apiService.get(`api/sites/${props.siteId}/reviews/latest`)
+
+    // Verificar si la respuesta es un error de mantenimiento
+    if (res.status === 503) {
+      isMaintenanceMode.value = true
+      return
+    }
+
     const data = res.data
 
     if (data.error) {
@@ -442,7 +476,14 @@ const loadLatestReviews = async () => {
     canUserReview.value = !userReview.value
   } catch (err) {
     console.error('Error al cargar reseñas:', err)
-    error.value = err.message || 'No se pudieron cargar las reseñas'
+
+    // Verificar si es error de mantenimiento
+    if (checkMaintenanceError(err)) {
+      isMaintenanceMode.value = true
+      error.value = null // No mostrar error si es mantenimiento
+    } else {
+      error.value = err.response?.data?.error || err.message || 'No se pudieron cargar las reseñas'
+    }
   } finally {
     loading.value = false
   }
@@ -450,6 +491,10 @@ const loadLatestReviews = async () => {
 
 // Función para manejar envío/edición de reseña
 const handleReviewSubmit = async (reviewData) => {
+  if (isMaintenanceMode.value) {
+    throw new Error('Las reseñas están temporalmente deshabilitadas por mantenimiento')
+  }
+
   if (!isLoggedIn.value || !user.value?.id) {
     throw new Error('Debes iniciar sesión para escribir una reseña')
   }
@@ -491,6 +536,12 @@ const handleReviewSubmit = async (reviewData) => {
     ])
   } catch (err) {
     console.error('Error al enviar reseña:', err)
+
+    // Verificar si es error de mantenimiento
+    if (checkMaintenanceError(err)) {
+      isMaintenanceMode.value = true
+    }
+
     throw err // Re-lanzar el error para que el modal lo maneje
   }
 }
@@ -498,6 +549,10 @@ const handleReviewSubmit = async (reviewData) => {
 // Función para eliminar reseña
 const handleDeleteConfirm = async (reviewId) => {
   if (!reviewId) return
+
+  if (isMaintenanceMode.value) {
+    throw new Error('Las reseñas están temporalmente deshabilitadas por mantenimiento')
+  }
 
   if (!isLoggedIn.value || !user.value?.id) {
     console.error('Usuario no autenticado')
@@ -523,6 +578,12 @@ const handleDeleteConfirm = async (reviewId) => {
     deletingReviewId.value = null
   } catch (err) {
     console.error('Error al eliminar reseña:', err)
+
+    // Verificar si es error de mantenimiento
+    if (checkMaintenanceError(err)) {
+      isMaintenanceMode.value = true
+    }
+
     throw err // Re-lanzar el error para que el modal lo maneje
   }
 }
