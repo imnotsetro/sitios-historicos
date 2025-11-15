@@ -1,5 +1,6 @@
 from flask import jsonify, request
 from app.controllers.api.historic_site import api_sites_bp
+from app.database.models import FeatureFlag
 from app.database.models.historic_site import HistoricSite
 from app.database.models.review import Review
 
@@ -12,6 +13,11 @@ def index_reviews(site_id):
     page = int(request.args.get('page', 1))
     per_page = int(request.args.get('per_page', 10))
     user_id = request.args.get('user_id')  # ID del usuario logueado (opcional)
+
+    flag_status = FeatureFlag.is_flag_enabled('reviews_enabled')
+    if flag_status:
+        maintenance_msg = "Las reseñas están temporalmente deshabilitadas por mantenimiento"
+        return jsonify({"error": maintenance_msg, "maintenance": True}), 503
 
     try:
         sitio = HistoricSite.find(site_id)

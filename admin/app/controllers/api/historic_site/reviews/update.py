@@ -2,6 +2,7 @@ from flask import jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app.controllers.api.historic_site import api_sites_bp
+from app.database.models import FeatureFlag
 from app.database.models.historic_site import HistoricSite
 from app.database.models.review import Review
 
@@ -9,6 +10,11 @@ from app.database.models.review import Review
 @jwt_required()
 def update_reviews(site_id,):
     '''Actualiza la reseña propia de un sitio histórico.'''
+
+    flag_status = FeatureFlag.is_flag_enabled('reviews_enabled')
+    if flag_status:
+        maintenance_msg = "Las reseñas están temporalmente deshabilitadas por mantenimiento"
+        return jsonify({"error": maintenance_msg, "maintenance": True}), 503
 
 
     if not request.is_json:
