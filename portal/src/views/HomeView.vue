@@ -2,41 +2,6 @@
   <main class="dark:bg-slate-900 min-h-screen">
     <Hero />
 
-    <section class="py-16 dark:bg-slate-900">
-      <div class="container mx-auto px-4">
-        <div class="flex justify-between items-center mb-10">
-          <h2 class="text-3xl font-bold text-slate-800 dark:text-slate-100">Más visitados</h2>
-          <a href="#" class="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300
-                             flex items-center gap-2 font-medium transition-colors group">
-            Ver todos
-            <font-awesome-icon :icon="['fas', 'chevron-right']"
-                               class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </a>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div v-for="i in 4" :key="`visited-${i}`"
-               class="group cursor-pointer transform hover:-translate-y-2 transition-all duration-300">
-            <div class="aspect-square bg-indigo-50 dark:bg-indigo-900/20
-                        border border-indigo-100 dark:border-indigo-900 rounded-2xl overflow-hidden mb-4
-                        shadow-lg shadow-indigo-100/50 dark:shadow-indigo-900/30 group-hover:shadow-xl group-hover:shadow-indigo-200/50
-                        dark:group-hover:shadow-indigo-800/50 transition-all duration-300 relative">
-              <div class="absolute inset-0 bg-linear-to-br from-indigo-300/10 to-purple-300/10"></div>
-              <div class="w-full h-full flex items-center justify-center relative z-10">
-                <font-awesome-icon :icon="['far', 'image']"
-                                   class="text-6xl text-indigo-300 dark:text-indigo-500" />
-              </div>
-            </div>
-            <div class="space-y-3 px-1">
-              <div class="h-3 bg-slate-300 dark:bg-slate-700 rounded-full w-3/4 animate-pulse"></div>
-              <div class="h-2 bg-slate-200 dark:bg-slate-800 rounded-full w-full animate-pulse [animation-delay:200ms]"></div>
-              <div class="h-2 bg-slate-200 dark:bg-slate-800 rounded-full w-5/6 animate-pulse [animation-delay:400ms]"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <hr class="border-t border-slate-100 dark:border-slate-800">
 
     <!-- Sitios Mejor Puntuados -->
