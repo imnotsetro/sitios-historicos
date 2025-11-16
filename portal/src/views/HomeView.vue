@@ -189,8 +189,8 @@
          <div v-else-if="!isLoggedIn" class="flex justify-center py-16">
           <div class="text-center bg-white dark:bg-slate-700 rounded-lg p-8 shadow-sm border border-gray-200 dark:border-gray-600">
             <font-awesome-icon :icon="['fas', 'heart']" class="text-5xl text-gray-300 dark:text-gray-500 mb-4" />
-            <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">No tenés favoritos</h3>
-            <p class="text-gray-500 dark:text-gray-400">Iniciá sesión para ver tus sitios históricos favoritos.</p>
+            <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">Iniciá sesión para ver tus sitios históricos favoritos</h3>
+            <p class="text-gray-500 dark:text-gray-400">Iniciá sesión para acceder a tu listado de favoritos.</p>
           </div>
         </div>
 
