@@ -1,3 +1,4 @@
+from datetime import timedelta
 from os import environ
 
 from dotenv import dotenv_values
@@ -58,8 +59,9 @@ class ProductionConfig(Config):
     JWT_CSRF_IN_COOKIES = True
     JWT_ACCESS_CSRF_COOKIE_NAME = "csrf_access_token"
     JWT_CSRF_HEADER_NAME = "X-CSRF-TOKEN"
-    JWT_COOKIE_SAMESITE = "None"  # Crítico para cross-domain
-    JWT_COOKIE_DOMAIN = ".proyecto2025.linti.unlp.edu.ar"  # Dominio compartido
+    JWT_COOKIE_SAMESITE = "None"
+    JWT_COOKIE_DOMAIN = ".proyecto2025.linti.unlp.edu.ar"
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
 
 class DevelopmentConfig(Config):
     ENV = 'development'
