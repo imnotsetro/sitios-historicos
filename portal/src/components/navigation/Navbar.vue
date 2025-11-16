@@ -4,9 +4,9 @@
     <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
         <div class="flex items-center space-x-3">
-<span class="text-xl font-semibold text-gray-900 dark:text-white">
+          <router-link to="/" class="text-xl font-semibold text-gray-900 dark:text-white">
             Sitios Históricos
-          </span>
+          </router-link>
         </div>
 
         <UserMenu />
