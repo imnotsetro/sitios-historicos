@@ -7,7 +7,8 @@ const baseURL = import.meta.env.MODE === 'development'
 const apiService = axios.create({
     baseURL: baseURL,
     withCredentials: true,
-    xsrfCookieName: 'csrf_access_token'
+    xsrfCookieName: 'csrf_access_token',
+    xsrfHeaderName: 'X-CSRF-TOKEN'
 });
 
-export { apiService, baseURL };
+export {apiService, baseURL};
