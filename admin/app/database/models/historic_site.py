@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Mapped, mapped_column, relationship, column_property
 from sqlalchemy import String, Integer, Boolean, DateTime, Text, ForeignKey, and_, or_, select, func
 from sqlalchemy.ext.hybrid import hybrid_property
-from geoalchemy2 import Geometry, WKTElement
+from geoalchemy2 import Geometry, WKTElement, Geography
 from geoalchemy2.shape import to_shape
 from typing import Optional, TYPE_CHECKING
 
@@ -105,6 +105,7 @@ class HistoricSite(Base):
         "SiteImage",
         back_populates="historic_site",
         order_by="SiteImage.display_order",
+        lazy="joined",
     )
 
     favorited_by: Mapped[list["Favorite"]] = relationship(
@@ -1203,16 +1204,21 @@ class HistoricSite(Base):
             raise ValueError(f"Categoría no encontrada: {category_name}")
 
     @classmethod
-    def search_sites(cls, text: str = None, city: str = None, province_id: int = None,
+    def search_sites(cls, latitude: float = None, longitude: float = None, radius_km: float = None,
+                     text: str = None, city: str = None, province_id: int = None,
                      tags: list = None, conservation_status_id: int = None,
                      category_id: int = None, date_from: datetime = None,
                      date_to: datetime = None, is_visible: bool = None,
                      page: int = 1, per_page: int = 25,
                      order_by: str = 'created_at', order_direction: str = 'desc', force_limit: bool = True,
                      include_deleted: bool = False, favorites_by_user_id: int = None):
-        """Búsqueda avanzada de sitios históricos"""
+        """
+        Búsqueda avanzada de sitios históricos con filtro opcional de proximidad.
+        """
         import math
         from app.database.models.city import City
+        from geoalchemy2 import functions as geo_func
+        from geoalchemy2.types import Geography
 
         # Preparar execution_options
         exec_options = {"include_deleted": True} if include_deleted else {}
@@ -1220,9 +1226,19 @@ class HistoricSite(Base):
         stmt = select(cls)
         conditions = []
 
-        # Flag para saber si ya hicimos join con City y Favorites
+        # Flags para joins
         city_joined = False
         favorites_joined = False
+
+        # Filtro de proximidad con radio circular
+        if latitude is not None and longitude is not None and radius_km is not None:
+            center_point = func.ST_GeomFromText(f'POINT({longitude} {latitude})', 4326)
+            distance_meters = geo_func.ST_Distance(
+                geo_func.ST_Transform(cls.location, 4326).cast(Geography),
+                center_point.cast(Geography)
+            )
+            radius_meters = radius_km * 1000
+            conditions.append(distance_meters <= radius_meters)
 
         if text:
             text_filter = f'%{text.strip()}%'
@@ -1261,7 +1277,6 @@ class HistoricSite(Base):
             date_to_end = date_to + timedelta(days=1)
             conditions.append(cls.created_at < date_to_end)
 
-        # Filtro de favoritos por usuario
         if favorites_by_user_id:
             from app.database.models.favorite import Favorite
             stmt = stmt.join(Favorite, cls.id == Favorite.historic_site_id)
@@ -1280,8 +1295,33 @@ class HistoricSite(Base):
 
         stmt = stmt.distinct()
 
-        # Ordenamiento
-        if order_by == 'city':
+        if order_by == 'reviews_average':
+            # Crear subquery para calcular el promedio de reviews aceptadas
+            from app.database.models.review_status import ReviewStatus
+
+            accepted_status_id = (
+                select(ReviewStatus.id)
+                .where(ReviewStatus.name == 'aceptada')
+                .scalar_subquery()
+            )
+
+            reviews_avg_subq = (
+                select(
+                    Review.historic_site_id,
+                    func.coalesce(func.avg(Review.rating), 0.0).label('avg_rating')
+                )
+                .where(Review.status_id == accepted_status_id)
+                .group_by(Review.historic_site_id)
+                .subquery()
+            )
+
+            # Join con la subquery de promedios
+            stmt = stmt.outerjoin(reviews_avg_subq, cls.id == reviews_avg_subq.c.historic_site_id)
+
+            # Ordenar por el promedio calculado
+            order_column = func.coalesce(reviews_avg_subq.c.avg_rating, 0.0)
+
+        elif order_by == 'city':
             if not city_joined:
                 stmt = stmt.join(City, cls.city_id == City.id)
                 city_joined = True
@@ -1294,21 +1334,33 @@ class HistoricSite(Base):
         else:
             stmt = stmt.order_by(order_column.desc())
 
+        # Agregar ordenamiento secundario por fecha de creación para estabilidad
+        if order_by != 'created_at':
+            stmt = stmt.order_by(cls.created_at.desc())
+
         if force_limit:
             per_page = min(per_page, 25)
 
-        # Contar registros únicos
-        from sqlalchemy import func
         count_stmt = select(func.count(func.distinct(cls.id)))
-
         count_city_joined = False
         count_favorites_joined = False
 
+        if latitude is not None and longitude is not None and radius_km is not None:
+            count_stmt = count_stmt.select_from(cls)
+            center_point = func.ST_GeomFromText(f'POINT({longitude} {latitude})', 4326)
+            distance_meters = geo_func.ST_Distance(
+                geo_func.ST_Transform(cls.location, 4326).cast(Geography),
+                center_point.cast(Geography)
+            )
+            radius_meters = radius_km * 1000
+            count_stmt = count_stmt.where(distance_meters <= radius_meters)
+
         if city or province_id or order_by == 'city':
-            count_stmt = count_stmt.select_from(cls).join(City, cls.city_id == City.id)
+            if not hasattr(count_stmt, 'select_from') or count_stmt.froms == ():
+                count_stmt = count_stmt.select_from(cls)
+            count_stmt = count_stmt.join(City, cls.city_id == City.id)
             count_city_joined = True
 
-        # Agregar join de favoritos al count también
         if favorites_by_user_id:
             from app.database.models.favorite import Favorite
             if not count_favorites_joined:
@@ -1326,15 +1378,15 @@ class HistoricSite(Base):
         if conditions:
             count_stmt = count_stmt.where(and_(*conditions))
 
-        # Ejecutar count con execution_options
+        # Ejecutar count
         total = db.session.execute(count_stmt, execution_options=exec_options).scalar()
 
         # Calcular offset
         offset = (page - 1) * per_page
 
-        # Ejecutar query principal con execution_options
+        # Ejecutar query principal
         stmt = stmt.limit(per_page).offset(offset)
-        items = db.session.execute(stmt, execution_options=exec_options).scalars().all()
+        items = db.session.execute(stmt, execution_options=exec_options).unique().scalars().all()
 
         class SimplePagination:
             def __init__(self, items, page, per_page, total):
@@ -1351,7 +1403,6 @@ class HistoricSite(Base):
                 self.last = min(page * per_page, total)
 
             def iter_pages(self, left_edge=2, left_current=2, right_current=3, right_edge=2):
-                """Genera números de página para la paginación"""
                 last = 0
                 for num in range(1, self.pages + 1):
                     if (num <= left_edge or
@@ -1431,21 +1482,34 @@ class HistoricSite(Base):
         return db.session.execute(stmt).scalars().all()
 
     @classmethod
-    def get_sites_in_area(cls, min_lat: float, max_lat: float, min_lng: float, max_lng: float):
-        """ Obtiene sitios en un área geográfica usando funciones espaciales"""
-        from geoalchemy2 import func
+    def get_sites_in_radius(cls, latitude: float, longitude: float, radius_km: float):
+        """
+        Obtiene sitios dentro de un radio circular usando cálculo de distancia espacial.
 
-        # Crear un polígono del área
-        polygon_wkt = f'POLYGON(({min_lng} {min_lat}, {max_lng} {min_lat}, {max_lng} {max_lat}, {min_lng} {max_lat}, {min_lng} {min_lat}))'
+        Args:
+            latitude: Latitud del centro
+            longitude: Longitud del centro
+            radius_km: Radio en kilómetros
 
-        stmt = select(cls).where(
-            func.ST_Within(
-                cls.location,
-                func.ST_GeomFromText(polygon_wkt, 4326)
-            )
-        ).order_by(cls.name.asc())
+        Returns:
+            Query filtrado por distancia (sin ejecutar)
+        """
+        from geoalchemy2 import functions as geo_func
 
-        return db.session.execute(stmt).scalars().all()
+        # Crear punto central
+        center_point = func.ST_GeomFromText(f'POINT({longitude} {latitude})', 4326)
+
+        # Calcular distancia en metros (ST_Distance en geography devuelve metros)
+        # Convertir location a geography para cálculo preciso de distancia
+        distance_meters = geo_func.ST_Distance(
+            geo_func.ST_Transform(cls.location, 4326).cast(Geography),
+            center_point.cast(Geography)
+        )
+
+        # Filtrar por radio (convertir km a metros)
+        radius_meters = radius_km * 1000
+
+        return distance_meters <= radius_meters
 
     @classmethod
     def get_recent_sites(cls, days: int = 30, is_visible: bool = True):
@@ -1504,7 +1568,9 @@ class HistoricSite(Base):
             'inauguration_year': self.inauguration_year,
             'is_visible': self.is_visible,
             'created_at': self.created_at.isoformat(),
-            'updated_at': self.updated_at.isoformat()
+            'updated_at': self.updated_at.isoformat(),
+            'cover': next(img.to_dict() for img in self.images if img.is_cover) if self.images else None,
+            'images': [img.to_dict() for img in self.images if img.is_cover == False],
         }
 
         if include_relations:
@@ -1512,6 +1578,9 @@ class HistoricSite(Base):
             data['created_by'] = self.created_by.get_full_name() if self.created_by else None
             data['last_modified_by'] = self.last_modified_by.get_full_name() if self.last_modified_by else None
             data['last_modified_at'] = self.last_modified_at.isoformat() if self.last_modified_at else None
+
+            # limit to 3 rewiews for brevity
+            data['reviews'] = [review.to_dict() for review in self.get_latest_reviews(limit=3)]
 
             data['conservation_status_full'] = {
                 'id': self.conservation_status_rel.id,

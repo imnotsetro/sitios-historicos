@@ -2,7 +2,14 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import SiteCard from '@/components/card/SiteCard.vue'
-import {apiService} from "@/api.js";
+import ProximityMapFilter from '@/components/map/ProximityMapFilter.vue'
+import { apiService } from "@/api.js"
+import { storeToRefs } from 'pinia'
+import { useAuthStore } from '@/stores'
+
+// Auth Store
+const authStore = useAuthStore()
+const { user, isLoggedIn } = storeToRefs(authStore)
 
 const router = useRouter()
 const route = useRoute()
@@ -26,6 +33,14 @@ const filters = ref({
   order_direction: 'desc'
 })
 
+// Estado del filtro de proximidad
+const proximityFilter = ref({
+  active: false,
+  latitude: -34.9215,
+  longitude: -57.9545,
+  radius: 10
+})
+
 // Datos para selectores
 const provinces = ref([])
 const availableTags = ref([])
@@ -43,6 +58,18 @@ const goToSiteDetail = (siteId) => {
   router.push({ name: 'detail', params: { siteId } })
 }
 
+// Manejador de actualización de ubicación del mapa
+const handleMapLocationUpdate = (location) => {
+  proximityFilter.value.latitude = location.latitude
+  proximityFilter.value.longitude = location.longitude
+  proximityFilter.value.radius = location.radius
+}
+
+// Manejador de toggle del filtro de proximidad
+const handleProximityToggle = (isActive) => {
+  proximityFilter.value.active = isActive
+}
+
 // Inicializar filtros desde URL
 const initFiltersFromURL = () => {
   const query = route.query
@@ -54,6 +81,14 @@ const initFiltersFromURL = () => {
   filters.value.favorites = query.favorites === 'true'
   filters.value.order_by = query.order_by || 'created_at'
   filters.value.order_direction = query.order_direction || 'desc'
+
+  // Inicializar filtro de proximidad desde URL
+  if (query.proximity_active === 'true') {
+    proximityFilter.value.active = true
+    proximityFilter.value.latitude = query.proximity_lat ? parseFloat(query.proximity_lat) : -34.9215
+    proximityFilter.value.longitude = query.proximity_lng ? parseFloat(query.proximity_lng) : -57.9545
+    proximityFilter.value.radius = query.proximity_radius ? parseFloat(query.proximity_radius) : 10
+  }
 
   currentPage.value = query.page ? parseInt(query.page) : 1
 }
@@ -75,6 +110,14 @@ const updateURL = (resetPage = false) => {
   if (filters.value.order_by !== 'created_at') query.order_by = filters.value.order_by
   if (filters.value.order_direction !== 'desc') query.order_direction = filters.value.order_direction
   if (currentPage.value > 1) query.page = currentPage.value.toString()
+
+  // Agregar parámetros de proximidad si está activo
+  if (proximityFilter.value.active) {
+    query.proximity_active = 'true'
+    query.proximity_lat = proximityFilter.value.latitude.toString()
+    query.proximity_lng = proximityFilter.value.longitude.toString()
+    query.proximity_radius = proximityFilter.value.radius.toString()
+  }
 
   router.push({ query })
 }
@@ -105,8 +148,17 @@ const fetchSites = async () => {
     if (filters.value.tags.length > 0) {
       params.append('tags', filters.value.tags.join(','))
     }
-    if (filters.value.favorites) {
+
+    // Solo agregar favoritos si está logueado
+    if (filters.value.favorites && isLoggedIn.value && user.value?.id) {
       params.append('favorites', 'true')
+    }
+
+    // Agregar parámetros de proximidad si está activo
+    if (proximityFilter.value.active) {
+      params.append('proximity_lat', proximityFilter.value.latitude.toString())
+      params.append('proximity_lng', proximityFilter.value.longitude.toString())
+      params.append('proximity_radius', proximityFilter.value.radius.toString())
     }
 
     const response = await apiService.get('api/sites', { params });
@@ -149,6 +201,12 @@ const prevPage = () => {
 }
 
 const applyFilters = () => {
+  if (filters.value.favorites && !isLoggedIn.value) {
+    filters.value.favorites = false
+    alert('Debes iniciar sesión para filtrar por favoritos')
+    return
+  }
+
   updateURL(true) // Reset page to 1
 }
 
@@ -162,6 +220,8 @@ const clearFilters = () => {
     order_by: 'created_at',
     order_direction: 'desc'
   }
+  // También desactivar filtro de proximidad
+  proximityFilter.value.active = false
   updateURL(true)
 }
 
@@ -176,6 +236,7 @@ const hasActiveFilters = computed(() => {
          filters.value.province_id !== null ||
          filters.value.tags.length > 0 ||
          filters.value.favorites ||
+         proximityFilter.value.active ||  // ✅ Incluir filtro de proximidad
          filters.value.order_by !== 'created_at' ||
          filters.value.order_direction !== 'desc'
 })
@@ -187,6 +248,7 @@ const activeFiltersCount = computed(() => {
   if (filters.value.province_id) count++
   if (filters.value.tags.length > 0) count++
   if (filters.value.favorites) count++
+  if (proximityFilter.value.active) count++  // ✅ Contar filtro de proximidad
   return count
 })
 
@@ -298,12 +360,55 @@ onMounted(() => {
         >
           <div v-if="showFilters" class="mt-8">
             <div class="bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 rounded-2xl p-8 border-2 border-gray-200 dark:border-gray-700 shadow-xl">
+
+              <!-- Componente de mapa de proximidad -->
+              <div class="mb-8">
+                <ProximityMapFilter
+                  :initial-lat="proximityFilter.latitude"
+                  :initial-lng="proximityFilter.longitude"
+                  :initial-radius="proximityFilter.radius"
+                  :is-active="proximityFilter.active"
+                  @update:location="handleMapLocationUpdate"
+                  @update:active="handleProximityToggle"
+                />
+              </div>
+
               <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
                 <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd"></path>
                 </svg>
                 Filtros de búsqueda
               </h3>
+
+              <!-- Búsqueda por texto -->
+              <div class="md:col-span-2 lg:col-span-3 mb-6">
+                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-2">
+                  <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                  </svg>
+                  Buscar por nombre o descripción
+                </label>
+                <div class="relative">
+                  <input
+                    v-model="filters.text"
+                    type="text"
+                    placeholder="Ej: museo, iglesia, monumento..."
+                    class="w-full px-4 py-3 text-sm border-2 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 transition-all duration-200"
+                    @keyup.enter="applyFilters"
+                  />
+                  <button
+                    v-if="filters.text"
+                    @click="filters.text = ''"
+                    type="button"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors"
+                    title="Limpiar búsqueda"
+                  >
+                    <svg class="w-4 h-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <!-- Ciudad -->
@@ -407,21 +512,35 @@ onMounted(() => {
                   </div>
                 </div>
 
-                <!-- Favoritos -->
-                <div class="md:col-span-2 lg:col-span-3">
-                  <label class="flex items-center gap-3 p-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 cursor-pointer transition-all duration-200 bg-white dark:bg-gray-800 hover:bg-blue-50 dark:hover:bg-gray-700">
-                    <input
-                      type="checkbox"
-                      v-model="filters.favorites"
-                      class="w-5 h-5 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500 dark:bg-gray-900 dark:border-gray-600 dark:focus:ring-blue-600 transition-all duration-200"
-                    />
-                    <div class="flex-1">
-                      <span class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                        Favoritos
+              <!-- Favoritos -->
+              <div class="md:col-span-2 lg:col-span-3">
+                <label
+                  :class="[
+                    'flex items-center gap-3 p-4 rounded-xl border-2 transition-all duration-200',
+                    !isLoggedIn
+                      ? 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 cursor-not-allowed opacity-60'
+                      : 'border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 cursor-pointer bg-white dark:bg-gray-800 hover:bg-blue-50 dark:hover:bg-gray-700'
+                  ]"
+                >
+                  <input
+                    type="checkbox"
+                    v-model="filters.favorites"
+                    :disabled="!isLoggedIn"
+                    class="w-5 h-5 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500 dark:bg-gray-900 dark:border-gray-600 dark:focus:ring-blue-600 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50"
+                  />
+                  <div class="flex-1">
+                    <span class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                      </svg>
+                      Mis Favoritos
+                      <span v-if="!isLoggedIn" class="text-xs text-gray-500 dark:text-gray-400 font-normal">
+                        (Inicia sesión para usar esta función)
                       </span>
-                    </div>
-                  </label>
-                </div>
+                    </span>
+                  </div>
+                </label>
+              </div>
               </div>
 
               <!-- Botones de acción -->
@@ -557,7 +676,7 @@ onMounted(() => {
             :key="site.id"
             :id="site.id"
             :name="site.name"
-            :image="site.image_url || site.images?.[0]?.url || '/placeholder-image.jpg'"
+            :image="site.cover.url"
             :city="site.city"
             :province="site.province"
             :status="site.conservation_status"

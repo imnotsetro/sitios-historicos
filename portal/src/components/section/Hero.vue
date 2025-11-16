@@ -98,7 +98,7 @@ const backgroundVideo = ref('/video/videoplayback.webm')
 
 const handleSearch = () => {
   if (searchQuery.value.trim()) {
-    router.push({ path: '/sites?', query: { city: searchQuery.value } })
+    router.push({ path: '/sites?', query: { text: searchQuery.value } })
   }
 }
 </script>

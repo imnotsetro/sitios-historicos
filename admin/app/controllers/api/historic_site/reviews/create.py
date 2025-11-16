@@ -1,0 +1,44 @@
+from flask import jsonify, request
+from flask_jwt_extended import get_jwt_identity, jwt_required
+
+from app.controllers.api.historic_site import api_sites_bp
+from app.database.models import FeatureFlag
+from app.database.models.review import Review
+
+@api_sites_bp.post('/<int:site_id>/reviews')
+@jwt_required()
+def create_reviews(site_id):
+    '''Crea una nueva reseña para un sitio histórico.
+    Solo permite UNA reseña por usuario/sitio.
+    '''
+
+    flag_status = FeatureFlag.is_flag_enabled('reviews_enabled')
+    if flag_status:
+        maintenance_msg = "Las reseñas están temporalmente deshabilitadas por mantenimiento"
+        return jsonify({"error": maintenance_msg, "maintenance": True}), 503
+
+    if not request.is_json:
+        return jsonify({"error": "El cuerpo de la solicitud debe estar en formato JSON"}), 400
+
+    try:
+        data = request.get_json()
+        rating = data.get('rating')
+        comment = data.get('comment')
+
+        user_id = get_jwt_identity()
+
+        # Validar datos requeridos
+        if not all([user_id, rating, comment]):
+            return jsonify({"error": "Faltan datos requeridos"}), 400
+
+        # Crear la reseña (ya valida internamente)
+        Review.create(rating, comment, user_id, site_id)
+
+        return jsonify({"success": True, "message": "Reseña creada exitosamente"}), 201
+
+    except ValueError as e:
+        # Errores de validación del modelo
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        print(f"Error en post_review: {str(e)}")
+        return jsonify({"error": "Error interno del servidor", "details": str(e)}), 500

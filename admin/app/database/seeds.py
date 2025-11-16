@@ -1290,7 +1290,7 @@ def create_historic_sites_with_history():
 
         db.session.commit()
 
-        total_sites = db.session.execute(select(HistoricSite)).scalars().all()
+        total_sites = db.session.execute(select(HistoricSite)).scalars().unique().all()
         print(f"\n📊 Sitios nuevos creados: {sites_created}")
         print(f"📊 Total sitios en BD: {len(total_sites)}")
 
@@ -1306,7 +1306,7 @@ def create_historic_sites_with_history():
 
         # 2. Obtener sitios históricos
         from app.database.models.historic_site import HistoricSite
-        all_sites = db.session.execute(select(HistoricSite)).scalars().all()
+        all_sites = db.session.execute(select(HistoricSite)).scalars().unique().all()
 
         # 3. Crear reseñas con usuarios públicos
         if all_sites and public_users:
