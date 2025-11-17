@@ -48,11 +48,12 @@ const handleDeleteReview = async (reviewId) => {
 .profile-reviews-view {
   max-width: 100%;
   padding: 1rem;
+  margin: 0 auto;
 }
 
 @media (min-width: 768px) {
   .profile-reviews-view {
-    max-width: 1200px;
+    max-width: 900px;
     margin: 0 auto;
     padding: 2rem;
   }

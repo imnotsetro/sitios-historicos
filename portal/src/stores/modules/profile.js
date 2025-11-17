@@ -48,10 +48,10 @@ export const useProfileStore = defineStore('profile', {
         })
 
         this.reviews = response.data.reviews || []
-        this.reviewsPagination = {
-          current_page: response.data.current_page || 1,
+        this.reviewsPagination = { //Adapto a estructura del back
+          current_page: response.data.page || 1, // 'page' en lugar de 'current_page'
           total_pages: response.data.total_pages || 1,
-          total_items: response.data.total_items || 0,
+          total_items: response.data.total || 0, // 'total' en lugar de 'total_items'
           per_page: response.data.per_page || 25
         }
       } catch (error) {

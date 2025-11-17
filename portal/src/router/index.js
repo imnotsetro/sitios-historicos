@@ -51,19 +51,19 @@ const router = createRouter({
       component: () => import('../views/SiteIndexView.vue')
     },
     {
-    path: '/perfil',
+    path: '/profile',
     name: 'profile',
     component: () => import('@/views/ProfileInfoView.vue'), // Lazy loading
     meta: { requiresAuth: true } // Requiere autenticación
   },
   {
-    path: '/perfil/resenas',
+    path: '/profile/reviews',
     name: 'profile-reviews',
     component: () => import('@/views/ProfileReviewsView.vue'),
     meta: { requiresAuth: true }
   },
     {
-    path: '/perfil/favoritos',
+    path: '/profile/favorites',
     name: 'profile-favorites',
     component: () => import('@/views/ProfileFavoritesView.vue'),
     meta: { requiresAuth: true }
@@ -78,20 +78,20 @@ router.beforeEach(async (to, from, next) => {
   // Si la ruta requiere autenticación
   if (to.meta.requiresAuth) {
     // Si está cargando, esperar
-    if (authStore.isLoading) {
+    if (authStore.isLoading || authStore.user === undefined) {
       await authStore.check()
     }
 
-    // Si no está logueado, redirigir al login
+    // Si no está logueado DESPUÉS de la verificación,, redirigir al home
     if (!authStore.isLoggedIn) {
       next({
-        name: 'login',
-        query: { redirect: to.fullPath } // Guardar la ruta destino
+        name: 'home',
+        query: {redirect: to.fullPath} // Guardar la ruta destino
       })
       return
     }
   }
-
+  // Permite la navegación si la ruta no requiere auth o si está logueado
   next()
 })
 

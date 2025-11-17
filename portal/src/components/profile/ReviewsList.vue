@@ -57,16 +57,30 @@
 
         <p class="review-date">{{ formatDate(review.created_at) }}</p>
 
-        <p class="review-text">{{ truncateText(review.text) }}</p>
+        <p class="review-text">{{ truncateText(review.comment) }}</p>
 
         <div class="review-actions">
           <router-link
-            :to="`/sitios/${review.site_id}`"
+            :to="{ name: 'detail', params: { siteId: review.historic_site_id } }"
             class="view-site-btn"
           >
             Ver sitio
           </router-link>
         </div>
+        <!-- Estado de la reseña -->
+        <div class="review-status">
+          <h1>
+          <span>
+            Estado de la reseña:
+            {{ review.status_name }}
+          </span>
+            </h1>
+        </div>
+
+        <!-- Si fue rechazada, mostrar razón -->
+        <p v-if="review.rejection_reason" class="rejection-reason">
+          Razón de rechazo: {{ review.rejection_reason }}
+        </p>
       </div>
 
       <!-- Paginación -->
@@ -134,6 +148,7 @@ const formatDate = (dateString) => {
 }
 
 const truncateText = (text, maxLength = 150) => {
+  if (!text || typeof text !== 'string') return ''
   if (text.length <= maxLength) return text
   return text.substring(0, maxLength) + '...'
 }
@@ -141,7 +156,9 @@ const truncateText = (text, maxLength = 150) => {
 
 <style scoped>
 .reviews-list {
+  max-width: 100%;
   padding: 1rem;
+  margin: 0 auto;
 }
 
 .list-header {
@@ -186,8 +203,11 @@ const truncateText = (text, maxLength = 150) => {
 }
 
 .empty-state {
-  background: #f8f9fa;
+  background: #f0f8ff;
   border-radius: 8px;
+  padding: 3rem 1rem;
+  color: #666;
+  font-size: 1.1rem;
 }
 
 .reviews-container {
@@ -197,15 +217,15 @@ const truncateText = (text, maxLength = 150) => {
 }
 
 .review-card {
-  background: #fff;
-  border: 1px solid #e0e0e0;
+  background: #f0f8ff;
+  border: 1px solid #d9e6f2;
   border-radius: 8px;
   padding: 1.25rem;
   transition: box-shadow 0.3s;
 }
 
 .review-card:hover {
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
 }
 
 .review-header {
@@ -332,9 +352,31 @@ const truncateText = (text, maxLength = 150) => {
   .reviews-container {
     gap: 1.5rem;
   }
-
+  .reviews-list {
+    max-width: 900px; /* Ancho consistente con la vista de perfil */
+    margin: 0 auto;
+    padding: 2rem;
+  }
   .review-card {
     padding: 1.5rem;
   }
 }
+
+.review-status {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  background: #e8f4ff;
+  border-left: 4px solid #1890ff;
+  border-radius: 4px;
+  margin-top: 0.8rem;
+
+}
+
+.review-status span {
+  font-size: 0.85rem;
+  color: #034a91;
+  font-weight: 500;
+  gap: 0.6rem;
+}
+
 </style>

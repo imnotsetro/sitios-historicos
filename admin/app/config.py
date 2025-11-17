@@ -35,10 +35,21 @@ class Config:
     JWT_TOKEN_LOCATION = ["cookies"]
     JWT_ACCESS_COOKIE_NAME = "access_token_cookie"
     JWT_ALGORITHM = "HS256"
-    JWT_COOKIE_SECURE = False
+
+    # Cookies
+    JWT_COOKIE_SECURE = False   # True en producción con HTTPS
     JWT_COOKIE_SAMESITE = "Lax"
     JWT_COOKIE_PATH = "/"
-    JWT_COOKIE_CSRF_PROTECT = False
+
+    # CSRF - Si se usa, debe estar en True
+    JWT_COOKIE_CSRF_PROTECT = True
+    JWT_ACCESS_CSRF_HEADER_NAME = "X-CSRF-TOKEN"
+
+    # Tiempo de expiración (se ajusta según necesidad)
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)  # O más tiempo
+
+    # IMPORTANTE: Para que optional=True funcione con tokens expirados
+    JWT_DECODE_LEEWAY = 10  # Da 10 segundos de margen
 
 class ProductionConfig(Config):
     ENV = 'production'

@@ -9,7 +9,7 @@
       />
       <div class="profile-info">
         <h1>{{ authStore.user?.name }}</h1>
-        <p class="profile-email">{{ authStore.user?.email }}</p>
+        <h2 class="profile-email">{{ authStore.user?.email }}</h2>
       </div>
     </div>
 
@@ -27,30 +27,6 @@
         </div>
       </div>
     </div>
-
-    <!-- Enlaces rápidos -->
-    <div class="quick-links">
-      <h3>Accesos rápidos</h3>
-      <div class="links-grid">
-        <router-link
-          :to="{ name: 'profile-reviews' }"
-          class="quick-link-card"
-        >
-          <span class="icon">✍️</span>
-          <span class="link-title">Mis Reseñas</span>
-          <span class="link-arrow">→</span>
-        </router-link>
-
-        <router-link
-          :to="{ name: 'profile-favorites' }"
-          class="quick-link-card"
-        >
-          <span class="icon">⭐</span>
-          <span class="link-title">Mis Favoritos</span>
-          <span class="link-arrow">→</span>
-        </router-link>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -61,9 +37,13 @@ const authStore = useAuthStore()
 </script>
 
 <style scoped>
+.profile-info {
+  text-align: left;
+}
 .profile-info-view {
   max-width: 100%;
   padding: 1rem;
+  margin: 0 auto;
 }
 
 .profile-header {
@@ -71,7 +51,7 @@ const authStore = useAuthStore()
   align-items: center;
   gap: 1rem;
   padding: 1.5rem;
-  background: #f8f9fa;
+  background: #f0f8ff;
   border-radius: 8px;
   margin-bottom: 1.5rem;
 }
@@ -88,6 +68,12 @@ const authStore = useAuthStore()
 .profile-info h1 {
   margin: 0;
   font-size: 1.5rem;
+  color: #333;
+}
+
+.profile-info h2 {
+  margin: 0;
+  font-size: 1rem;
   color: #333;
 }
 
@@ -108,15 +94,16 @@ const authStore = useAuthStore()
 }
 
 .info-card {
-  background: #fff;
-  border: 1px solid #e0e0e0;
+  background: #f0f8ff;
+  border: 1px solid #d9e6f2;
   border-radius: 8px;
   padding: 1.5rem;
 }
 
 .info-row {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 0.5rem;
   padding: 0.75rem 0;
   border-bottom: 1px solid #f0f0f0;
 }
@@ -128,6 +115,8 @@ const authStore = useAuthStore()
 .info-label {
   font-weight: 600;
   color: #555;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
 }
 
 .info-value {
@@ -151,8 +140,8 @@ const authStore = useAuthStore()
   align-items: center;
   gap: 1rem;
   padding: 1.25rem;
-  background: #fff;
-  border: 1px solid #e0e0e0;
+  background: #f0f8ff;
+  border: 1px solid #d9e6f2;
   border-radius: 8px;
   text-decoration: none;
   color: #333;
@@ -183,7 +172,7 @@ const authStore = useAuthStore()
 /* Responsive Desktop */
 @media (min-width: 768px) {
   .profile-info-view {
-    max-width: 1200px;
+    max-width: 900px;
     margin: 0 auto;
     padding: 2rem;
   }

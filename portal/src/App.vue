@@ -45,7 +45,7 @@ import {apiService} from "@/api.js";
 const authStore = useAuthStore();
 const router = useRouter();
 
-const { isLoggedIn, user } = storeToRefs(authStore);
+const { isLoggedIn, user , isLoading} = storeToRefs(authStore);
 
 const isMaintenanceMode = ref(false);
 const maintenanceMessage = ref();
