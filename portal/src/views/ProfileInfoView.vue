@@ -1,29 +1,55 @@
 <template>
-  <div class="profile-info-view">
-    <!-- Cabecera del perfil -->
-    <div class="profile-header">
-      <img
-        :src="authStore.user?.avatar"
-        :alt="authStore.user?.name"
-        class="profile-avatar"
-      />
-      <div class="profile-info">
-        <h1>{{ authStore.user?.name }}</h1>
-        <h2 class="profile-email">{{ authStore.user?.email }}</h2>
+  <div class="min-h-dvh profile-container">
+    <!-- Header con diseño moderno -->
+    <div class="profile-hero">
+      <div class="hero-background"></div>
+      <div class="hero-content">
+        <div class="avatar-wrapper">
+          <img
+            :src="authStore.user?.avatar"
+            :alt="authStore.user?.name"
+            class="avatar-image"
+          />
+          <div class="avatar-ring"></div>
+        </div>
       </div>
     </div>
 
-    <!-- Información detallada -->
-    <div class="profile-section">
-      <h2>Información del Perfil</h2>
-      <div class="info-card">
-        <div class="info-row">
-          <span class="info-label">Nombre:</span>
-          <span class="info-value">{{ authStore.user?.name }}</span>
+    <!-- Contenedor de información -->
+    <div class="content-wrapper">
+      <!-- Card de información -->
+      <div class="info-card-modern">
+        <div class="card-header">
+          <h2 class="card-title">Información Personal</h2>
+          <div class="decorative-line"></div>
         </div>
-        <div class="info-row">
-          <span class="info-label">Email:</span>
-          <span class="info-value">{{ authStore.user?.email }}</span>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Nombre completo</span>
+              <span class="info-value">{{ authStore.user?.name }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Correo electrónico</span>
+              <span class="info-value">{{ authStore.user?.email }}</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -37,157 +63,260 @@ const authStore = useAuthStore()
 </script>
 
 <style scoped>
-.profile-info {
-  text-align: left;
+.profile-container {
+  padding-bottom: 2rem;
 }
-.profile-info-view {
-  max-width: 100%;
-  padding: 1rem;
+
+/* Hero Section */
+.profile-hero {
+  position: relative;
+  padding: 3rem 1rem 5rem;
+  overflow: hidden;
+}
+
+.hero-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  backdrop-filter: blur(10px);
+}
+
+.hero-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: 900px;
   margin: 0 auto;
 }
 
-.profile-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.5rem;
-  background: #f0f8ff;
-  border-radius: 8px;
-  margin-bottom: 1.5rem;
+/* Avatar */
+.avatar-wrapper {
+  position: relative;
 }
 
-.profile-avatar {
-  width: 80px;
-  height: 80px;
+.avatar-image {
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
   object-fit: cover;
-  border: 3px solid #fff;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  position: relative;
+  z-index: 2;
 }
 
-.profile-info h1 {
-  margin: 0;
-  font-size: 1.5rem;
-  color: #333;
+.avatar-ring {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  right: -8px;
+  bottom: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(11, 47, 229, 0.2);
+  animation: pulse 2s ease-in-out infinite;
 }
 
-.profile-info h2 {
-  margin: 0;
-  font-size: 1rem;
-  color: #333;
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.20);
+    opacity: 0.5;
+  }
 }
 
-.profile-email {
-  margin: 0.25rem 0 0 0;
-  color: #666;
-  font-size: 0.9rem;
+/* Content Wrapper */
+.content-wrapper {
+  max-width: 900px;
+  margin: -2rem auto 0;
+  padding: 0 1rem;
+  position: relative;
+  z-index: 10;
 }
 
-.profile-section {
-  margin-bottom: 2rem;
+/* Modern Info Card */
+.info-card-modern {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.profile-section h2 {
-  font-size: 1.25rem;
-  margin-bottom: 1rem;
-  color: #333;
+.info-card-modern:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2);
 }
 
-.info-card {
-  background: #f0f8ff;
-  border: 1px solid #d9e6f2;
-  border-radius: 8px;
-  padding: 1.5rem;
-}
-
-.info-row {
-  display: flex;
-  justify-content: flex-start;
-  gap: 0.5rem;
-  padding: 0.75rem 0;
+/* Card Header */
+.card-header {
+  padding: 2rem 2rem 1rem;
   border-bottom: 1px solid #f0f0f0;
 }
 
-.info-row:last-child {
-  border-bottom: none;
+.card-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  color: #1a1a1a;
+  letter-spacing: -0.5px;
+}
+
+.decorative-line {
+  width: 60px;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  border-radius: 2px;
+}
+
+/* Info Grid */
+.info-grid {
+  padding: 1.5rem 2rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Info Item */
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(102, 126, 234, 0.1);
+  transition: all 0.3s ease;
+}
+
+.info-item:hover {
+  background: linear-gradient(135deg, #f0f4ff 0%, #e8f0ff 100%);
+  border-color: rgba(102, 126, 234, 0.3);
+  transform: translateX(5px);
+}
+
+.info-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: white;
+  border-radius: 10px;
+  color: #667eea;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+}
+
+.info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
 }
 
 .info-label {
+  font-size: 0.75rem;
   font-weight: 600;
-  color: #555;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
+  color: #667eea;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .info-value {
-  color: #333;
-}
-
-.quick-links h3 {
-  font-size: 1.1rem;
-  margin-bottom: 1rem;
-  color: #333;
-}
-
-.links-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-
-.quick-link-card {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.25rem;
-  background: #f0f8ff;
-  border: 1px solid #d9e6f2;
-  border-radius: 8px;
-  text-decoration: none;
-  color: #333;
-  transition: all 0.3s;
-}
-
-.quick-link-card:hover {
-  border-color: #007bff;
-  box-shadow: 0 2px 8px rgba(0,123,255,0.1);
-  transform: translateY(-2px);
-}
-
-.quick-link-card .icon {
-  font-size: 2rem;
-}
-
-.quick-link-card .link-title {
-  flex: 1;
+  font-size: 1rem;
   font-weight: 500;
-  font-size: 1.05rem;
+  color: #1a1a1a;
+  word-break: break-word;
 }
 
-.quick-link-card .link-arrow {
-  font-size: 1.5rem;
-  color: #007bff;
-}
-
-/* Responsive Desktop */
+/* Responsive - Desktop */
 @media (min-width: 768px) {
-  .profile-info-view {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 2rem;
+  .profile-hero {
+    padding: 4rem 2rem 6rem;
   }
 
-  .profile-avatar {
-    width: 100px;
-    height: 100px;
+  .hero-content {
+    flex-direction: row;
+    justify-content: center;
+    gap: 2.5rem;
   }
 
-  .profile-info h1 {
-    font-size: 2rem;
+  .avatar-image {
+    width: 160px;
+    height: 160px;
   }
 
-  .links-grid {
+  .content-wrapper {
+    padding: 0 2rem;
+  }
+
+  .info-grid {
+    display: grid;
     grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    padding: 2rem 2.5rem 2.5rem;
+  }
+
+  .card-header {
+    padding: 2.5rem 2.5rem 1.5rem;
+  }
+}
+
+/* Responsive - Large Desktop */
+@media (min-width: 1024px) {
+  .info-item:hover {
+    transform: translateX(8px);
+  }
+}
+
+/* Dark mode support (opcional) */
+@media (prefers-color-scheme: dark) {
+  .profile-container {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  }
+
+  .info-card-modern {
+    background: #1f2937;
+  }
+
+  .card-title {
+    color: #f9fafb;
+  }
+
+  .info-label {
+    color: #818cf8;
+  }
+
+  .info-value {
+    color: #e5e7eb;
+  }
+
+  .info-item {
+    background: linear-gradient(135deg, #2a2f3e 0%, #232833 100%);
+    border-color: rgba(129, 140, 248, 0.2);
+  }
+
+  .info-item:hover {
+    background: linear-gradient(135deg, #323847 0%, #2a2f3e 100%);
+    border-color: rgba(129, 140, 248, 0.4);
+  }
+
+  .info-icon {
+    background: #374151;
+    color: #818cf8;
+  }
+
+  .card-header {
+    border-bottom-color: #374151;
   }
 }
 </style>
