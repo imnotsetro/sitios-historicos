@@ -80,7 +80,7 @@ const authStore = useAuthStore()
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(0, 48, 255, 0.13) 100%);
   backdrop-filter: blur(10px);
 }
 
