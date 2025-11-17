@@ -132,27 +132,6 @@ const authStore = useAuthStore()
   }
 }
 
-/* User Info */
-.user-info {
-  text-align: center;
-  color: white;
-}
-
-.user-name {
-  font-size: 2rem;
-  font-weight: 700;
-  margin: 0;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-  letter-spacing: -0.5px;
-}
-
-.user-email {
-  font-size: 1rem;
-  margin: 0.5rem 0 0;
-  opacity: 0.9;
-  font-weight: 400;
-}
-
 /* Content Wrapper */
 .content-wrapper {
   max-width: 900px;
@@ -259,22 +238,6 @@ const authStore = useAuthStore()
   word-break: break-word;
 }
 
-/* Responsive - Tablet */
-@media (min-width: 640px) {
-  .user-name {
-    font-size: 2.5rem;
-  }
-
-  .user-email {
-    font-size: 1.1rem;
-  }
-
-  .avatar-image {
-    width: 140px;
-    height: 140px;
-  }
-}
-
 /* Responsive - Desktop */
 @media (min-width: 768px) {
   .profile-hero {
@@ -285,21 +248,6 @@ const authStore = useAuthStore()
     flex-direction: row;
     justify-content: center;
     gap: 2.5rem;
-  }
-
-  .user-info {
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .user-name {
-    font-size: 3rem;
-  }
-
-  .user-email {
-    font-size: 1.25rem;
   }
 
   .avatar-image {
