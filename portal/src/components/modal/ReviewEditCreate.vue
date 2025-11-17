@@ -85,6 +85,17 @@
             </div>
           </div>
 
+          <!-- Mensaje de advertencia si no hay cambios -->
+          <div
+            v-if="isEditMode && !hasChanges"
+            class="flex items-start gap-3 p-4 bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-200 dark:border-amber-800 rounded-xl"
+          >
+            <font-awesome-icon :icon="['fas', 'info-circle']" class="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+            <p class="text-sm text-amber-800 dark:text-amber-200">
+              No has realizado ningún cambio en tu reseña
+            </p>
+          </div>
+
           <!-- Botones -->
           <div class="flex gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
             <button
@@ -226,11 +237,26 @@ const toastMessage = ref('')
 const toastSubMessage = ref('')
 const toastType = ref('success')
 
+// Computed para verificar si hay cambios
+const hasChanges = computed(() => {
+  if (!props.isEditMode) return true
+
+  return formData.value.rating !== props.initialRating ||
+         formData.value.comment.trim() !== props.initialComment.trim()
+})
+
 // Computed para validar el formulario
 const isFormValid = computed(() => {
-  return formData.value.rating > 0 &&
+  const basicValidation = formData.value.rating > 0 &&
          formData.value.comment.length >= 20 &&
          formData.value.comment.length <= 1000
+
+  // Si estamos en modo edición, también verificar que haya cambios
+  if (props.isEditMode) {
+    return basicValidation && hasChanges.value
+  }
+
+  return basicValidation
 })
 
 // Watch para actualizar el formulario cuando cambien las props
@@ -278,6 +304,16 @@ const closeModal = () => {
 // Función para manejar el envío
 const handleSubmit = async () => {
   if (!isFormValid.value || isSubmitting.value) return
+
+  // Verificación adicional en modo edición
+  if (props.isEditMode && !hasChanges.value) {
+    displayToast(
+      'Sin cambios',
+      'No has realizado ninguna modificación',
+      'error'
+    )
+    return
+  }
 
   isSubmitting.value = true
 

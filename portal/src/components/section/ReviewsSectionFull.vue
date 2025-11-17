@@ -86,7 +86,7 @@
           <p class="text-slate-500 dark:text-slate-400 text-lg">Sé el primero en compartir tu experiencia</p>
         </div>
 
-        <!-- Lista de reseñas con diseño mejorado -->
+        <!-- Lista de reseñas -->
         <div v-else class="space-y-5">
           <div
             v-for="review in reviews"
@@ -98,12 +98,6 @@
                 : 'bg-gradient-to-br from-white via-slate-50/50 to-white dark:from-slate-800 dark:via-slate-800/50 dark:to-slate-750 border border-slate-200 dark:border-slate-700'
             ]"
           >
-            <!-- Patrón decorativo de fondo -->
-            <div class="absolute inset-0 opacity-5 pointer-events-none">
-              <div class="absolute top-0 right-0 w-32 h-32 bg-amber-400 rounded-full -mr-16 -mt-16"></div>
-              <div class="absolute bottom-0 left-0 w-24 h-24 bg-orange-400 rounded-full -ml-12 -mb-12"></div>
-            </div>
-
             <!-- Badge de estado (solo para reseñas propias no aceptadas) -->
             <div v-if="review.is_own && review.status !== 'aceptada'" class="absolute -top-3 -right-3 z-10">
               <span
@@ -164,7 +158,7 @@
                 </div>
               </div>
 
-              <!-- Comentario con diseño mejorado -->
+              <!-- Comentario -->
               <div class="bg-white/50 dark:bg-gray-800/50 rounded-xl p-4 mb-4 border border-slate-100 dark:border-slate-700/50">
                 <p class="text-slate-700 dark:text-slate-300 leading-relaxed">
                   {{ review.comment }}
@@ -216,7 +210,7 @@
           </div>
         </div>
 
-        <!-- Paginación mejorada -->
+        <!-- Paginación -->
         <div v-if="reviewsData && reviewsData.total_pages > 1" class="mt-8 flex justify-center gap-2">
           <button
             @click="loadReviews(currentPage - 1)"
