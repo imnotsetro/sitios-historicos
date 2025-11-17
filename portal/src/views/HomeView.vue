@@ -163,9 +163,9 @@
           />
         </div>
 
-         <div v-else-if="!isLoggedIn" class="flex justify-center py-16">
+        <div v-else-if="!isLoggedIn" class="flex justify-center py-16">
           <div class="max-w-lg mx-auto">
-            <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/10 border-2 border-blue-300 dark:border-blue-800 rounded-2xl p-12 text-center shadow-xl">
+            <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/10 border-2 border-blue-300 dark:border-blue-800 rounded-2xl p-12 text-center shadow-xl flex flex-col items-center justify-center">
               <div class="inline-flex items-center justify-center w-24 h-24 bg-blue-100 dark:bg-blue-900/40 rounded-full mb-6">
                 <svg class="w-12 h-12 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
@@ -173,6 +173,15 @@
               </div>
               <h3 class="text-2xl font-bold text-blue-900 dark:text-blue-300 mb-3">Iniciá sesión para ver tus favoritos</h3>
               <p class="text-blue-700 dark:text-blue-400 text-lg">Accedé a tu cuenta para ver y gestionar tus sitios históricos favoritos.</p>
+              <div class="mt-6 w-full flex justify-center">
+                <button
+                  @click="loginWithGoogle"
+                  class="flex items-center space-x-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                >
+                  <font-awesome-icon :icon="['fab', 'google']" class="text-red-500" />
+                  <span class="text-gray-700 dark:text-gray-200">Iniciar sesión</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -202,7 +211,7 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import SiteCard from '@/components/card/SiteCard.vue'
 import { useRouter, useRoute } from 'vue-router'
-import { apiService } from "@/api.js"
+import {apiService, baseURL} from "@/api.js"
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores'
 
@@ -211,6 +220,10 @@ const { user, isLoggedIn } = storeToRefs(authStore)
 
 const router = useRouter()
 const route = useRoute()
+
+const loginWithGoogle = () => {
+  window.location.href = baseURL + "/api/auth/login?next=" + encodeURIComponent(window.location.href);
+}
 
 // Separamos los sitios en dos categorías
 const bestRatedSites = ref([])
