@@ -12,7 +12,10 @@ export const useAuthStore = defineStore('auth', () => {
     isLoading.value = true
     try {
       const response = await apiService.get('/api/auth/user')
-      user.value = response.data
+      const result = response.data
+
+      user.value = result.user || null
+
     } catch (error) {
       user.value = null
     } finally {
