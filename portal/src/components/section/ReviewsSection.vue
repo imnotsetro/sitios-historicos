@@ -15,11 +15,6 @@
       <!-- Header Compacto con estadísticas destacadas -->
       <div v-else class="bg-gradient-to-br from-amber-400 via-orange-400 to-red-400 dark:from-amber-600 dark:via-orange-600 dark:to-red-600
                   rounded-3xl shadow-2xl p-8 mb-8 relative overflow-hidden">
-        <!-- Patrón decorativo de fondo -->
-        <div class="absolute inset-0 opacity-10">
-          <div class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -mr-32 -mt-32"></div>
-          <div class="absolute bottom-0 left-0 w-48 h-48 bg-white rounded-full -ml-24 -mb-24"></div>
-        </div>
 
         <div class="relative">
           <div class="flex flex-col md:flex-row items-center justify-between gap-6">
