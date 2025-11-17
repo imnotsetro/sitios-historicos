@@ -28,28 +28,16 @@ class Config:
     GOOGLE_CLIENT_ID = values.get('GOOGLE_CLIENT_ID')
     GOOGLE_CLIENT_SECRET = values.get('GOOGLE_CLIENT_SECRET')
 
-    REDIRECT_URI = 'http://localhost:5000/api/auth/callback'
     FRONTEND_URL = 'http://localhost:5173'
 
     JWT_SECRET_KEY=values.get('JWT_SECRET_KEY')
     JWT_TOKEN_LOCATION = ["cookies"]
     JWT_ACCESS_COOKIE_NAME = "access_token_cookie"
     JWT_ALGORITHM = "HS256"
-
-    # Cookies
-    JWT_COOKIE_SECURE = False   # True en producción con HTTPS
+    JWT_COOKIE_SECURE = False
     JWT_COOKIE_SAMESITE = "Lax"
     JWT_COOKIE_PATH = "/"
-
-    # CSRF - Si se usa, debe estar en True
-    JWT_COOKIE_CSRF_PROTECT = True
-    JWT_ACCESS_CSRF_HEADER_NAME = "X-CSRF-TOKEN"
-
-    # Tiempo de expiración (se ajusta según necesidad)
-    JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)  # O más tiempo
-
-    # IMPORTANTE: Para que optional=True funcione con tokens expirados
-    JWT_DECODE_LEEWAY = 10  # Da 10 segundos de margen
+    JWT_COOKIE_CSRF_PROTECT = False
 
 class ProductionConfig(Config):
     ENV = 'production'
@@ -62,7 +50,6 @@ class ProductionConfig(Config):
 
     SQLALCHEMY_DATABASE_URI = environ.get("DATABASE_URL", Config.SQLALCHEMY_DATABASE_URI)
 
-    REDIRECT_URI = 'https://admin-grupo04.proyecto2025.linti.unlp.edu.ar/api/auth/callback'
     FRONTEND_URL = 'https://grupo04.proyecto2025.linti.unlp.edu.ar'
 
     JWT_COOKIE_SECURE = True

@@ -41,12 +41,12 @@ def create_app(env="development", static_folder="../../static"):
     init_db(app)
     storage.init_app(app)
 
+    jwt = JWTManager(app)
+
     s = Session()
     s.init_app(app)
 
-    CORS(app, supports_credentials=True, origins=[app.config["FRONTEND_URL"]],
-         allow_headers=["Content-Type", "X-CSRF-TOKEN"],
-        expose_headers=["Set-Cookie"])
+    CORS(app, supports_credentials=True, origins=[app.config["FRONTEND_URL"]])
 
     oauth.init_app(app)
     oauth.register(
@@ -56,26 +56,6 @@ def create_app(env="development", static_folder="../../static"):
         server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
         client_kwargs={"scope": "openid email profile"},
     )
-
-    jwt = JWTManager(app)
-
-    # Handler para tokens expirados
-    @jwt.expired_token_loader
-    def expired_token_callback(jwt_header, jwt_payload):
-        # No lanzar error, permitir que el endpoint opcional continúe
-        return None
-
-    # Handler para tokens inválidos
-    @jwt.invalid_token_loader
-    def invalid_token_callback(error):
-        # No lanzar error en endpoints opcionales
-        return None
-
-    # Handler para cuando falta el token
-    @jwt.unauthorized_loader
-    def unauthorized_callback(error):
-        # No lanzar error en endpoints opcionales
-        return None
 
     @app.context_processor
     def inject_user_data():
