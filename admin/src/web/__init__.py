@@ -46,7 +46,9 @@ def create_app(env="development", static_folder="../../static"):
     s = Session()
     s.init_app(app)
 
-    CORS(app, supports_credentials=True, origins=[app.config["FRONTEND_URL"]])
+    CORS(app, supports_credentials=True, origins=[app.config["FRONTEND_URL"]],
+         allow_headers=["Content-Type", "X-CSRF-TOKEN"],
+        expose_headers=["Set-Cookie"])
 
     oauth.init_app(app)
     oauth.register(

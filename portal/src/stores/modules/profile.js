@@ -39,7 +39,7 @@ export const useProfileStore = defineStore('profile', {
       this.message = null
 
       try {
-        const response = await apiService.get('/api/profile/reviews', {
+        const response = await apiService.get('/api/reviews', {
           params: {
             page,
             per_page: 25,
@@ -64,32 +64,6 @@ export const useProfileStore = defineStore('profile', {
     },
 
     /**
-     * Eliminar una reseña
-     */
-    async deleteReview(reviewId) {
-      try {
-        await apiService.delete(`/api/reviews/${reviewId}`)
-
-        // Remover del estado local
-        this.reviews = this.reviews.filter(r => r.id !== reviewId)
-
-        // Actualizar paginación
-        this.reviewsPagination.total_items -= 1
-
-        this.showMessage('Reseña eliminada exitosamente', 'success')
-
-        // Si la página actual quedó vacía y no es la primera, ir a la anterior
-        if (this.reviews.length === 0 && this.reviewsPagination.current_page > 1) {
-          await this.fetchReviews(this.reviewsPagination.current_page - 1)
-        }
-      } catch (error) {
-        console.error('Error al eliminar reseña:', error)
-        const errorMsg = error.response?.data?.message || 'Error al eliminar la reseña'
-        this.showMessage(errorMsg, 'error')
-      }
-    },
-
-    /**
      * Obtener sitios favoritos del usuario
      */
     async fetchFavorites(page = 1) {
@@ -97,7 +71,7 @@ export const useProfileStore = defineStore('profile', {
       this.message = null
 
       try {
-        const response = await apiService.get('/api/profile/favorites', {
+        const response = await apiService.get('/api/favorites', {
           params: {
             page,
             per_page: 25,
@@ -105,11 +79,12 @@ export const useProfileStore = defineStore('profile', {
           }
         })
 
-        this.favorites = response.data.favorites || []
+        // Adaptado a la estructura que devuelve el backend
+        this.favorites = response.data.sites || []
         this.favoritesPagination = {
-          current_page: response.data.current_page || 1,
+          current_page: response.data.page || 1, // 'page' en lugar de 'current_page'
           total_pages: response.data.total_pages || 1,
-          total_items: response.data.total_items || 0,
+          total_items: response.data.total || 0, // 'total' en lugar de 'total_items'
           per_page: response.data.per_page || 25
         }
       } catch (error) {

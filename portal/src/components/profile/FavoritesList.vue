@@ -58,14 +58,14 @@
             <span v-if="favorite.rating" class="favorite-rating">
               ⭐ {{ favorite.rating.toFixed(1) }}
             </span>
-            <span class="favorite-date">
-              Guardado: {{ formatDate(favorite.favorited_at) }}
+            <span v-if="favorite.created_at" class="favorite-date">
+              Agregado: {{ formatDate(favorite.created_at) }}
             </span>
           </div>
 
           <div class="favorite-actions">
             <router-link
-              :to="`/sitios/${favorite.site_id}`"
+              :to="{ name: 'detail', params: { siteId: favorite.id } }"
               class="view-btn"
             >
               Ver detalles
@@ -130,6 +130,7 @@ const currentSort = computed(() => {
 })
 
 const formatDate = (dateString) => {
+  if (!dateString) return ''
   const date = new Date(dateString)
   return date.toLocaleDateString('es-AR', {
     year: 'numeric',
