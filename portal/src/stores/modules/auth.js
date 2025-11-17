@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiService } from "@/api.js";
+import router from "@/router/index.js";
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref(null)
@@ -23,6 +24,14 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       await apiService.get('/api/auth/logout')
       user.value = null
+
+      // Limpiar otros stores
+      const { useProfileStore } = await import('./profile')
+      const profileStore = useProfileStore()
+      profileStore.clearProfile()
+      if (router.currentRoute.value.meta.requiresAuth) {
+        router.push({ name: 'home' })
+      }
     } catch (error) {
       console.error('Error al cerrar sesión:', error)
     }
