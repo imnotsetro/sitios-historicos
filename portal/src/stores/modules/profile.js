@@ -75,7 +75,7 @@ export const useProfileStore = defineStore('profile', {
           params: {
             page,
             per_page: 25,
-            sort: this.favoritesSort
+            order_direction: this.favoritesSort
           }
         })
 
