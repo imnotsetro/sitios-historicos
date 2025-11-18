@@ -4,14 +4,14 @@
     <div class="favorites-header">
       <div class="header-content">
         <div class="title-section">
-          <i class="fas fa-heart text-red-500"></i>
+          <font-awesome-icon icon="heart" class="text-red-500" />
           <h2>Mis Sitios Favoritos</h2>
         </div>
       </div>
 
       <div class="sort-control">
         <label for="sort-favorites">
-          <i class="fas fa-sort"></i>
+          <font-awesome-icon icon="sort" class="text-blue-500" />
           Ordenar:
         </label>
         <select
@@ -34,11 +34,11 @@
     <!-- Empty state -->
     <div v-else-if="profileStore.favorites.length === 0" class="empty-state">
       <div class="empty-content">
-        <i class="fas fa-heart-broken"></i>
+        <font-awesome-icon icon="heart-broken" />
         <h3>No hay favoritos aún</h3>
         <p>Empieza a explorar y guarda los sitios históricos que más te interesen</p>
         <router-link to="/sites" class="explore-btn">
-          <i class="fas fa-compass"></i>
+          <font-awesome-icon icon="compass" />
           Explorar sitios
         </router-link>
       </div>
@@ -74,7 +74,7 @@
         @click="handleFavoritesPageChange(profileStore.favoritesPagination.current_page - 1)"
         class="pagination-btn"
       >
-        <i class="fas fa-chevron-left"></i>
+        <font-awesome-icon icon="chevron-left" />
         Anterior
       </button>
 
@@ -90,7 +90,7 @@
         class="pagination-btn"
       >
         Siguiente
-        <i class="fas fa-chevron-right"></i>
+        <font-awesome-icon icon="chevron-right" />
       </button>
     </div>
   </div>
@@ -101,6 +101,7 @@ import { computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/modules/auth'
 import { useProfileStore } from '@/stores/modules/profile'
 import SiteCard from '@/components/card/SiteCard.vue'
+import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 
 const authStore = useAuthStore()
 const profileStore = useProfileStore()
