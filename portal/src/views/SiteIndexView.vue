@@ -597,7 +597,7 @@ onMounted(() => {
     </div>
 
     <!-- Contenido principal con sidebar en desktop -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div class="flex gap-8">
 
     <!-- Sidebar de filtros en desktop (siempre visible) -->
