@@ -6,9 +6,12 @@ from app.database.models import PublicUser
 
 
 @api_auth_bp.get("/user")
-@jwt_required()
+@jwt_required(optional=True)
 def user():
    current_user = get_jwt_identity()
+
+   if not current_user:
+      return jsonify({"user": None}), 200
+
    user = PublicUser.find_by_id(current_user)
-   response = jsonify(user.to_dict())
-   return response, 200
+   return jsonify({"user": user.to_dict()}), 200

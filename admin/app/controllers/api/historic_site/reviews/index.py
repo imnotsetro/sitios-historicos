@@ -1,10 +1,13 @@
 from flask import jsonify, request
+from flask_jwt_extended import jwt_required, get_jwt_identity
+
 from app.controllers.api.historic_site import api_sites_bp
 from app.database.models import FeatureFlag
 from app.database.models.historic_site import HistoricSite
 from app.database.models.review import Review
 
 @api_sites_bp.get('/<int:site_id>/reviews')
+@jwt_required(optional=True)
 def index_reviews(site_id):
     '''Consulta y devuelve las reseñas paginadas de un sitio histórico.
     - Para usuarios no autenticados: solo reseñas aceptadas
@@ -12,7 +15,7 @@ def index_reviews(site_id):
     '''
     page = int(request.args.get('page', 1))
     per_page = int(request.args.get('per_page', 10))
-    user_id = request.args.get('user_id')  # ID del usuario logueado (opcional)
+    user_id = get_jwt_identity()
 
     flag_status = FeatureFlag.is_flag_enabled('reviews_enabled')
     if flag_status:

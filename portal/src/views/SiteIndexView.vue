@@ -208,6 +208,7 @@ const applyFilters = () => {
   }
 
   updateURL(true) // Reset page to 1
+  showFilters.value = false // Cierra filtros
 }
 
 const clearFilters = () => {
@@ -223,6 +224,7 @@ const clearFilters = () => {
   // También desactivar filtro de proximidad
   proximityFilter.value.active = false
   updateURL(true)
+  showFilters.value = false // Cierra filtros
 }
 
 const toggleSortDirection = () => {

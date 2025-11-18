@@ -15,6 +15,7 @@ def index():
     # Parámetros de paginación
     page = request.args.get('page', 1, type=int)
     per_page = request.args.get('per_page', 12, type=int)
+    order_direction = request.args.get('order_direction', 'desc').lower()
 
     # Validar parámetros
     if page < 1:
@@ -26,7 +27,8 @@ def index():
             page=page,
             per_page=per_page,
             is_visible=True,
-            favorites_by_user_id=user_id
+            favorites_by_user_id=user_id,
+            order_direction=order_direction
         )
 
         # Serializar sitios
