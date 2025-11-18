@@ -188,7 +188,7 @@
 
         <div v-else class="flex justify-center py-16">
           <div class="max-w-lg mx-auto">
-            <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/10 border-2 border-blue-300 dark:border-blue-800 rounded-2xl p-12 text-center shadow-xl">
+            <div class="bg-gradient-to-br dark:from-blue-900/20 dark:to-blue-800/10 border-2 border-blue-300 dark:border-blue-800 rounded-2xl p-12 text-center shadow-xl">
               <div class="inline-flex items-center justify-center w-24 h-24 bg-blue-100 dark:bg-blue-900/40 rounded-full mb-6">
                 <svg class="w-12 h-12 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
