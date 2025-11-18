@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-dvh profile-container">
+  <div class="h-full profile-container">
     <!-- Header con diseño moderno -->
     <div class="profile-hero">
       <div class="hero-background"></div>
@@ -63,9 +63,6 @@ const authStore = useAuthStore()
 </script>
 
 <style scoped>
-.profile-container {
-  padding-bottom: 2rem;
-}
 
 /* Hero Section */
 .profile-hero {

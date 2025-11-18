@@ -1,5 +1,5 @@
 <template>
-  <div class="user-reviews-view">
+  <div class="h-full user-reviews-view">
     <UserReviewsList
       :reviews="profileStore.reviews"
       :loading="profileStore.loadingReviews"
