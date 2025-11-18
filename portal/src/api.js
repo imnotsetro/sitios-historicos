@@ -30,4 +30,20 @@ apiService.interceptors.request.use(
     }
 )
 
+apiService.interceptors.response.use(
+    response => response,
+    error => {
+        if (error.response?.status === 401) {
+            document.cookie.split(';').forEach(cookie => {
+                const name = cookie.split('=')[0].trim();
+                document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+            });
+            const currentUrl = encodeURIComponent(window.location.href);
+            window.location.href = `${baseURL}api/auth/login?next=${currentUrl}`;
+        }
+        return Promise.reject(error);
+    }
+);
+
+
 export {apiService, baseURL};
