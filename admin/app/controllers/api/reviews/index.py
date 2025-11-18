@@ -19,6 +19,7 @@ def index():
     # Parámetros de paginación
     page = request.args.get('page', default=1, type=int)
     per_page = request.args.get('per_page', default=25, type=int)
+    sort_order = request.args.get('sort', 'desc').lower()
 
     # Filtros: reseñas aceptadas del usuario actual
     filters = {
@@ -28,7 +29,7 @@ def index():
     result = Review.get_filtered_reviews(
         filters=filters,
         sort_by='date',
-        sort_order='desc',
+        sort_order=sort_order,
         page=page,
         per_page=per_page
     )
