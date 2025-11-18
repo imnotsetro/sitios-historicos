@@ -84,37 +84,39 @@
     </button>
 
     <!-- Toast notification -->
-    <transition name="toast">
-      <div
-        v-if="showToast"
-        :class="[
-          'fixed bottom-6 right-6 z-50',
-          'px-6 py-4 rounded-2xl',
-          'shadow-2xl backdrop-blur-md',
-          'flex items-center gap-3',
-          'max-w-sm',
-          toastType === 'success'
-            ? 'bg-white/90 dark:bg-slate-800/90 border-2 border-pink-200 dark:border-pink-800'
-            : 'bg-red-50/90 dark:bg-red-900/90 border-2 border-red-300 dark:border-red-700'
-        ]"
-      >
-        <font-awesome-icon
-          :icon="['fas', toastType === 'success' ? 'heart' : 'exclamation-circle']"
+    <Teleport to="body">
+      <transition name="toast">
+        <div
+          v-if="showToast"
           :class="[
-            'w-6 h-6',
+            'fixed bottom-6 right-6 z-50',
+            'px-6 py-4 rounded-2xl',
+            'shadow-2xl backdrop-blur-md',
+            'flex items-center gap-3',
+            'max-w-sm',
             toastType === 'success'
-              ? 'text-pink-500'
-              : 'text-red-500'
+              ? 'bg-white/90 dark:bg-slate-800/90 border-2 border-pink-200 dark:border-pink-800'
+              : 'bg-red-50/90 dark:bg-red-900/90 border-2 border-red-300 dark:border-red-700'
           ]"
-        />
-        <div class="flex-1">
-          <p class="font-bold text-slate-900 dark:text-white">{{ toastMessage }}</p>
-          <p v-if="toastSubMessage" class="text-sm text-slate-600 dark:text-slate-300">
-            {{ toastSubMessage }}
-          </p>
+        >
+          <font-awesome-icon
+            :icon="['fas', toastType === 'success' ? 'heart' : 'exclamation-circle']"
+            :class="[
+              'w-6 h-6',
+              toastType === 'success'
+                ? 'text-pink-500'
+                : 'text-red-500'
+            ]"
+          />
+          <div class="flex-1">
+            <p class="font-bold text-slate-900 dark:text-white">{{ toastMessage }}</p>
+            <p v-if="toastSubMessage" class="text-sm text-slate-600 dark:text-slate-300">
+              {{ toastSubMessage }}
+            </p>
+          </div>
         </div>
-      </div>
-    </transition>
+      </transition>
+    </Teleport>
   </div>
 </template>
 

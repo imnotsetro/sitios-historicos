@@ -109,7 +109,7 @@
         <!-- Botón para ver sitio -->
         <div class="card-footer">
           <router-link
-            :to="{ name: 'detail', params: { siteId: review.historic_site_id } }"
+            :to="{ name: 'show', params: { siteId: review.historic_site_id } }"
             class="view-site-button"
           >
             <span>Ver sitio histórico</span>

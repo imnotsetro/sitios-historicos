@@ -75,7 +75,7 @@ export const useProfileStore = defineStore('profile', {
         const response = await apiService.get('/api/favorites', {
           params: {
             page,
-            per_page: 25,
+            per_page: 24,
             order_direction: this.favoritesSort
           }
         })
