@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen dark:bg-gray-950">
+  <div class="min-h-screen dark:bg-gray-950 flex flex-col">
     <Navbar />
 
     <div v-if="isMaintenanceMode" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-slate-900 dark:to-gray-950 px-4">
@@ -7,7 +7,9 @@
     </div>
 
     <template v-else>
-      <RouterView />
+      <div class="flex-1">
+        <RouterView />
+      </div>
     </template>
 
     <Footer />
