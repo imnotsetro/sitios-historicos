@@ -483,4 +483,126 @@ const handleFavoritesSortChange = () => {
     gap: 2rem;
   }
 }
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .profile-favorites-view {
+    background: linear-gradient(to bottom, #1a1d29 0%, #0f1117 100%);
+  }
+
+  .favorites-header {
+    border-bottom-color: #2d3748;
+  }
+
+  .favorites-header h2 {
+    background: linear-gradient(135deg, #818cf8 0%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: #9ca3af;
+  }
+
+  .sort-control {
+    background: #1f2937;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  .sort-control:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  .sort-control label {
+    color: #e5e7eb;
+  }
+
+  .sort-control i {
+    color: #818cf8;
+  }
+
+  .sort-control select {
+    background: #374151;
+    color: #e5e7eb;
+    border-color: #4b5563;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23818cf8' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+  }
+
+  .sort-control select:hover {
+    border-color: #818cf8;
+  }
+
+  .sort-control select:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+  }
+
+  .loading-spinner {
+    border-color: #374151;
+    border-top-color: #818cf8;
+  }
+
+  .loading-state p {
+    color: #9ca3af;
+  }
+
+  .empty-content i {
+    color: #4b5563;
+  }
+
+  .empty-content h3 {
+    color: #e5e7eb;
+  }
+
+  .empty-content p {
+    color: #9ca3af;
+  }
+
+  .explore-btn {
+    background: linear-gradient(135deg, #818cf8 0%, #a78bfa 100%);
+    box-shadow: 0 4px 12px rgba(129, 140, 248, 0.3);
+  }
+
+  .explore-btn:hover {
+    box-shadow: 0 6px 16px rgba(129, 140, 248, 0.4);
+  }
+
+  .pagination-btn {
+    background: #1f2937;
+    color: #818cf8;
+    border-color: #818cf8;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  .pagination-btn:hover:not(:disabled) {
+    background: #818cf8;
+    box-shadow: 0 4px 12px rgba(129, 140, 248, 0.3);
+  }
+
+  .pagination-btn:disabled {
+    background: #374151;
+    color: #6b7280;
+    border-color: #4b5563;
+  }
+
+  .pagination-pages {
+    background: #1f2937;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  .current-page {
+    color: #818cf8;
+  }
+
+  .separator {
+    color: #4b5563;
+  }
+
+  .total-pages {
+    color: #9ca3af;
+  }
+}
 </style>
