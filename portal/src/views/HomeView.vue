@@ -5,7 +5,7 @@
     <hr class="border-t border-slate-100 dark:border-slate-800">
 
     <!-- Sitios Mejor Puntuados -->
-    <section class="py-16 bg-slate-50 dark:bg-slate-800">
+    <section class="py-16 dark:bg-slate-900">
       <div class="container mx-auto px-4">
         <div class="flex justify-between items-center mb-10">
           <h2 class="text-3xl font-bold text-slate-800 dark:text-slate-100">Mejor puntuados</h2>
@@ -63,7 +63,7 @@
     <hr class="border-t border-slate-100 dark:border-slate-800" />
 
     <!-- Sitios Recién Agregados -->
-    <section class="py-16 dark:bg-slate-900">
+    <section class="py-16 bg-slate-50 dark:bg-slate-700">
       <div class="container mx-auto px-4">
         <div class="flex justify-between items-center mb-10">
           <h2 class="text-3xl font-bold text-slate-800 dark:text-slate-100">Recientemente agregados</h2>
@@ -122,7 +122,7 @@
     <!-- Sección de Favoritos (mantengo la original) -->
 
     <hr class="border-t border-slate-100 dark:border-slate-800" />
-    <section class="py-16 bg-slate-50 dark:bg-slate-800">
+    <section class="py-16  dark:bg-slate-900">
       <div class="container mx-auto px-4">
         <div class="flex justify-between items-center mb-10">
           <h2 class="text-3xl font-bold text-slate-800 dark:text-slate-100">Favoritos</h2>
