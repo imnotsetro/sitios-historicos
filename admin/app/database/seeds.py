@@ -136,7 +136,11 @@ def create_initial_data():
             ('historic_site_reject', 'Rechazar validacion de sitio histórico'),
 
             # Moderación de comentarios
-            ('review_moderate', 'Moderar reseñas de sitios históricos'),
+            ('review_index', 'Listar reseñas de sitios históricos'),
+            ('review_accept', 'Aceptar reseñas de sitios históricos'),
+            ('review_delete', 'Eliminar reseñas de sitios históricos'),
+            ('review_reject', 'Rechazar reseñas de sitios históricos'),
+            ('review_show', 'Ver detalle de reseña de sitio histórico'),
 
             # Tags
             ('tag_index', 'Listar tags'),
@@ -209,7 +213,8 @@ def create_initial_data():
                 'historic_site_index', 'historic_site_show', 'historic_site_create',
                 'historic_site_update', 'historic_site_validate', 'historic_site_approve',
                 'historic_site_reject', 'tag_index', 'tag_create', 'tag_update',
-                'tag_delete', 'historic_site_history_index'
+                'tag_delete', 'historic_site_history_index',
+                'review_index', 'review_accept', 'review_delete', 'review_reject', 'review_show'
             ],
             'Administrador': [
                 'user_index', 'user_show', 'user_create', 'user_update', 'user_destroy', 'user_block', 'user_unblock',
@@ -218,6 +223,7 @@ def create_initial_data():
                 'tag_index', 'tag_create', 'tag_update', 'tag_delete',
                 'historic_site_history_index', 'historic_site_validate',
                 'historic_site_approve', 'historic_site_reject',
+                'review_index', 'review_accept', 'review_delete', 'review_reject', 'review_show'
             ]
         }
 
