@@ -235,7 +235,7 @@ const error = ref(null)
 
 // Función para navegar al detalle del sitio
 const goToSiteDetail = (siteId) => {
-  router.push({ name: 'detail', params: { siteId } })
+  router.push({ name: 'show', params: { siteId } })
 }
 
 // Función para cargar sitios mejor puntuados

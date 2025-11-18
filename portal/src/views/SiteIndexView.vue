@@ -55,7 +55,7 @@ const sortOptions = [
 
 // Función para navegar al detalle del sitio
 const goToSiteDetail = (siteId) => {
-  router.push({ name: 'detail', params: { siteId } })
+  router.push({ name: 'show', params: { siteId } })
 }
 
 // Manejador de actualización de ubicación del mapa

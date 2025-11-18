@@ -49,7 +49,7 @@
       <router-link
         v-for="site in adaptedFavorites"
         :key="site.id"
-        :to="{ name: 'detail', params: { siteId: site.id } }"
+        :to="{ name: 'show', params: { siteId: site.id } }"
         class="site-card-link"
       >
         <SiteCard
