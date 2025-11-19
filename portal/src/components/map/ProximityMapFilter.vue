@@ -246,7 +246,7 @@ onBeforeUnmount(() => {
     >
       <div v-if="isActive" class="space-y-3">
         <!-- Selector de radio compacto -->
-        <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/10 rounded-lg p-3 border-2 border-blue-200 dark:border-blue-800">
+        <div class="bg-gradient-to-br from-black-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/10 rounded-lg p-3 border-2 border-blue-200 dark:border-blue-800">
           <label class="block text-[10px] font-semibold text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
